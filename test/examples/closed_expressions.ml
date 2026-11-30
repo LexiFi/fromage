@@ -28,12 +28,17 @@ let _ = + -function x -> ., b
 let _ = -function x -> . ** b
 let _ = -.function | x -> ., b
 
-(* A last case ending with [;]. *)
 let _ = [ function x -> a;, b ]
 let _ =
-  [ function x -> a;, b; function x -> a;, b; function x -> a;, b;
-    function x -> a;, b; function x -> a;, b; function x -> a;, b;
-    function x -> a;, b; function x -> a;, b; function x -> a;, b
+  [ function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b;
+    function x -> a;, b
   ]
 
 let _ = (function x -> a;), b

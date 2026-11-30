@@ -302,7 +302,8 @@ let part_rules buffer parts =
 let group_rule buffer ~alias ~name parts =
   Printf.bprintf
     buffer "\n(rule\n (alias %s)\n (package fromage)\n (targets %s.actual)\n (deps%s)\n (action\n  (progn\n   (with-stdout-to %%{targets} (cat %%{deps}))\n   (diff %s.expected %%{targets}))))\n" alias name
-    (String.concat "" (List.map (fun part -> " " ^ part ^ ".part") parts)) name
+    (String.concat "" (List.map (fun part -> " " ^ part ^ ".part") parts))
+    name
 
 let quick entrypoint =
   List.filter

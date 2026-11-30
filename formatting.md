@@ -277,15 +277,26 @@ compared to
 ```
 
 The solution to this maybe be to sort the elements of the list between "simple"
-and "complex" ones. The simple ones would be allowed to be grouped on one line
+and "complex" ones. The simple ones are be allowed to be grouped on one line
 but not the complex ones.
 
-Still, I am afraid there is no shortcut here, it need to be rewritten for every
-piece of the CST is used on. Or maybe a smart trick on the number of tokens,
-like more than 3 tokens would be complex ? But arguably `A.B.c` is simple were
-`fun x -> y` is complex and the first has more tokens.
+The criterion for this is that an AST fragment with a "binding" token is 
+considered complex. Bindings tokens are tokens that introduce something in scope,
+like `let` or `fun`. This means that for instance, `if then else` is considered
+simple which is debatable. This idea is to be conservative towards complex-ness:
+by default everything is simpe, we add things in the "complex" category case by 
+case.
 
-So for now there is no such smart decision and we always pack. Ideas welcome !
+The formatting we produce is therefore like that:
+```ocaml
+{ u = (if c then x else y); v = 123;
+  a = (fun x -> reasonably_short body );
+  b = (fun x -> reasonably_short body );
+  c = (fun x -> reasonably_short body );
+  d = (fun x -> reasonably_short body );
+  x; y; z
+}
+```
 
 ## Balancing the lines
 

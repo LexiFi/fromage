@@ -142,11 +142,13 @@ module type S =
 
     val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
     (** A list of values, as many per line as fit, the lines after the first
-      one at a level indented by [indent]; a value on several lines has a line
-      break before it and after it: no value follows it on its last line. Of
-      the layouts otherwise equal, the one whose first lines are the longest is
-      chosen. The values on a line are separated by spaces, or [glued] to each
-      other ([a#m#n]). *)
+      one at a level indented by [indent]; a value on several lines, or which
+      binds names over a body ([fun], [function], [match], [try], [let],
+      [let*], [for], [functor]) when the values are not all on one line, has a
+      line break before it and after it: no value follows it on its last line.
+      Of the layouts otherwise equal, the one whose first lines are the longest
+      is chosen. The values on a line are separated by spaces, or [glued] to
+      each other ([a#m#n]). *)
 
     val pack_after_head : indent:int -> t -> t list -> t
     (** [head] and its [values] (arguments, parameters...): all on one line,

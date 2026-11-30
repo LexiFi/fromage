@@ -1,5 +1,8 @@
 # Hacking on ocst
 
+This document is written and maintained by the LLM agents working on the
+repository. `formatting.md` is written by a human: agents do not edit it.
+
 ocst is a lossless concrete syntax tree (CST) for OCaml: every token of the
 source, with its leading trivia (whitespace, comments), is kept in the tree, so
 printing a CST gives back the exact source.
@@ -406,6 +409,16 @@ they are shown (in `test/formatting/`).
   (`blank_lines_and_doc_comments.ml.expected`).
 - `then begin` and `else begin` are on one line, with `end` in the column of
   `if` (`expressions_conditionals.ml`).
+- In a packed list (arguments, parameters, elements of a list, an array or a
+  tuple, fields of a record, operands), an element which binds names over a
+  body, which contains `fun`, `function`, `match`, `try`, `let`, `let*`,
+  `for` or `functor`, is on lines of its own when the elements are not all
+  on one line, as an element on several lines; the others are packed. A
+  nested application, `if`, a sequence or a constructor does not count:
+  the criterion is the kind of the code, never its length or depth, so that
+  renaming does not change it. It is the field `binds` of the documents of
+  `pretty/doc.ml`, set from the tokens, so patterns and types count only
+  through the expressions in them (`binders_in_lists.ml`).
 
 ### To look at again
 

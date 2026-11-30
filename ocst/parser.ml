@@ -908,7 +908,8 @@ let attr_id_token state error : attr_id_token =
 
 let attr_id state error =
   non_empty_separated
-    state `DOT (fun state -> attr_id_token state internal)
+    state `DOT
+    (fun state -> attr_id_token state internal)
     (attr_id_token state error) ~continue:attr_id_kind
 
 let is_operator_kind =
@@ -1461,7 +1462,8 @@ and and_list : 'a. ?docs:and_docs -> state -> (state -> 'a) -> 'a -> 'a and_list
   fun ?(docs = Claim_docs) state element first ->
     let rest =
       repeat
-        state (fun kind -> kind = `AND)
+        state
+        (fun kind -> kind = `AND)
         ( fun state ->
             let docstring, and_ =
               match docs with
@@ -2690,7 +2692,8 @@ and type_item state ~rebind ~substitution =
     in
     let declarations =
       and_list
-        state (fun state -> declaration state (type_parameters state))
+        state
+        (fun state -> declaration state (type_parameters state))
         (declaration state parameters)
     in
     `Declarations (type_, ext_attributes, nonrec_, declarations)
@@ -5256,7 +5259,8 @@ and index_expr state array dot =
               { first = seq_expr state E.index_expr; rest = [] }, None
           | Index_user _ ->
               separated_or_terminated
-                state (fun state -> expr state E.index_expr)
+                state
+                (fun state -> expr state E.index_expr)
                 ~stop:(fun kind -> kind = closing)
       )
   in
@@ -5608,7 +5612,8 @@ and tuple_pattern state ~exn first =
                 "',' in a pattern expects another element of the tuple"
             )
       )
-      first ~continue:(fun kind -> kind <> `DOTDOT)
+      first
+      ~continue:(fun kind -> kind <> `DOTDOT)
   in
   let open_ =
     if is state `COMMA && peek state 1 = `DOTDOT then

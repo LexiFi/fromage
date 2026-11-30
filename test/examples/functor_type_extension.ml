@@ -3,7 +3,8 @@ type u = (module%a [@x] [@y [||]] M : S) -> M.t
 (* Every kind of bracket in the attributes. *)
 type v =
   ( module%a
-      [@x : [< `A ] * [> `B ]] [@y let x = 1 [@@z]]
+      [@x : [< `A ] * [> `B ]]
+      [@y let x = 1 [@@z]]
       [@w [@@@z]] [@u [%e]] [@s [%%f]] M : S
   )
   -> M.t

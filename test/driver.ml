@@ -437,7 +437,8 @@ let repository_files root =
 let check_files ~timings ~extra files =
   let failures, { valid; mutants; accepted } =
     check_sources
-      ~budget:500 ~name:(fun ~kind filename _ -> filename ^ kind)
+      ~budget:500
+      ~name:(fun ~kind filename _ -> filename ^ kind)
       ~mutants_only:false ~extra
       ( List.map
           (fun file -> file, In_channel.with_open_bin file In_channel.input_all)

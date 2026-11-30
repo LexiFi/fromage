@@ -469,8 +469,8 @@ let check_parser kind ~name filename source =
       Option.iter
         ( fun formatter ->
             check_format
-              ~name ~same_tokens:(formatter.same_tokens ~filename)
-              source (fun () -> kind.format formatter cst)
+              ~name ~same_tokens:(formatter.same_tokens ~filename) source
+              (fun () -> kind.format formatter cst)
         )
         !formatter
       ;

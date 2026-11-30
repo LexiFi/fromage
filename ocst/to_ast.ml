@@ -996,7 +996,8 @@ and core_type_node cursor (node : Cst.core_type_node) : Location.t -> core_type
         let arguments = type_arguments cursor arguments in
         let path =
           preceded
-            cursor (fun path -> longident cursor path (lident cursor))
+            cursor
+            (fun path -> longident cursor path (lident cursor))
             (hash, path)
         in
         simple (Ptyp_class (path, arguments))
@@ -1420,7 +1421,8 @@ and exception_declaration
         let name = constr_ident cursor name in
         let path =
           preceded
-            cursor (fun path -> longident cursor path (constr_ident cursor))
+            cursor
+            (fun path -> longident cursor path (constr_ident cursor))
             (equal, path)
         in
         let attrs2 = attributes cursor values in
@@ -1931,7 +1933,8 @@ and class_infos
   =
   fun cursor body head infos ->
     item_group
-      cursor (fun cursor head info -> class_info cursor body head info)
+      cursor
+      (fun cursor head info -> class_info cursor body head info)
       head infos
 
 and class_description_body cursor (value : Cst.class_description_body) =
@@ -2117,7 +2120,8 @@ and pattern_node cursor (node : Cst.pattern_node) : Location.t -> pattern =
       simple
         ( Ppat_type
             ( preceded
-                cursor (fun path -> longident cursor path (lident cursor))
+                cursor
+                (fun path -> longident cursor path (lident cursor))
                 (hash, path)
             )
         )
@@ -2740,7 +2744,8 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
         ( Pexp_field
             ( record,
               preceded
-                cursor (fun label -> longident cursor label (lident cursor))
+                cursor
+                (fun label -> longident cursor label (lident cursor))
                 (dot, label)
             )
         )
@@ -2748,7 +2753,8 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
       let record = expr cursor record in
       let label =
         preceded
-          cursor (fun label -> longident cursor label (lident cursor))
+          cursor
+          (fun label -> longident cursor label (lident cursor))
           (dot, label)
       in
       simple
@@ -3301,7 +3307,8 @@ and module_declaration
   =
     module_item
       cursor head name
-      (fun () -> module_declaration_body cursor body) post_attributes
+      (fun () -> module_declaration_body cursor body)
+      post_attributes
       ( fun name typ ~attrs ~loc ~docs ~text ->
           Md.mk name typ ~attrs ~loc ~docs ~text
       )
@@ -3326,7 +3333,8 @@ and module_binding
   =
     module_item
       cursor head name
-      (fun () -> module_binding_body cursor body) post_attributes
+      (fun () -> module_binding_body cursor body)
+      post_attributes
       ( fun name expr ~attrs ~loc ~docs ~text ->
           Mb.mk name expr ~attrs ~loc ~docs ~text
       )

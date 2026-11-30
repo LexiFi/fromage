@@ -109,11 +109,13 @@ module type S =
 
     val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
     (** A list of values, as many per line as fit, the lines after the first
-      one at a level indented by [indent]; a value on several lines has a line
-      break before it and after it: no value follows it on its last line. Of
-      the layouts otherwise equal, the one whose first lines are the longest is
-      chosen. The values on a line are separated by spaces, or [glued] to each
-      other ([a#m#n]). *)
+      one at a level indented by [indent]; a value on several lines, or which
+      binds names over a body ([fun], [function], [match], [try], [let],
+      [let*], [for], [functor]) when the values are not all on one line, has a
+      line break before it and after it: no value follows it on its last line.
+      Of the layouts otherwise equal, the one whose first lines are the longest
+      is chosen. The values on a line are separated by spaces, or [glued] to
+      each other ([a#m#n]). *)
 
     val pack_after_head : indent:int -> t -> t list -> t
     (** [head] and its [values] (arguments, parameters...): all on one line,
@@ -440,11 +442,15 @@ module Make (Config : CONFIG) : S =
         (** Whether the document is a whole closed by its last token, which
               starts its line when the document is on several lines: [( ... )],
               [begin ... end], [while ... done]. *)
+        binds : bool;
+        (** Whether the document contains a construct which binds names over
+            a body: [fun], [function], [match], [try], [let], [let*], [for],
+            [functor]. *)
       }
 
     let empty =
-      { line_end = none; leading = none; breaks = false;
-        body = none; first = None; last = None; closed = false;
+      { line_end = none; leading = none; breaks = false; body = none;
+        first = None; last = None; closed = false; binds = false;
       }
 
     let is_empty value = Option.is_none value.first
@@ -485,6 +491,14 @@ module Make (Config : CONFIG) : S =
           breaks = info.before <> [] || info.newlines >= 2 || starts_line;
           body = verbatim ?measured ?measured_on_one_line (Token.text token);
           first = Some token; last = Some token; closed = false;
+          binds =
+            begin match token.kind with
+            | `FUN | `FUNCTION | `MATCH | `TRY
+              | `LET | `LETOP _ | `FOR | `FUNCTOR
+            -> true
+            | _ -> false
+            end
+        ;
         }
 
     let tok value = token_doc value
@@ -507,7 +521,8 @@ module Make (Config : CONFIG) : S =
             separator
               (left.body ^^ right.line_end) (right.leading ^^ right.body)
         ;
-          first = left.first; last = right.last; closed = false;
+          first = left.first; last = right.last;
+          closed = false; binds = left.binds || right.binds;
         }
 
     let ( +| ) = join (fun left right -> left ^^ line_break ^^ right)
@@ -637,7 +652,8 @@ module Make (Config : CONFIG) : S =
 
     (* The values so far end either with a value on one line ([single]), which
      the next one may follow on its line, or with a value on several lines
-     ([multiple]), after which the next one starts a line. *)
+     or which binds names ([multiple]), after which the next one starts a
+     line: there is no [single] after a value which binds names. *)
     let pack_lines_isolating_multiline ?(glued = false) ~indent first values =
       (* [value] after [previous] on its line: after a space, or [glued]. *)
       let inline previous value =
@@ -647,23 +663,39 @@ module Make (Config : CONFIG) : S =
         else inline previous value
       in
       let count = List.length values in
+      (* The layouts after [single], if any, and [multiple]. *)
+      let or_multiple single multiple =
+        match single with
+        | Some single -> single <|> multiple
+        | None -> multiple
+      in
       let single, multiple, _ =
         List.fold_left
           ( fun (single, multiple, index) value ->
-              let any = single <|> multiple
+              let any = or_multiple single multiple
               (* The values after the line break before [value]. *)
               and early =
                 with_cost { no_cost with early_breaks = count - index }
               in
-              ( inline single (flat value)
-                <|> early (below ~indent any (flat value))
-                ,
-                early (below ~indent any value), index + 1
-              )
+              let multiple = early (below ~indent any value) in
+              if value.binds then None, multiple, index + 1
+              else
+                let after_break = early (below ~indent any (flat value)) in
+                let single =
+                  match single with
+                  | Some single -> inline single (flat value) <|> after_break
+                  | None -> after_break
+                in
+                Some single, multiple, index + 1
           )
-          (flat first, first, 0) values
+          ((if first.binds then None else Some (flat first)), first, 0) values
       in
-      single <|> multiple
+      (* All the values on one line, which [single] has only when none of them
+         binds names. *)
+      if List.exists (fun value -> value.binds) (first :: values) then
+          flat (List.fold_left inline first values)
+        <|> or_multiple single multiple
+      else or_multiple single multiple
 
     let after left right =
       if is_empty right then left

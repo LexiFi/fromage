@@ -1802,7 +1802,8 @@ module Make (Config : Doc.CONFIG) =
                   ~indent:0
                   ( cases
                       ~doc:snd
-                      (fun (value, _) -> constructor_declaration value) values
+                      (fun (value, _) -> constructor_declaration value)
+                      values
                   )
               )
           end
@@ -1898,7 +1899,8 @@ module Make (Config : Doc.CONFIG) =
         in
         let values =
           cases
-            ~doc:snd (fun (value, _) -> extension_constructor value)
+            ~doc:snd
+            (fun (value, _) -> extension_constructor value)
             constructors
         in
         item_attributes
