@@ -439,3 +439,93 @@ nodes that are analoguous to let bindings.
 Sharing such code is important for LLM assisted programming because it nudges
 the LLM into making the change everywhere even if its asked only for one of the
 construct.
+
+## Single char bracket get a space when multiline and not when single line
+
+```ocaml
+let a = (fun x -> y)
+(* vs *)
+let b =
+  ( fun x -> 
+      looooong booooodyyyyyyyyyyy
+  )
+```
+
+The layout of (a) is just reasonable: there is no reason to add a space.
+
+The layout one of (b) will be more controversial. There are multiple reasons for
+this.
+
+The first is that I believe its good to keep indenting in increments of two:
+
+```ocaml
+let x = f y in
+(let a = b in
+ print h;
+ g a
+)
+```
+is a bit weird compared to 
+```ocaml
+let x = f y in
+( let a = b in
+  print h;
+  g a
+)
+```
+
+Or we should switch all increments to 1 char, but that probably not enough to 
+make the layout clear from afar.
+
+Another reason is the idea that
+
+```ocaml
+let b =
+  ( let x = y in
+    let a = looooong coooooode in
+    f a a a a x x
+  )
+```
+is a "shortcut" of
+```ocaml
+let b =
+  ( let x = y in
+    let a = looooong coooooode in
+    f a a a a x x
+  )
+```
+Its only allowed to be on the same line as `(` because `(` is one character long
+and therefore can be moved up one line without changing its indentation.
+
+Therefore arrays dont follow the same layout as lists. Assuming the elts are 
+long, we have:
+
+```ocaml
+let list = 
+  [ elt1;
+    elt2;
+  ]
+
+let list = 
+  [|
+    elt1;
+    elt2;
+  |]
+```
+
+If some cases, `begin end` can be used to reduce indentation: `(match x with y)`
+is considered to be a match inside new indentation level set by the `()`, but
+`begin match x with y end` is a single construct introduced by `begin match`:
+```ocaml
+let pars =
+  ( match x with
+    | A -> b
+    | C -> d
+  )
+let begins =
+  begin match x with
+  | A -> b
+  | C -> d
+  end
+
+```
