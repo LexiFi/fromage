@@ -71,7 +71,8 @@ type t7 =
 (* 8. The tags of a polymorphic variant type: on one line, or one per line. *)
 (* Decision: this one should be packed *)
 type t8 =
-  [ `Aaaaaaaaaa | `Bbbbbbbbbbbb | `Cccccccccccc | `Dddddddddddd | `Eeeeeeeeeeeee
+  [ `Aaaaaaaaaa | `Bbbbbbbbbbbb | `Cccccccccccc
+  | `Dddddddddddd | `Eeeeeeeeeeeeeee
   ]
 
 (* 9. The present tags after [>], in a polymorphic variant type: separated
@@ -99,7 +100,8 @@ type t10 =
    one line, after [<] and before [>] alone on its line. *)
 (* Decision: this one should be packed *)
 type t11 =
-  < aaaaaaaaaaa : int; bbbbbbbbbbbbb : int; ccccccccccc : int; ddddddddddd : int
+  < aaaaaaaaaaa : int; bbbbbbbbbbbbb : int;
+    ccccccccccc : int; ddddddddddddd : int
   >
 
 (* 12. The type variables of a polymorphic type: separated by spaces, never
@@ -173,7 +175,7 @@ let l17 =
 
 let f17 =
   function
-    [ aaaaaaaaaaaa; bbbbbbbbbbbbbbb; cccccccccccccccc; ddddddddddddddd; eeeee ]
+    [aaaaaaaaaaaa; bbbbbbbbbbbbbbb; cccccccccccccccc; ddddddddddddddd; eeeeeee]
   -> 1
 
 (* 18. Array literals and array patterns: on one line, or one element per
@@ -199,7 +201,7 @@ let r19 =
 
 let f19 =
   function
-    { aaaaaaaaaaaa; bbbbbbbbbbbbbbb; cccccccccccccccc; ddddddddddddddd; _ } -> 1
+    {aaaaaaaaaaaa; bbbbbbbbbbbbbbb; cccccccccccccccc; ddddddddddddddd; _} -> 1
 
 (* 20. The instance variables of [{< ... >}]: on one line, or one per line,
    after [{<] on its line. *)
@@ -207,7 +209,7 @@ let f19 =
 let o20 =
   object
     val x = 1
-    method m = {< aaaaaaaaaaaa = 1; bbbbbbbbbbbbbbb = 2; cccccccc = 3 >}
+    method m = {<aaaaaaaaaaaa = 1; bbbbbbbbbbbbbbb = 2; cccccccc = 3>}
   end
 
 (* 21. The indices of a user-defined index operator: packed. The bracket

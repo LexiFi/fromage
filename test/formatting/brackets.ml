@@ -36,12 +36,12 @@ let open_paren =
 
 let open_record =
   M.{
-    aaaaaaaaaaaaaaaa = 1; bbbbbbbbbbbbbbbbbbbbb = 2; cccccccccccccccccccc = 3
+    aaaaaaaaaaaaaaaa = 1; bbbbbbbbbbbbbbbbbbbbb = 2; cccccccccccccccccccccc = 3
   }
 
 let open_list =
   M.[
-    aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddddddd
+    aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddddddddd
   ]
 
 let open_list =
@@ -56,7 +56,7 @@ let list =
   ]
 
 let open_array =
-  M.[| aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddd |]
+  M.[|aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddd|]
 
 let open_array =
   M.[|
@@ -66,12 +66,12 @@ let open_array =
 
 let f =
   function
-    M.[ aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddd ]
+    M.[aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddddd]
   -> 1
 
 let g =
   function
-    M.{ aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddd }
+    M.{aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbb; cccccccccccccccccccc; dddddddd}
   -> 1
 
 type closed =
@@ -102,7 +102,7 @@ type obj =
   >
 
 type obj_open =
-  < aaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbb : int; cccccccccccccccc : int; .. >
+  <aaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbb : int; cccccccccccccccc : int; ..>
 
 let override =
   {<
@@ -111,7 +111,8 @@ let override =
   >}
 
 let record_with =
-  { base_record_value with aaaaaaaaaaaaaa = 1; bbbbbbbbbbbbbbbbbb = 2; ccccc = 3
+  { base_record_value with
+    aaaaaaaaaaaaaa = 1; bbbbbbbbbbbbbbbbbb = 2; ccccccc = 3
   }
 
 module type S =
@@ -350,4 +351,34 @@ let begin_sequence () =
     | Bbbbbbbbbbbbbbbbbbbb -> function_with_a_long_name argument_number_two
     end;
     value
+  end
+
+(* On one line, the content of a bracket has no space around it, as in
+   parentheses, in expressions, patterns, types and classes; a space stays
+   where the tokens would be lexed otherwise ([\[ |], [< ..>], [< >]), next
+   to a comment, and inside [begin end], whose brackets are words. *)
+let one_line_list = [1; 2; 3]
+let one_line_array = [|1; 2|]
+let one_line_record = {x = 1; y = 2}
+let one_line_record_with = {r with x = 1}
+let one_line_nested = [{x = 1}; {x = 2}], [[|1|]; [||]], M.{x = 1}
+let one_line_glued = [`A; `B], [|'a'; 'b'|], [-1; 1.], [|1.|], [!x], [{|s|}]
+let one_line_comments = [ (* c *) a], [a (* c *) ]
+let one_line_patterns ([a; b] | [|a; b|] | {x = a; _}) = a
+let one_line_arguments = f [1] {x = 1} [|2|]
+let one_line_begin = begin a end
+let one_line_begin_symbols = begin -1 end, begin (f x) end, begin "s" end
+let one_line_begin_brackets = begin [a] end, begin {x = 1} end, begin !x end
+type one_line_record_type = {x : int; y : string}
+type one_line_variant = [`A | `B of int]
+type one_line_variant_bar = [ | `A | `B]
+type one_line_variant_bounds = [<`A | `B > `A] * [>`A]
+type one_line_variant_inherit = [<Token.any_kind] * [>t | `A]
+type one_line_object = <m : int; n : string> * <m : int; ..> * < ..> * < >
+
+class one_line_override =
+  object
+    val x = 1
+    method copy = {<x = 2>}
+    method copy_empty = {<>}
   end

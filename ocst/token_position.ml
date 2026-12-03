@@ -1,7 +1,7 @@
-type span = { start : Lexing.position; stop : Lexing.position }
+type span = {start : Lexing.position; stop : Lexing.position}
 
 let initial ~filename =
-  { Lexing.pos_fname = filename; pos_lnum = 1; pos_bol = 0; pos_cnum = 0 }
+  {Lexing.pos_fname = filename; pos_lnum = 1; pos_bol = 0; pos_cnum = 0}
 
 let advance position text =
   (* The line and its start after the newlines from [offset]. *)
@@ -61,7 +61,7 @@ let spans ~filename tokens =
         ( fun token ->
             let start = skip_leading !position token in
             let stop = advance start (Token.text token) in
-            position := stop; { start; stop }
+            position := stop; {start; stop}
         )
         tokens
     )

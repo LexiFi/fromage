@@ -37,7 +37,7 @@ type 'a Module_with_a_long_name.t3 += private Constructor of 'a
 (* 4. Class types in type expressions. *)
 type t4 = #c4 list
 type 'a t4_long =
-  < m : int; n : 'a -> 'a; .. > -> #class_type_with_a_long_name
+  <m : int; n : 'a -> 'a; ..> -> #class_type_with_a_long_name
   -> ('a, 'b) #other_class_type
   -> unit
 
@@ -75,7 +75,7 @@ type t7 =
 
 (* 8. Constraints. *)
 type 'a t8 = 'a list
-  constraint 'a = < m : int; .. >
+  constraint 'a = <m : int; ..>
 
 type ('a, 'b) t8_long = ('a * 'b) list
   constraint 'a = aaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbb

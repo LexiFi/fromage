@@ -1,6 +1,6 @@
 (** Source positions of lossless tokens, as computed by the OCaml lexer. *)
 
-type span = { start : Lexing.position; stop : Lexing.position }
+type span = {start : Lexing.position; stop : Lexing.position}
 
 val initial : filename:string -> Lexing.position
 

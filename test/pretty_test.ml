@@ -82,7 +82,7 @@ let check filename =
 
 let main files =
   (* As in ocst_format.ml: less work for the major GC when formatting. *)
-  Gc.set { (Gc.get ()) with space_overhead = 200 };
+  Gc.set {(Gc.get ()) with space_overhead = 200};
   let problems = List.concat_map check files in
   Printf.printf "Formatted %d files.\n" (List.length files);
   List.iter print_endline problems

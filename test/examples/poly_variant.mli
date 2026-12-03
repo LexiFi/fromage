@@ -1,1 +1,1 @@
-type t = [ `A | `B of int * string ]
+type t = [`A | `B of int * string]

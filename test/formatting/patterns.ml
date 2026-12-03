@@ -35,7 +35,7 @@ let f3 =
 let f4 =
   function
     [||] -> 0
-  | [| x |] -> x
+  | [|x|] -> x
   | [|
       aaaaaaaaaaaaaaaa; bbbbbbbbbbbbbbbbbbbbbbbbb;
       ccccccccccccccccccccccc; dddddddddddddddddd

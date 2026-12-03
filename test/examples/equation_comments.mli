@@ -11,7 +11,7 @@ type t' = u
 
 type t'' = u
   (* comment *)
-  = private { x : int }
+  = private {x : int}
 
 (* From the fuzzer: doc comments before the name and before the [=] of the
    equation, so that neither the head nor the equation is on one line. *)

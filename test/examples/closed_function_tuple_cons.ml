@@ -13,7 +13,7 @@ let x =
 let x =
   match y with A -> function false -> ., function false -> . :: X1, 1
 
-let x = [ function false -> ., function false -> . :: X1, 1 ]
+let x = [function false -> ., function false -> . :: X1, 1]
 let x = function false -> ., function false -> . :: X1, 1; 2
 let x =
     function false -> ., function false -> . :: X1, function false -> .

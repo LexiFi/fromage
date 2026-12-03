@@ -24,7 +24,7 @@ type t2b_private =
 
 type t2b_private_record =
   private
-  { aaaaaaaaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb : string }
+  {aaaaaaaaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb : string}
 
 let f2c =
   function

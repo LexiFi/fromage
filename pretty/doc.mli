@@ -51,7 +51,7 @@ module type S =
 
     val is_empty : t -> bool
 
-    val tok : [< Token.any_kind ] Token.token -> t
+    val tok : [<Token.any_kind] Token.token -> t
     (** A token, with the comments around it (see [Trivia]): the comments on
       its line after it, and the comments and blank lines before it. *)
 
@@ -196,11 +196,12 @@ module type S =
 
     (** {1 Brackets} *)
 
-    val bracket : ?spaces:bool -> ?inline:bool -> t -> t -> t -> t
+    val bracket : ?inline:bool -> t -> t -> t -> t
     (** [bracket left content right], which has two layouts:
-      - on one line: [left], [content] and [right] separated by spaces when
-        [spaces], as [{ x = 1 }], or without space when possible otherwise, as
-        [(x, y)];
+      - on one line: [left], [content] and [right] without space when
+        possible, as [(x, y)], [\[x; y\]], [{x = 1}], [<m : t>] or [{<x = 1>}],
+        and with a space otherwise and after or before a bracket which is a
+        word, as [begin -1 end];
       - on several lines: [right] after a line break, in the column of [left],
         which must start its line. When [inline] (the default), the content
         follows [left] after a space, at a level indented by 2, as in [( f x];
@@ -211,8 +212,8 @@ module type S =
       items are indented by 2 after the bracket. *)
 
     val paren :
-      ?spaces:bool -> ?inline:bool -> ('a -> t)
-      -> ([< Token.any_kind ], 'a, [< Token.any_kind ]) Cst.delimited
+      ?inline:bool -> ('a -> t)
+      -> ([<Token.any_kind], 'a, [<Token.any_kind]) Cst.delimited
       -> t
     (** [bracket] around delimited content. *)
 
@@ -233,14 +234,14 @@ module type S =
 
     val separated_after :
       ?in_bracket:bool -> ('a -> t)
-      -> ('a, [< Token.any_kind ]) Cst.non_empty_separated_list
+      -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
       -> t list
     (** The elements of a separated list, each followed by its separator, as
       with [separator_after]: [x,], or the separator alone on its line after a
       multi-line element. *)
 
     val separated_before :
-      ('a -> t) -> ('a, [< Token.any_kind ]) Cst.non_empty_separated_list
+      ('a -> t) -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
       -> t list
     (** The elements of a separated list, each after the first one preceded by
       its separator and a space, at a level indented by 2 from the
@@ -269,7 +270,7 @@ module type S =
 
     (** {1 Rendering} *)
 
-    val to_string : t -> [ `EOF ] Token.token -> string
+    val to_string : t -> [`EOF] Token.token -> string
     (** The text of the document of a file, in its best layout, followed by the
       comments before the end of the file, without spaces at the end of the
       lines. *)

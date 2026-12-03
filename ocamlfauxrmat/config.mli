@@ -16,7 +16,7 @@
     above the root of the project are read too. *)
 
 type t =
-  | Format of { margin : int option }
+  | Format of {margin : int option}
   (** The file is formatted, with the [margin] of the configuration. *)
   | Leave (** The file is not formatted. *)
 

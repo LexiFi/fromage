@@ -23,15 +23,15 @@ let whitespace text =
     )
     text
   ;
-    (if !newlines > 0 then [ Newline !newlines ] else [])
-  @ if !spaces > 0 then [ Space !spaces ] else []
+    (if !newlines > 0 then [Newline !newlines] else [])
+  @ if !spaces > 0 then [Space !spaces] else []
 
 let of_token (token : Token.any_token) =
   List.concat_map
     ( function
       | Token.Whitespace text -> whitespace text
-      | Token.Comment text | Token.Warning (_, text) -> [ Comment text ]
-      | Token.Line_directive text -> [ Directive text ]
+      | Token.Comment text | Token.Warning (_, text) -> [Comment text]
+      | Token.Line_directive text -> [Directive text]
     )
     token.leading
 
@@ -155,7 +155,7 @@ let can_glue (left : Token.any_token) (right : Token.any_token) =
               (not ((last = '(' && next = '*') || (last = '*' && next = ')')))
             &&
               match Ocst.lex (left_text ^ right_text) with
-              | [ first; second; { kind = `EOF; _ } ] ->
+              | [first; second; {kind = `EOF; _}] ->
                     first.leading = [] && second.leading = []
                   && first.kind = left.kind && second.kind = right.kind
               | _ -> false

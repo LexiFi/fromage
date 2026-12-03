@@ -4,7 +4,7 @@
 type t
 
 exception Missing_trivia of
-  { previous : Token.any_token; next : Token.any_token; }
+  {previous : Token.any_token; next : Token.any_token;}
 
 exception Invalid_token of Token.any_token
 

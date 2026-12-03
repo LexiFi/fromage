@@ -21,7 +21,7 @@ let location_text (loc : Location.t) =
       "File %S, lines %d-%d, characters %d-%d:" start.pos_fname
       start.pos_lnum stop.pos_lnum start_column stop_column
 
-let to_string { location; message; notes; _ } =
+let to_string {location; message; notes; _} =
   String.concat
     "\n"
     ( (location_text location ^ "\nError: " ^ message)

@@ -57,7 +57,7 @@ let main directory =
         begin
           match failure ~name (fun () -> ignore (check filename source)) with
           | None -> print_endline "The compiler agrees."
-          | Some { message; _ } ->
+          | Some {message; _} ->
               Printf.printf "The compiler disagrees: %s\n" message
         end;
         print_newline ()

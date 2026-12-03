@@ -36,7 +36,7 @@ let format
     let formatted =
       match Config.find ?root ~enable_outside_detected_project filename with
       | Leave -> Ok source
-      | Format { margin = configured } ->
+      | Format {margin = configured} ->
           let width =
             match margin, configured with
             | Some margin, _ | None, Some margin -> margin
@@ -70,7 +70,7 @@ let main
     (* As in ocst_format.ml: formatting keeps the memo tables of the layouts
        alive until the end of the file, which the major GC marks again and
        again. *)
-    Gc.set { (Gc.get ()) with space_overhead = 200 };
+    Gc.set {(Gc.get ()) with space_overhead = 200};
     let interface =
       match impl, intf with
       | true, false -> Ok (Some false)
@@ -84,7 +84,7 @@ let main
           Error "--inplace cannot format the standard input"
       | true, None, false, _ -> Ok Inplace
       | false, None, true, _ -> Ok Check
-      | false, output, false, [ _ ] ->
+      | false, output, false, [_] ->
           Ok (Option.fold ~none:Stdout ~some:(fun file -> Output file) output)
       | false, _, false, _ ->
           Error
@@ -115,32 +115,31 @@ let main
 let () =
   let open Cmdliner in
   let flag names doc = Arg.(value & flag & info names ~doc) in
-  let impl = flag [ "impl" ] "Parse the inputs as implementations."
-  and intf = flag [ "intf" ] "Parse the inputs as interfaces."
+  let impl = flag ["impl"] "Parse the inputs as implementations."
+  and intf = flag ["intf"] "Parse the inputs as interfaces."
   and name =
     Arg.(
       value
     & opt (some string) None
     &
       info
-        [ "name" ] ~docv:"NAME"
+        ["name"] ~docv:"NAME"
         ~doc:
           "The name of the input, in the errors, and to find its \
            configuration and its kind: by default, the input file."
     )
-  and inplace = flag [ "i"; "inplace" ] "Format the files in place."
+  and inplace = flag ["i"; "inplace"] "Format the files in place."
   and output =
     Arg.(
       value
     & opt (some string) None
     &
       info
-        [ "o"; "output" ] ~docv:"FILE"
-        ~doc:"Write the formatted source to FILE."
+        ["o"; "output"] ~docv:"FILE" ~doc:"Write the formatted source to FILE."
     )
   and check =
     flag
-      [ "check" ]
+      ["check"]
       "Check that the files are formatted, without changing them: fail when \
        one is not."
   and margin =
@@ -149,7 +148,7 @@ let () =
     & opt (some int) None
     &
       info
-        [ "m"; "margin" ] ~docv:"N"
+        ["m"; "margin"] ~docv:"N"
         ~doc:
           "The width of the lines, instead of the margin of the \
            configuration (80 by default)."
@@ -160,14 +159,14 @@ let () =
     & opt (some dir) None
     &
       info
-        [ "root" ] ~docv:"DIR"
+        ["root"] ~docv:"DIR"
         ~doc:
           "The root of the project, instead of the nearest directory with a \
            .git, a .hg or a dune-project."
     )
   and enable_outside_detected_project =
     flag
-      [ "enable-outside-detected-project" ]
+      ["enable-outside-detected-project"]
       "Read the configuration files above the root of the project too."
   and inputs =
     Arg.(

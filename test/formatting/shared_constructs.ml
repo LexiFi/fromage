@@ -225,8 +225,8 @@ let f7_constraint () =
 (* 8. Record fields [{ x = e }] and record patterns [{ x = p }]. *)
 
 (* 8a. Short. *)
-let r8 = { x = 1; y : int = 2 }
-let f8 { x = a; y : int = b } = a + b
+let r8 = {x = 1; y : int = 2}
+let f8 {x = a; y : int = b} = a + b
 
 (* 8b. Long value. *)
 let r8_value =
@@ -544,7 +544,7 @@ type t13_equation_record
   = ( aaaaaaaaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbbb,
       cccccccccccccccccccccccccc, ddddddddddd
     ) t
-  = { x : int; y : int }
+  = {x : int; y : int}
 
 (* 13e3. Long equation, then [private] and constructors. *)
 type t13_equation_private

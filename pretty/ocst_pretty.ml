@@ -45,7 +45,7 @@ module Make (Config : Doc.CONFIG) =
       function
       | Path_ident name -> tok name
       | Path_dot (path, dot, name) -> module_path path ++ tok dot ++ tok name
-      | Path_apply (path, { left; content; right }) ->
+      | Path_apply (path, {left; content; right}) ->
           module_path path ++ tok left ++ module_path content ++ tok right
 
     let longident print (qualifier, name) =
@@ -59,11 +59,11 @@ module Make (Config : Doc.CONFIG) =
           let inside = opt (fun (semi, dotdot) -> tok semi ++ tok dotdot) in
           let brackets =
             match brackets with
-            | Parens { left; content; right } ->
+            | Parens {left; content; right} ->
                 tok left ++ inside content ++ tok right
-            | Brackets { left; content; right } ->
+            | Brackets {left; content; right} ->
                 tok left ++ inside content ++ tok right
-            | Braces { left; content; right } ->
+            | Braces {left; content; right} ->
                 tok left ++ inside content ++ tok right
           in
           (* [<-] as a part of a name, as [operator_name]. *)
@@ -72,16 +72,16 @@ module Make (Config : Doc.CONFIG) =
     let val_ident =
       function
       | Val_lident name -> tok name
-      | Val_operator { left; content; right } ->
+      | Val_operator {left; content; right} ->
           tok left +- operator content +- tok right
 
     let constr_ident =
       function
       | Constr_uident name -> tok name
-      | Constr_cons { left; content; right } ->
+      | Constr_cons {left; content; right} ->
           tok left ++ tok content ++ tok right
-      | Constr_nil { left; right; _ } -> tok left ++ tok right
-      | Constr_unit { left; right; _ } -> tok left ++ tok right
+      | Constr_nil {left; right; _} -> tok left ++ tok right
+      | Constr_unit {left; right; _} -> tok left ++ tok right
       | Constr_false value -> tok value
       | Constr_true value -> tok value
 
@@ -89,10 +89,10 @@ module Make (Config : Doc.CONFIG) =
 
     (** [a.b]: its parts can be keywords, as [as] in [\[@as\]], printed as
         names. *)
-    let attr_id { first; rest } =
+    let attr_id {first; rest} =
       glued_list
         ( D.tok first
-          :: List.concat_map (fun (dot, id) -> [ tok dot; D.tok id ]) rest
+          :: List.concat_map (fun (dot, id) -> [tok dot; D.tok id]) rest
         )
 
     let type_variable ((quote, name) : type_variable) = tok quote ++ tok name
@@ -163,7 +163,7 @@ module Make (Config : Doc.CONFIG) =
       | `COLONEQUAL -> 0, Right
       | `PREFIXOP _ | `LETOP _ | `ANDOP _ | `BANG -> 9, Left
 
-    let operator_kind (operator : [< Token.any_kind ] Token.token) =
+    let operator_kind (operator : [<Token.any_kind] Token.token) =
       Operator_classification.classify
         (Token.text (operator :> Token.any_token))
 
@@ -173,16 +173,16 @@ module Make (Config : Doc.CONFIG) =
       [inline]. *)
     let list_literal ?inline print value =
       paren
-        ~spaces:true ?inline
+        ?inline
         ( fun values ->
             pack_list_isolating_multiline ~indent:0 (semis print values)
         )
         value
 
     (** [\[| x; y; ... |\]] or [\[||\]], with the elements printed by [print]. *)
-    let array_literal print { left; content; right } =
+    let array_literal print {left; content; right} =
       bracket
-        ~spaces:true ~inline:false (tok left)
+        ~inline:false (tok left)
         ( opt
             ( fun values ->
                 pack_list_isolating_multiline ~indent:0 (semis print values)
@@ -195,17 +195,17 @@ module Make (Config : Doc.CONFIG) =
       with [suffix] [_] after them, and in an expression with [base] ([e]
       and [with]) before them; see [bracket] for [inline]. *)
     let record_literal
-        ?base ?(suffix = empty) ?inline field { left; content = fields; right }
+        ?base ?(suffix = empty) ?inline field {left; content = fields; right}
       =
         let fields =
           pack_list_isolating_multiline
-            ~indent:0 (semis field fields @ [ suffix ])
+            ~indent:0 (semis field fields @ [suffix])
         in
         let left = tok left
         and right = tok right
         in
         match base with
-        | None -> bracket ~spaces:true ?inline left fields right
+        | None -> bracket ?inline left fields right
         | Some (base, with_) ->
             let with_ = tok with_ in
             (* [{ base with] on the line of the bracket; after a base on
@@ -218,10 +218,10 @@ module Make (Config : Doc.CONFIG) =
             begin match inline with
             | Some false ->
                 bracket
-                  ~spaces:true ~inline:false left
+                  ~inline:false left
                   (content <|> losing_ties (base +| with_ +| fields)) right
             | _ ->
-                  bracket ~spaces:true left content right
+                  bracket left content right
                 <|>
                   losing_ties
                     ( below ~indent:2 (left +- nest 2 base +| with_) fields
@@ -231,7 +231,7 @@ module Make (Config : Doc.CONFIG) =
 
     (* {1 The grammar} *)
 
-    let rec attribute { left; content = id, payload; right } =
+    let rec attribute {left; content = id, payload; right} =
       extension_like (tok left) id payload (tok right)
 
     and extension_like left id payload right =
@@ -264,7 +264,7 @@ module Make (Config : Doc.CONFIG) =
       pack_list_isolating_multiline ~indent:0 (List.map attribute values)
 
     and with_attributes : 'a. ('a -> t) -> 'a with_attributes -> t =
-      fun print { node; attributes = values } ->
+      fun print {node; attributes = values} ->
         (* The attributes of the whole node, in its column. *)
         item_attributes (print node) values
 
@@ -284,7 +284,7 @@ module Make (Config : Doc.CONFIG) =
 
     and extension =
       function
-      | Extension { left; content = id, payload; right } ->
+      | Extension {left; content = id, payload; right} ->
           extension_like (tok left) id payload (tok right)
       | Quoted_extension value -> tok value
 
@@ -296,8 +296,7 @@ module Make (Config : Doc.CONFIG) =
     (** [keyword%ext [@attr]]. *)
     and keyword
       : 'kind.
-          ([< Syntax_layouts.safe_kind ] as 'kind) Token.token
-          -> ext_attributes
+          ([<Syntax_layouts.safe_kind] as 'kind) Token.token -> ext_attributes
           -> t
       =
       fun keyword (ext, values) ->
@@ -322,7 +321,7 @@ module Make (Config : Doc.CONFIG) =
               let doc =
                 vertical
                   ( (with_info doc post :: List.map floating values)
-                    @ [ opt tok pre ]
+                    @ [opt tok pre]
                   )
               in
               doc +| print (tok and_ ++ attributes attributes_) value
@@ -369,7 +368,7 @@ module Make (Config : Doc.CONFIG) =
       | Typ_any value -> tok value
       | Typ_var value -> type_variable value
       | Typ_arrow _ | Typ_functor _ ->
-          let first, rest = arrow_parts { node; attributes = [] } in
+          let first, rest = arrow_parts {node; attributes = []} in
           arrow_type first rest
       | Typ_tuple elements ->
           let element (label, typ) =
@@ -382,27 +381,31 @@ module Make (Config : Doc.CONFIG) =
           type_arguments arguments +- longident tok path
       | Typ_class (arguments, hash, path) ->
           type_arguments arguments +- (tok hash ++ longident tok path)
-      | Typ_object { left; content = fields, dotdot; right } ->
+      | Typ_object {left; content = fields, dotdot; right} ->
           bracket
-            ~spaces:true (tok left)
+            (tok left)
             ( pack_list_isolating_multiline
-                ~indent:0 (List.map object_field fields @ [ opt tok dotdot ])
+                ~indent:0 (List.map object_field fields @ [opt tok dotdot])
             )
             (tok right)
       | Typ_alias (typ, as_, variable) ->
           alias (core_type typ) as_ (type_variable variable)
       | Typ_variant
-          { left = left_token; content = leading_bar, fields, tags; right }
+          {left = left_token; content = leading_bar, fields, tags; right}
       ->
           (* After [\[ ], the fields on the line of the bracket: the first
              one in the column of the others after their bars, or each after
              its bar after [\[ |], as after [( ]; after [\[<] or [\[>], on the
              next lines, as the constructors of a variant type. *)
           let after_bracket = left_token.kind = `LBRACKET in
-          let fields =
+          (* With [shifted_first], a first field without a bar is preceded by
+             two spaces, which align it with the others after their [| ] when
+             it starts its line ([bar_list]), and which would be a space after
+             the bracket on one line. *)
+          let fields ~shifted_first =
             match fields with
-            | Zero -> [ opt tok leading_bar ]
-            | Many fields when after_bracket && leading_bar = None ->
+            | Zero -> [opt tok leading_bar]
+            | Many fields when leading_bar = None && not shifted_first ->
                 (* The first field after [\[ ], indented as the others after
                    their [| ]. *)
                 begin match separated_before row_field fields with
@@ -419,18 +422,20 @@ module Make (Config : Doc.CONFIG) =
               )
               tags
           in
-          let content =
-            pack_list_isolating_multiline ~indent:0 (fields @ [ tags ])
+          let content ~shifted_first =
+            pack_list_isolating_multiline
+              ~indent:0 (fields ~shifted_first @ [tags])
           and left = tok left_token
           and right = tok right
           in
+          let one_line = content ~shifted_first:false in
           begin match leading_bar with
-          | Some _ when after_bracket -> bracket ~spaces:true left content right
+          | Some _ when after_bracket -> bracket left one_line right
           | _ ->
-                flat (left +- content +- right)
+                flat (left ++ one_line ++ right)
               <|>
-                if after_bracket then left +- content +| right
-                else left +| content +| right
+                if after_bracket then left +- one_line +| right
+                else left +| content ~shifted_first:true +| right
           end
       | Typ_poly (variables, dot, typ) ->
           after (type_variables_dot variables dot) (core_type typ)
@@ -508,14 +513,14 @@ module Make (Config : Doc.CONFIG) =
       [bracket_expr]). *)
     and bracket_pattern (value : pattern) =
       match value with
-      | { node; attributes = [] } -> pattern_node ~in_bracket:true node
+      | {node; attributes = []} -> pattern_node ~in_bracket:true node
       | value -> pattern value
 
     and or_patterns (value : pattern) =
       match value with
-      | { node = Pat_or (left, bar, right); attributes = [] } ->
-          or_patterns left @ [ tok bar +- pattern right ]
-      | _ -> [ pattern value ]
+      | {node = Pat_or (left, bar, right); attributes = []} ->
+          or_patterns left @ [tok bar +- pattern right]
+      | _ -> [pattern value]
 
     (** The alternatives of an or-pattern, as many per line as fit, an
       alternative on several lines on lines of its own: the lines after the
@@ -527,15 +532,14 @@ module Make (Config : Doc.CONFIG) =
       the other alternatives of an or-pattern. *)
     and shifted_pattern (value : pattern) =
       match value with
-      | { node = Pat_or _; attributes = [] } ->
-          or_pattern_lines ~shift:(-2) value
+      | {node = Pat_or _; attributes = []} -> or_pattern_lines ~shift:(-2) value
       | _ -> bracket_pattern value
 
     (** As [cons_operands], for a pattern. *)
     and cons_patterns left cons right =
       let rec operands rest cons (value : pattern) =
         match value with
-        | { node = Pat_cons (left, next, right); attributes = [] } ->
+        | {node = Pat_cons (left, next, right); attributes = []} ->
             operands ((cons, pattern left) :: rest) next right
         | _ -> List.rev ((cons, pattern value) :: rest)
       in
@@ -549,7 +553,7 @@ module Make (Config : Doc.CONFIG) =
           alias (pattern value) as_ (val_ident name)
       | Pat_constant value -> signed_constant value
       | Pat_interval (low, dotdot, high) ->
-          words [ signed_constant low; tok dotdot; signed_constant high ]
+          words [signed_constant low; tok dotdot; signed_constant high]
       | Pat_tuple (elements, open_) ->
           let elements =
             separated_after (tuple_pattern_element ~in_bracket) elements
@@ -577,7 +581,7 @@ module Make (Config : Doc.CONFIG) =
       | Pat_record value -> record_pattern value
       | Pat_array value -> array_literal bracket_pattern value
       | Pat_list value -> list_literal bracket_pattern value
-      | Pat_or _ -> or_pattern_lines ~shift:0 { node; attributes = [] }
+      | Pat_or _ -> or_pattern_lines ~shift:0 {node; attributes = []}
       | Pat_cons (left, cons, right) ->
           let first, rest = cons_patterns left cons right in
           operator_chain ~in_bracket (operator_kind cons) first rest
@@ -592,29 +596,29 @@ module Make (Config : Doc.CONFIG) =
           after
             (tok effect_)
             ( pack_list_isolating_multiline
-                ~indent:0 [ pattern value ++ tok comma; pattern continuation ]
+                ~indent:0 [pattern value ++ tok comma; pattern continuation]
             )
       | Pat_extension value -> extension value
       | Pat_open (path, dot, value) ->
           module_path path ++ tok dot ++ glued_pattern value
       | Pat_paren value -> paren shifted_pattern value
 
-    and record_pattern ?inline { left; content = fields, wildcard; right } =
+    and record_pattern ?inline {left; content = fields, wildcard; right} =
       let suffix =
         opt (fun (underscore, semi) -> tok underscore ++ opt tok semi) wildcard
       in
       record_literal
-        ~suffix ?inline record_pattern_field { left; content = fields; right }
+        ~suffix ?inline record_pattern_field {left; content = fields; right}
 
     (** A pattern glued after [M.]: its bracket does not start its line, so its
       content is on the next lines, as after [\[|]. *)
     and glued_pattern (value : pattern) =
       match value with
-      | { node = Pat_paren value; attributes = [] } ->
+      | {node = Pat_paren value; attributes = []} ->
           paren ~inline:false shifted_pattern value
-      | { node = Pat_list value; attributes = [] } ->
+      | {node = Pat_list value; attributes = []} ->
           list_literal ~inline:false bracket_pattern value
-      | { node = Pat_record value; attributes = [] } ->
+      | {node = Pat_record value; attributes = []} ->
           record_pattern ~inline:false value
       | value -> pattern value
 
@@ -646,13 +650,13 @@ module Make (Config : Doc.CONFIG) =
     (** [: t] for [binding]. *)
     and colon_type (colon, typ) = colon, core_type typ
 
-    and poly_pattern { left; content = value, colon, typ; right } =
+    and poly_pattern {left; content = value, colon, typ; right} =
       constrained_paren
         ~constraint_:(colon, core_type typ) ~left (pattern value) ~right
 
     (** [(module M : S)]. *)
     and packed_module : 'a. ('a -> t) -> 'a packed_module paren -> t =
-      fun print { left; content = module_, ext, value, package; right } ->
+      fun print {left; content = module_, ext, value, package; right} ->
         constrained_paren
           ?constraint_:
             (Option.map (fun (colon, typ) -> colon, module_type typ) package)
@@ -669,7 +673,7 @@ module Make (Config : Doc.CONFIG) =
       in [( e )] or [\[ e; ... \]] (see [operator_chain]). *)
     and bracket_expr (value : expr) =
       match value with
-      | { node; attributes = [] } -> expr_node ~in_bracket:true node
+      | {node; attributes = []} -> expr_node ~in_bracket:true node
       | value -> expr value
 
     (** The operands of the chain of [left operator right], with the operators
@@ -687,17 +691,17 @@ module Make (Config : Doc.CONFIG) =
           (* [((a + b) + c) + d]: the operands from the last one. *)
           let rec operands rest (value : expr) =
             match value with
-            | { node = Exp_infix (left, operator, right); attributes = [] }
+            | {node = Exp_infix (left, operator, right); attributes = []}
               when same operator
             -> operands ((operator, expr right) :: rest) left
             | _ -> expr value, rest
           in
-          operands [ operator, expr right ] left
+          operands [operator, expr right] left
       | Right ->
           (* [a + (b + (c + d))]. *)
           let rec operands rest operator (value : expr) =
             match value with
-            | { node = Exp_infix (left, next, right); attributes = [] }
+            | {node = Exp_infix (left, next, right); attributes = []}
               when same next
             -> operands ((operator, expr left) :: rest) next right
             | _ -> List.rev ((operator, expr value) :: rest)
@@ -707,15 +711,15 @@ module Make (Config : Doc.CONFIG) =
     (** [e#m#n]: [e], then each call, [#m] and [#n]. *)
     and method_calls (value : expr) =
       match value with
-      | { node = Exp_send (value, hash, name); attributes = [] } ->
-          method_calls value @ [ tok hash ++ tok name ]
-      | _ -> [ expr value ]
+      | {node = Exp_send (value, hash, name); attributes = []} ->
+          method_calls value @ [tok hash ++ tok name]
+      | _ -> [expr value]
 
     (** As [infix_operands], for [left :: right]. *)
     and cons_operands left cons right =
       let rec operands rest cons (value : expr) =
         match value with
-        | { node = Exp_cons (left, next, right); attributes = [] } ->
+        | {node = Exp_cons (left, next, right); attributes = []} ->
             operands ((cons, expr left) :: rest) next right
         | _ -> List.rev ((cons, expr value) :: rest)
       in
@@ -723,7 +727,7 @@ module Make (Config : Doc.CONFIG) =
 
     and sequence (value : expr) =
       match value with
-      | { node = Exp_sequence (left, semi, right); attributes = [] } ->
+      | {node = Exp_sequence (left, semi, right); attributes = []} ->
           separator_after (expr left) (tok semi) :: sequence right
       | { node = Exp_sequence_ext (left, semi, percent, id, right);
           attributes = []
@@ -735,7 +739,7 @@ module Make (Config : Doc.CONFIG) =
               :: (tok percent ++ attr_id id +- first) :: rest
           | [] -> []
           end
-      | _ -> [ expr value ]
+      | _ -> [expr value]
 
     and application (function_ : expr) arguments =
       let function_ = expr function_
@@ -748,7 +752,7 @@ module Make (Config : Doc.CONFIG) =
          in the column of [if]. *)
       let branch head (value : expr) =
         match value with
-        | { node = Exp_begin _; attributes = [] } -> head +- expr value
+        | {node = Exp_begin _; attributes = []} -> head +- expr value
         | _ -> after head (expr value)
       in
       (* [if c then a], and the parts after it: each [else if c then a] of
@@ -779,7 +783,7 @@ module Make (Config : Doc.CONFIG) =
               chain (if_, ext, condition, then_, if_true, if_false)
             in
             then_part, (tok else_ +- first) :: rest
-        | Some (else_, if_false) -> then_part, [ branch (tok else_) if_false ]
+        | Some (else_, if_false) -> then_part, [branch (tok else_) if_false]
       in
       (* The whole chain on one line, or each part on its line: not the first
          parts on lines of their own and the next ones on one line. *)
@@ -794,7 +798,7 @@ module Make (Config : Doc.CONFIG) =
       ~head:(guarded_pattern lhs guard), ~arrow:(Some arrow), ~body:(expr rhs)
 
     (** [match e with] and its cases: one case may be on the same line. *)
-    and with_cases head ((_, { rest; _ }) as values : Cst.case bar_list) =
+    and with_cases head ((_, {rest; _}) as values : Cst.case bar_list) =
       with_cases_doc head (match_cases values) ~single:(rest = [])
 
     and with_cases_doc head cases ~single =
@@ -818,11 +822,11 @@ module Make (Config : Doc.CONFIG) =
           after (longident constr_ident constructor) (opt expr argument)
       | Exp_variant (tag, argument) -> after (name_tag tag) (opt expr argument)
       | Exp_paren value -> paren bracket_expr value
-      | Exp_constraint { left; content = value, constraint_; right } ->
+      | Exp_constraint {left; content = value, constraint_; right} ->
           let constraint_, coercion = type_constraint_parts constraint_ in
           constrained_paren
             ?constraint_ ?coercion ~left (bracket_expr value) ~right
-      | Exp_begin { left; content = ext, body; right } ->
+      | Exp_begin {left; content = ext, body; right} ->
           let left = keyword left ext
           and right = tok right
           in
@@ -845,8 +849,7 @@ module Make (Config : Doc.CONFIG) =
                 let body = expr body in
                 (* [begin fun], [begin if]...: the keyword on the line of [begin],
                 and the rest as after [( ]. *)
-                let block = bracket ~spaces:true ~inline:false left body right
-                in
+                let block = bracket ~inline:false left body right in
                 (* Not before another [begin]: [begin begin] would hide the
                   second one. *)
                 let begins = first_kind body = Some `BEGIN in
@@ -880,8 +883,7 @@ module Make (Config : Doc.CONFIG) =
       | Exp_setfield (record, dot, label, arrow, value) ->
           operator_chain
             ~in_bracket (operator_kind arrow)
-            (expr record ++ tok dot ++ longident tok label)
-            [ arrow, expr value ]
+            (expr record ++ tok dot ++ longident tok label) [arrow, expr value]
       | Exp_index (array, dot, index, assign) ->
           let dot =
             match dot with
@@ -922,17 +924,17 @@ module Make (Config : Doc.CONFIG) =
           | None -> value
           | Some (arrow, assigned) ->
               operator_chain
-                ~in_bracket (operator_kind arrow) value [ arrow, expr assigned ]
+                ~in_bracket (operator_kind arrow) value [arrow, expr assigned]
           end
       | Exp_setinstvar (name, arrow, value) ->
           operator_chain
-            ~in_bracket (operator_kind arrow) (tok name) [ arrow, expr value ]
+            ~in_bracket (operator_kind arrow) (tok name) [arrow, expr value]
       | Exp_send _ ->
           pack_list_isolating_multiline
-            ~glued:true ~indent:2 (method_calls { node; attributes = [] })
+            ~glued:true ~indent:2 (method_calls {node; attributes = []})
       | Exp_let (bindings, in_, body) ->
           let_in (let_bindings bindings) in_ (expr body)
-      | Exp_letop (let_op, { first; rest }, in_, body) ->
+      | Exp_letop (let_op, {first; rest}, in_, body) ->
           let bindings =
             vertical
               ( letop_binding (tok let_op) first
@@ -969,9 +971,7 @@ module Make (Config : Doc.CONFIG) =
       | Exp_if (if_', ext, condition, then_, if_true, if_false) ->
           if_then_else (if_', ext, condition, then_, if_true, if_false)
       | Exp_while
-          ( while_, ext, condition,
-            { left = do_; content = body; right = done_ }
-          )
+          (while_, ext, condition, {left = do_; content = body; right = done_})
       ->
           let head = keyword while_ ext in
           let head = keyword_head head (expr condition) (tok do_) in
@@ -981,7 +981,7 @@ module Make (Config : Doc.CONFIG) =
           closed (flat (head +- body +- done_) <|> (head +/ body +| done_))
       | Exp_for
           ( for_, ext, index, equal, start, direction, stop,
-            { left = do_; content = body; right = done_ }
+            {left = do_; content = body; right = done_}
           )
       ->
           let head =
@@ -998,13 +998,13 @@ module Make (Config : Doc.CONFIG) =
           after (keyword assert_ ext) (expr value)
       | Exp_lazy (lazy_, ext, value) -> after (keyword lazy_ ext) (expr value)
       | Exp_sequence _ | Exp_sequence_ext _ ->
-          lines (sequence { node; attributes = [] })
+          lines (sequence {node; attributes = []})
       | Exp_semi (value, semi) -> separator_after (expr value) (tok semi)
       | Exp_new (new_, ext, path) -> keyword new_ ext +- longident tok path
       | Exp_pack value -> packed_module module_expr value
-      | Exp_object { left; content = ext, body; right } ->
+      | Exp_object {left; content = ext, body; right} ->
           class_structure (keyword left ext) body (tok right)
-      | Exp_override { left; content; right } ->
+      | Exp_override {left; content; right} ->
           let content =
             opt
               ( fun values ->
@@ -1013,7 +1013,7 @@ module Make (Config : Doc.CONFIG) =
               )
               content
           in
-          bracket ~spaces:true ~inline:false (tok left) content (tok right)
+          bracket ~inline:false (tok left) content (tok right)
       | Exp_local_open (path, dot, value) ->
           module_path path ++ tok dot ++ glued_expr value
       | Exp_record value -> record_expr value
@@ -1022,20 +1022,20 @@ module Make (Config : Doc.CONFIG) =
       | Exp_extension value -> extension value
       | Exp_unreachable dot -> tok dot
 
-    and record_expr ?inline { left; content = base, fields; right } =
+    and record_expr ?inline {left; content = base, fields; right} =
       record_literal
         ?base:(Option.map (fun (base, with_) -> bracket_expr base, with_) base)
-        ?inline record_field { left; content = fields; right }
+        ?inline record_field {left; content = fields; right}
 
     (** An expression glued after [M.]: its bracket does not start its line, so
       its content is on the next lines, as after [\[|]. *)
     and glued_expr (value : expr) =
       match value with
-      | { node = Exp_paren value; attributes = [] } ->
+      | {node = Exp_paren value; attributes = []} ->
           paren ~inline:false bracket_expr value
-      | { node = Exp_list value; attributes = [] } ->
+      | {node = Exp_list value; attributes = []} ->
           list_literal ~inline:false bracket_expr value
-      | { node = Exp_record value; attributes = [] } ->
+      | {node = Exp_record value; attributes = []} ->
           record_expr ~inline:false value
       | value -> expr value
 
@@ -1071,9 +1071,9 @@ module Make (Config : Doc.CONFIG) =
         bracket (2 columns after [~]), its next lines indented by 2, and [)]
         alone in the column of [~]. *)
     and glued_paren
-      : 'a. t -> ('a -> t) -> ([ `LPAREN ], 'a, [ `RPAREN ]) Cst.delimited -> t
+      : 'a. t -> ('a -> t) -> ([`LPAREN], 'a, [`RPAREN]) Cst.delimited -> t
       =
-      fun prefix print { left; content; right } ->
+      fun prefix print {left; content; right} ->
         let left = prefix ++ tok left
         and content = print content
         and right = tok right
@@ -1227,7 +1227,7 @@ module Make (Config : Doc.CONFIG) =
 
     and class_arguments (arguments : class_arguments) =
       opt
-        ( fun { left; content; right } ->
+        ( fun {left; content; right} ->
             bracket
               (tok left)
               ( pack_list_isolating_multiline
@@ -1239,7 +1239,7 @@ module Make (Config : Doc.CONFIG) =
 
     and class_parameters (parameters : class_parameters) =
       opt
-        ( fun { left; content; right } ->
+        ( fun {left; content; right} ->
             bracket
               (tok left)
               ( pack_list_isolating_multiline
@@ -1255,7 +1255,7 @@ module Make (Config : Doc.CONFIG) =
       function
       | Cl_constr (arguments, path) ->
           class_arguments arguments +- longident tok path
-      | Cl_structure { left; content = values, body; right } ->
+      | Cl_structure {left; content = values, body; right} ->
           class_structure (tok left ++ attributes values) body (tok right)
       | Cl_fun (fun_, values, params, arrow, body) ->
           fun_like
@@ -1268,7 +1268,7 @@ module Make (Config : Doc.CONFIG) =
       | Cl_let (bindings, in_, body) ->
           let_in (let_bindings bindings) in_ (class_expr body)
       | Cl_open value -> let_open class_expr value
-      | Cl_constraint { left; content = value, colon, typ; right } ->
+      | Cl_constraint {left; content = value, colon, typ; right} ->
           constrained_paren
             ~constraint_:(colon, class_type typ) ~left (class_expr value) ~right
       | Cl_extension value -> extension value
@@ -1277,7 +1277,7 @@ module Make (Config : Doc.CONFIG) =
     and let_open : 'a. ('a -> t) -> 'a let_open -> t =
       fun print (let_, open_, bang, values, path, in_, body) ->
         let head =
-            glued_list [ tok let_ +- tok open_; opt tok bang ]
+            glued_list [tok let_ +- tok open_; opt tok bang]
           ++ attributes values +- module_path path
         in
         let_in head in_ (print body)
@@ -1320,7 +1320,7 @@ module Make (Config : Doc.CONFIG) =
             words
               (   (tok val_ ++ opt tok bang ++ attributes values)
                 :: List.map tok flags
-              @ [ tok name ]
+              @ [tok name]
               )
           in
           let body =
@@ -1340,7 +1340,7 @@ module Make (Config : Doc.CONFIG) =
             words
               (   (tok method_ ++ opt tok bang ++ attributes values)
                 :: List.map tok flags
-              @ [ tok name ]
+              @ [tok name]
               )
           in
           let body =
@@ -1395,7 +1395,7 @@ module Make (Config : Doc.CONFIG) =
       | Csig_constr (arguments, path) ->
           class_arguments arguments +- longident tok path
       | Csig_extension value -> extension value
-      | Csig_object { left; content = values, self, fields; right } ->
+      | Csig_object {left; content = values, self, fields; right} ->
           let left = tok left ++ attributes values +- opt (paren core_type) self
           in
           block
@@ -1413,7 +1413,7 @@ module Make (Config : Doc.CONFIG) =
           let head =
             words
               ( (tok val_ ++ attributes values) :: List.map tok flags
-                @ [ tok name; tok colon ]
+                @ [tok name; tok colon]
               )
           in
           item_attributes (after head (core_type typ)) post_attributes
@@ -1422,7 +1422,7 @@ module Make (Config : Doc.CONFIG) =
           let head =
             words
               ( (tok method_ ++ attributes values) :: List.map tok flags
-                @ [ tok name; tok colon ]
+                @ [tok name; tok colon]
               )
           in
           item_attributes (after head (core_type typ)) post_attributes
@@ -1484,7 +1484,7 @@ module Make (Config : Doc.CONFIG) =
 
     and functor_arg =
       function
-      | Functor_unit { left; right; _ } -> tok left ++ tok right
+      | Functor_unit {left; right; _} -> tok left ++ tok right
       | Functor_named value ->
           let argument (name, colon, typ) =
             (* Inside the parentheses, the type in the column of the name. *)
@@ -1497,7 +1497,7 @@ module Make (Config : Doc.CONFIG) =
     and module_expr_node =
       function
       | Mod_ident path -> module_path path
-      | Mod_structure { left; content = values, items; right } ->
+      | Mod_structure {left; content = values, items; right} ->
           block
             ~items:(List.length items) (tok left ++ attributes values)
             (structure items) (tok right)
@@ -1509,22 +1509,22 @@ module Make (Config : Doc.CONFIG) =
           (* [F (X) (Y)]: the functor and its arguments, as in an application. *)
           let rec functor_and_arguments (value : module_expr) =
             match value with
-            | { node = Mod_apply (value, argument); attributes = [] } ->
+            | {node = Mod_apply (value, argument); attributes = []} ->
                 let functor_, arguments = functor_and_arguments value in
-                functor_, arguments @ [ module_expr argument ]
+                functor_, arguments @ [module_expr argument]
             | _ -> module_expr value, []
           in
           let functor_, arguments = functor_and_arguments value in
           pack_after_head
-            ~indent:2 functor_ (arguments @ [ module_expr argument ])
-      | Mod_apply_unit (value, { left; right; _ }) ->
+            ~indent:2 functor_ (arguments @ [module_expr argument])
+      | Mod_apply_unit (value, {left; right; _}) ->
           module_expr value ++ (tok left ++ tok right)
-      | Mod_constraint { left; content = value, colon, typ; right } ->
+      | Mod_constraint {left; content = value, colon, typ; right} ->
           constrained_paren
             ~constraint_:(colon, module_type typ)
             ~left (module_expr value) ~right
       | Mod_paren value -> paren module_expr value
-      | Mod_unpack { left; content = val_, values, value, package; right } ->
+      | Mod_unpack {left; content = val_, values, value, package; right} ->
           let constraint_, coercion =
             match package with
             | No_package -> None, None
@@ -1546,7 +1546,7 @@ module Make (Config : Doc.CONFIG) =
     (** As [arrow_parts]. *)
     and module_type_parts (value : module_type) =
       match value with
-      | { node = Mty_arrow (left, arrow, right); attributes = [] } ->
+      | {node = Mty_arrow (left, arrow, right); attributes = []} ->
           let next, rest = module_type_parts right in
           module_type left, (~arrow, ~typ:next) :: rest
       | value -> module_type value, []
@@ -1554,7 +1554,7 @@ module Make (Config : Doc.CONFIG) =
     and module_type_node =
       function
       | Mty_ident path -> longident tok path
-      | Mty_signature { left; content = values, items; right } ->
+      | Mty_signature {left; content = values, items; right} ->
           block
             ~items:(List.length items) (tok left ++ attributes values)
             (signature items) (tok right)
@@ -1579,13 +1579,13 @@ module Make (Config : Doc.CONFIG) =
           let constraints =
             match constraints with
             | first :: rest -> (tok with_ +- first) :: rest
-            | [] -> [ tok with_ ]
+            | [] -> [tok with_]
           in
           (* As an application: the constraints after the type, packed. *)
           pack_after_head ~indent:2 (module_type typ) constraints
       | Mty_typeof (module_, type_, of_, values, value) ->
           after
-            (words [ tok module_; tok type_; tok of_ ] ++ attributes values)
+            (words [tok module_; tok type_; tok of_] ++ attributes values)
             (module_expr value)
       | Mty_extension value -> extension value
       | Mty_paren value -> paren module_type value
@@ -1595,7 +1595,7 @@ module Make (Config : Doc.CONFIG) =
       | With_type (type_, parameters, path, equal, private_, typ, constraints)
       ->
           let head =
-            words [ tok type_; type_parameters parameters; longident tok path ]
+            words [tok type_; type_parameters parameters; longident tok path]
           in
           constraint_clauses
             (binding ~head equal ~body:(opt tok private_ +- core_type typ))
@@ -1614,7 +1614,7 @@ module Make (Config : Doc.CONFIG) =
             equal ~body:(module_path target)
       | With_modtype (module_, type_, path, equal, typ) ->
           binding
-            ~head:(words [ tok module_; tok type_; longident tok path ])
+            ~head:(words [tok module_; tok type_; longident tok path])
             equal ~body:(module_type typ)
 
     (** [value constraint t = u constraint ...]: each [constraint] on its line,
@@ -1813,9 +1813,9 @@ module Make (Config : Doc.CONFIG) =
           type_synonym synonym, opt tok private_, record_declaration labels
       | Def_external (external_, name) -> None, empty, tok external_ +- tok name
 
-    and record_declaration { left; content; right } =
+    and record_declaration {left; content; right} =
       bracket
-        ~spaces:true (tok left)
+        (tok left)
         ( pack_list_isolating_multiline
             ~indent:0 (List.map label_declaration content)
         )
@@ -1854,9 +1854,9 @@ module Make (Config : Doc.CONFIG) =
               (pack_list_isolating_multiline ~indent:0 (variables :: values))
           in
           begin match arguments with
-          | None -> ~head:(head [ core_type result ]), ~arrow:None, ~body:empty
+          | None -> ~head:(head [core_type result]), ~arrow:None, ~body:empty
           | Some (arguments, arrow) ->
-              ( ~head:(head [ constructor_arguments arguments ]),
+              ( ~head:(head [constructor_arguments arguments]),
                 ~arrow:(Some arrow), ~body:(core_type result)
               )
           end

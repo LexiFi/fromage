@@ -4,7 +4,7 @@ let parse source = Parser.implementation_tokens (lex source)
 
 let expect_let source =
   match parse source with
-  | [ Cst.Item (_, Str_value _, _) ], _ -> ()
+  | [Cst.Item (_, Str_value _, _)], _ -> ()
   | _ -> failwith "expected one structure let binding"
 
 let rejected parse = try ignore (parse ()); false with _ -> true
@@ -46,7 +46,7 @@ let () =
   ;
   let compiler_lexbuf = Lexing.from_string interface_source in
   compiler_lexbuf.lex_curr_p <-
-    { compiler_lexbuf.lex_curr_p with pos_fname = "parser_test.mli" }
+    {compiler_lexbuf.lex_curr_p with pos_fname = "parser_test.mli"}
   ;
   let compiler_interface = Parse.interface compiler_lexbuf in
   if

@@ -58,24 +58,23 @@ module Make (D : Doc.S)
 
       (** {1 Tokens} *)
 
-      val tok : [< safe_kind ] Token.token -> t
+      val tok : [<safe_kind] Token.token -> t
       (** [Doc.tok], for the tokens which no shared construct prints. *)
 
       val paren :
-        ?spaces:bool -> ?inline:bool -> ('a -> t)
-        -> ([< safe_kind ], 'a, [< safe_kind ]) Cst.delimited
+        ?inline:bool -> ('a -> t)
+        -> ([<safe_kind], 'a, [<safe_kind]) Cst.delimited
         -> t
       (** [Doc.paren], with brackets which are not [=] or [->]. *)
 
       val separated_after :
         ?in_bracket:bool -> ('a -> t)
-        -> ('a, [< safe_kind ]) Cst.non_empty_separated_list
+        -> ('a, [<safe_kind]) Cst.non_empty_separated_list
         -> t list
       (** [Doc.separated_after], with separators which are not [=] or [->]. *)
 
       val separated_before :
-        ('a -> t) -> ('a, [< safe_kind ]) Cst.non_empty_separated_list
-        -> t list
+        ('a -> t) -> ('a, [<safe_kind]) Cst.non_empty_separated_list -> t list
       (** [Doc.separated_before], with separators which are not [=] or [->]. *)
 
       (** {1 Operators}
@@ -90,8 +89,8 @@ module Make (D : Doc.S)
       (** An operator as the name of a value: [=] in [( = )]. *)
 
       val operator_chain :
-        ?in_bracket:bool -> Operator_classification.t -> t
-        -> ([< operator_kind ] Token.token * t) list
+        ?in_bracket:bool -> Operator_classification.t
+        -> t -> ([<operator_kind] Token.token * t) list
         -> t
       (** [operator_chain kind first rest]: a chain of binary operators of
       [kind] and of the same precedence, nested in one another, as
@@ -157,7 +156,7 @@ module Make (D : Doc.S)
       ]} *)
 
       val arrow_type :
-        t -> (arrow:[ `MINUSGREATER ] Token.token * typ:t) list -> t
+        t -> (arrow:[`MINUSGREATER] Token.token * typ:t) list -> t
       (** [arrow_type first rest]: an arrow type ([a -> b -> c]), of core types,
       class types or module types: its first type, then each arrow and the
       type after it, the last one being the result. On one line, or the
@@ -186,8 +185,8 @@ module Make (D : Doc.S)
       (** {1 Type constraints} *)
 
       val constrained :
-        ?constraint_:([ `COLON ] Token.token * t)
-        -> ?coercion:([ `COLONGREATER ] Token.token * t) -> t
+        ?constraint_:([`COLON] Token.token * t)
+        -> ?coercion:([`COLONGREATER] Token.token * t) -> t
         -> t
       (** [constrained ~constraint_ ~coercion value]: the fields of records
       without a value, [{ x : t }], [{ x :> t }]. All on one line, or
@@ -209,10 +208,9 @@ module Make (D : Doc.S)
       ]} *)
 
       val constrained_paren :
-        ?constraint_:([ `COLON ] Token.token * t)
-        -> ?coercion:([ `COLONGREATER ] Token.token * t)
-        -> left:[< safe_kind ] Token.token -> t
-        -> right:[< safe_kind ] Token.token
+        ?constraint_:([`COLON] Token.token * t)
+        -> ?coercion:([`COLONGREATER] Token.token * t)
+        -> left:[<safe_kind] Token.token -> t -> right:[<safe_kind] Token.token
         -> t
       (** [constrained_paren ~constraint_ ~coercion ~left value ~right]: a
       constraint whose parentheses belong to it, [(e : t :> u)], [(p : t)],
@@ -237,19 +235,19 @@ module Make (D : Doc.S)
 
       val binding_head :
         ?keyword:t -> ?params:t list -> ?parts_indent:int
-        -> ?constraint_:([ `COLON ] Token.token * t)
-        -> ?coercion:([ `COLONGREATER ] Token.token * t)
-        -> ?equation:([< `EQUAL | `COLONEQUAL ] Token.token * t) -> t
+        -> ?constraint_:([`COLON] Token.token * t)
+        -> ?coercion:([`COLONGREATER] Token.token * t)
+        -> ?equation:([<`EQUAL | `COLONEQUAL] Token.token * t) -> t
         -> t
       (** The head of [binding], alone: an abstract type ([type t]), or a class
       description ([class c : t], where [t] is the constraint). *)
 
       val binding :
         ?indent:int -> ?keyword:t -> ?words:t -> ?params:t list
-        -> ?parts_indent:int -> ?constraint_:([ `COLON ] Token.token * t)
-        -> ?coercion:([ `COLONGREATER ] Token.token * t)
-        -> ?equation:([< `EQUAL | `COLONEQUAL ] Token.token * t)
-        -> head:t -> [< `EQUAL | `COLONEQUAL ] Token.token -> body:t
+        -> ?parts_indent:int -> ?constraint_:([`COLON] Token.token * t)
+        -> ?coercion:([`COLONGREATER] Token.token * t)
+        -> ?equation:([<`EQUAL | `COLONEQUAL] Token.token * t)
+        -> head:t -> [<`EQUAL | `COLONEQUAL] Token.token -> body:t
         -> t
       (** [binding ~keyword ~head ~params ~constraint_ ~coercion ~equation equal
       ~words ~body]: the let-like constructs, [x = e], [let x : t = e],
@@ -357,8 +355,8 @@ module Make (D : Doc.S)
       (** {1 For loops} *)
 
       val for_head :
-        keyword:t -> index:t -> [ `EQUAL ] Token.token -> start:t
-        -> direction:t -> stop:t -> [ `DO ] Token.token
+        keyword:t -> index:t -> [`EQUAL] Token.token -> start:t
+        -> direction:t -> stop:t -> [`DO] Token.token
         -> t
       (** [for i = a to b do], after [keyword] ([for], with its extension and
           attributes):
@@ -395,7 +393,7 @@ module Make (D : Doc.S)
 
       (** {1 Aliases} *)
 
-      val alias : t -> [ `AS ] Token.token -> t -> t
+      val alias : t -> [`AS] Token.token -> t -> t
       (** [alias value as_ name]: [p as x], [t as 'a], [inherit c as x]:
       {[
         value as name
@@ -410,12 +408,12 @@ module Make (D : Doc.S)
 
       (** {1 Match-like cases} *)
 
-      type case = head:t * arrow:[ `MINUSGREATER ] Token.token option * body:t
+      type case = head:t * arrow:[`MINUSGREATER] Token.token option * body:t
       (** A case [head -> body], or [head] alone when [arrow] is [None] ([body]
       is then [empty]): a case of [match], or a constructor of a variant
       type, which has [->] in a GADT. *)
 
-      val guarded : t -> ([ `WHEN ] Token.token * t) option -> t
+      val guarded : t -> ([`WHEN] Token.token * t) option -> t
       (** [guarded head guard]: a pattern and its guard, [p when e], as the head
       of a case: all on one line, or [when] starting the next line, in the
       column of the head, with the guard after it, or on the next lines,
@@ -487,7 +485,7 @@ module Make (D : Doc.S)
       (** {1 Fun-like functions} *)
 
       val fun_like :
-        head:t -> params:t list -> [ `MINUSGREATER ] Token.token -> body:t -> t
+        head:t -> params:t list -> [`MINUSGREATER] Token.token -> body:t -> t
       (** [fun x y -> e], [functor (X : S) -> M], [fun x -> object ... end]:
       {[
         head params -> body

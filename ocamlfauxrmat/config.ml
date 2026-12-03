@@ -1,6 +1,6 @@
 (* The configuration of a file, as ocamlformat finds it (see config.mli). *)
 
-type t = Format of { margin : int option } | Leave
+type t = Format of {margin : int option} | Leave
 
 (** [path], absolute, without [.] and [..]. *)
 let absolute path =
@@ -27,7 +27,7 @@ let is_project_root ~root directory =
   | None ->
       List.exists
         (fun witness -> Sys.file_exists (Filename.concat directory witness))
-        [ ".git"; ".hg"; "dune-project" ]
+        [".git"; ".hg"; "dune-project"]
 
 (** The directories whose configuration applies to [file], the deepest
     first: up to the root of the project, or of the file system. *)
@@ -37,7 +37,7 @@ let directories ~root ~enable_outside_detected_project file =
         directory = Filename.dirname directory
       ||
         (is_project_root ~root directory && not enable_outside_detected_project)
-    then [ directory ]
+    then [directory]
     else directory :: up (Filename.dirname directory)
   in
   up (Filename.dirname file)
@@ -126,5 +126,5 @@ let find ?root ~enable_outside_detected_project filename =
   if
     if disable then listed_in ".ocamlformat-enable"
     else not (listed_in ".ocamlformat-ignore")
-  then Format { margin }
+  then Format {margin}
   else Leave

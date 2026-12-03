@@ -5,9 +5,9 @@ val binary : (int, string) result
 type t = int list
 type color =
     Red | Blue of int | Green of string * int
-  | Record of { a : int; b : int option list }
+  | Record of {a : int; b : int option list}
 
-type point = { x : int; mutable y : int }
+type point = {x : int; mutable y : int}
 exception E of int * string
 
 (** {1 Docstrings} *)
@@ -51,14 +51,13 @@ external primitive : int -> int = "caml_primitive" "caml_primitive_byte"
 [@@noalloc]
 
 val labeled_tuple : x:int * y:string -> int * z:float
-val alias : ([> `A ] as 'a) -> 'a
+val alias : ([>`A] as 'a) -> 'a
 val first_class : (module S with type t = int and type u = string) -> unit
 val dependent : (module M : S) -> M.t
-val local_open : M.(t) -> M.[ `A ] -> unit
-val objects : < m : int; n : 'a. 'a -> 'a; .. > -> < > -> #c -> int #d -> unit
+val local_open : M.(t) -> M.[`A] -> unit
+val objects : <m : int; n : 'a. 'a -> 'a; ..> -> < > -> #c -> int #d -> unit
 val variants :
-  [ `A | `B of int & string | `C of & int ]
-  -> [< `A | `B > `A ] -> [ | `A ] -> [> ]
+  [`A | `B of int & string | `C of & int] -> [<`A | `B > `A] -> [ | `A] -> [>]
   -> unit
 
 val with_attributes : (int [@attribute]) -> (int [@a] [@b]) -> unit
@@ -78,16 +77,16 @@ type nonrec t = t
 type abstract [@@deriving] [@@other]
 type private_alias = private int
 type private_variant = private A | B
-type private_record = private { f : int }
+type private_record = private {f : int}
 type synonym = M.t = A | B of int
 type open_type = ..
 type empty = |
 type 'a gadt =
   | Int : int gadt | Pair : 'a gadt * 'b gadt -> ('a * 'b) gadt
-  | Exists : 'a. 'a gadt -> unit gadt | Record : { value : 'a } -> 'a gadt
+  | Exists : 'a. 'a gadt -> unit gadt | Record : {value : 'a} -> 'a gadt
 
 type special = [] | (::) of int * special | () | true | false
-type poly_field = { poly : 'a. 'a -> 'a; mutable counter : int [@attribute] }
+type poly_field = {poly : 'a. 'a -> 'a; mutable counter : int [@attribute]}
 type open_type += Added of int | Rebound [@@attr]
 type 'a M.t += private Other
 type t := int
@@ -97,7 +96,7 @@ type 'a functor_path = 'a F(X).t
 (** {1 Exceptions} *)
 
 exception Empty
-exception With_record of { code : int }
+exception With_record of {code : int}
 exception Gadt : int -> exn [@@attr]
 
 (** {1 Modules} *)

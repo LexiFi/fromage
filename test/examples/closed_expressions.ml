@@ -12,11 +12,11 @@ let _ = a, ~(x : t) || b
 let _ = a, ~x :: b
 let _ = a, ~x := b
 let _ = a, ~l:x land b, c
-let _ = [ a, ~l:x = b ]
+let _ = [a, ~l:x = b]
 
 (* [:=] and [::] after an unreachable case. *)
 let _ = (a := function x -> . :: b)
-let _ = [ a := function x -> . :: b ]
+let _ = [a := function x -> . :: b]
 let _ = a := function x -> . + b
 let _ = a :: function x -> . := b
 let _ = (a := function x -> ., b)
@@ -28,7 +28,7 @@ let _ = + -function x -> ., b
 let _ = -function x -> . ** b
 let _ = -.function | x -> ., b
 
-let _ = [ function x -> a;, b ]
+let _ = [function x -> a;, b]
 let _ =
   [ function x -> a;, b;
     function x -> a;, b;

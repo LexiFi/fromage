@@ -33,7 +33,7 @@ let normalize name =
   match Misc.Utf8_lexeme.normalize name with Ok name | Error name -> name
 
 let location start stop =
-  { Location.loc_start = start; loc_end = stop; loc_ghost = false }
+  {Location.loc_start = start; loc_end = stop; loc_ghost = false}
 
 let parser_token (span : Token_position.span) (token : Token.any_token)
   : Compiler_parser.token
@@ -123,11 +123,10 @@ let parser_token (span : Token_position.span) (token : Token.any_token)
         in
         let id = normalize q.id in
         let shift = String.length prefix in
-        let id_start =
-          { span.start with pos_cnum = span.start.pos_cnum + shift }
+        let id_start = {span.start with pos_cnum = span.start.pos_cnum + shift}
         in
         let id_stop =
-          { id_start with pos_cnum = id_start.pos_cnum + String.length id }
+          {id_start with pos_cnum = id_start.pos_cnum + String.length id}
         in
         let start =
           Token_position.advance
@@ -242,8 +241,8 @@ let check_tokens ~name filename source =
   let spans = Token_position.spans ~filename tokens in
   let rec compare index ocst compiler =
     match ocst, compiler with
-    | { Token.kind = `ERROR _; _ } :: _, Lexing_failed :: _ -> ()
-    | { Token.kind = `ERROR error; _ } :: _, _ ->
+    | {Token.kind = `ERROR _; _} :: _, Lexing_failed :: _ -> ()
+    | {Token.kind = `ERROR error; _} :: _, _ ->
         failwith
           ( Printf.sprintf
               "%s: OCST lexing error on %S at %s, the compiler lexer succeeds"

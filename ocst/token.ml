@@ -13,8 +13,7 @@ type lexing_error =
   ]
 
 type error =
-  { reason : lexing_error; text : string; offset_start : int; offset_stop : int
-  }
+  {reason : lexing_error; text : string; offset_start : int; offset_stop : int}
 
 let all predicate text =
   let rec loop index =
@@ -36,7 +35,7 @@ type keyword =
   | `TO | `TRUE | `TRY | `TYPE | `VAL | `VIRTUAL | `WHEN | `WHILE | `WITH
   ]
 
-let keyword_of_string : string -> [> keyword ] option =
+let keyword_of_string : string -> [>keyword] option =
   function
   | "and" -> Some `AND
   | "as" -> Some `AS
@@ -361,7 +360,7 @@ module Infixop0 =
                     | _ -> false
                   )
                 ~rest:is_symbolchar text
-            && not (List.mem text [ "&"; "&&"; "<"; "<-"; "="; ">"; "|"; "||" ])
+            && not (List.mem text ["&"; "&&"; "<"; "<-"; "="; ">"; "|"; "||"])
             )
       end
     )
@@ -395,7 +394,7 @@ module Infixop2 =
                   | _ -> false
                 )
               ~rest:is_symbolchar text
-          && not (List.mem text [ "+"; "+."; "+="; "-"; "-."; "->" ])
+          && not (List.mem text ["+"; "+."; "+="; "-"; "-."; "->"])
       end
     )
 
@@ -404,7 +403,7 @@ module Infixop3 =
     ( struct
         let name = "Infixop3"
         let valid text =
-            List.mem text [ "land"; "lor"; "lxor"; "mod" ]
+            List.mem text ["land"; "lor"; "lxor"; "mod"]
           ||
             ( operator_text
                 ~prefix:""
@@ -414,7 +413,7 @@ module Infixop3 =
                     | _ -> false
                   )
                 ~rest:is_symbolchar text
-            && not (List.mem text [ "*"; "%" ])
+            && not (List.mem text ["*"; "%"])
             && not (String.starts_with ~prefix:"**" text)
             )
       end
@@ -425,7 +424,7 @@ module Infixop4 =
     ( struct
         let name = "Infixop4"
         let valid text =
-            List.mem text [ "lsl"; "lsr"; "asr" ]
+            List.mem text ["lsl"; "lsr"; "asr"]
           ||
             operator_text
               ~prefix:"*" ~first:(( = ) '*') ~rest:is_symbolchar text
@@ -459,15 +458,15 @@ module Andop =
       end
     )
 
-type integer_literal = { digits : Integer_digits.t; suffix : char option }
-type float_literal = { digits : Float_digits.t; suffix : char option }
+type integer_literal = {digits : Integer_digits.t; suffix : char option}
+type float_literal = {digits : Float_digits.t; suffix : char option}
 
 type string_literal =
   { value : string; delimiter : Quoted_string_delimiter.t option;
     contents : string;
   }
 
-type char_literal = { value : char; contents : string }
+type char_literal = {value : char; contents : string}
 
 type quoted_extension =
   { id : string; blanks : string; delimiter : string;
@@ -501,10 +500,10 @@ type any_kind =
   | `ANDOP of Andop.t | `DOCSTRING of string | `ERROR of error
   ]
 
-type +'kind token = { leading : trivia list; kind : 'kind }
+type +'kind token = {leading : trivia list; kind : 'kind}
 type any_token = any_kind token
 
-let make kind = { leading = []; kind }
+let make kind = {leading = []; kind}
 
 let suffix_text =
   function
@@ -580,9 +579,9 @@ let kind_text : any_kind -> string =
       literal.digits ^ suffix_text literal.suffix
   | `FLOAT (literal : float_literal) ->
       literal.digits ^ suffix_text literal.suffix
-  | `STRING ({ delimiter = None; contents; _ } : string_literal) ->
+  | `STRING ({delimiter = None; contents; _} : string_literal) ->
       "\"" ^ contents ^ "\""
-  | `STRING ({ delimiter = Some delimiter; contents; _ } : string_literal) ->
+  | `STRING ({delimiter = Some delimiter; contents; _} : string_literal) ->
       "{" ^ delimiter ^ "|" ^ contents ^ "|" ^ delimiter ^ "}"
   | `CHAR (literal : char_literal) -> "'" ^ literal.contents ^ "'"
   | `QUOTED_STRING_EXPR (q : quoted_extension) ->

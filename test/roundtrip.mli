@@ -56,7 +56,7 @@ val check : ?name:string -> string -> string -> bool
     Raises an exception when a check fails (see [failure]). Returns whether
     both parsers accept the source. *)
 
-type failure = { message : string; details : string Lazy.t option }
+type failure = {message : string; details : string Lazy.t option}
 
 val failure : name:string -> (unit -> unit) -> failure option
 (** Runs a check, and returns its failure, if any. Unexpected exceptions are

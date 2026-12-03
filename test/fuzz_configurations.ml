@@ -8,7 +8,7 @@
 (* Runs [program], with its error output shown only if it fails. *)
 let run ?(stdout = Unix.stdout) program arguments =
   let errors = Filename.temp_file "ocst_fuzz" ".err" in
-  let stderr = Unix.openfile errors [ Unix.O_WRONLY; Unix.O_TRUNC ] 0 in
+  let stderr = Unix.openfile errors [Unix.O_WRONLY; Unix.O_TRUNC] 0 in
   let pid =
     Unix.create_process
       program (Array.of_list (program :: arguments)) Unix.stdin stdout stderr
@@ -34,7 +34,7 @@ let grammar ~menhir source =
           channel (In_channel.with_open_bin source In_channel.input_all)
     )
   ;
-  let null = Unix.openfile "/dev/null" [ Unix.O_WRONLY ] 0 in
+  let null = Unix.openfile "/dev/null" [Unix.O_WRONLY] 0 in
   run
     ~stdout:null menhir
     [ "--lalr"; "--table"; "--cmly"; "--unused-tokens";
@@ -58,7 +58,7 @@ let grammar ~menhir source =
    line and others on several lines when formatted. *)
 let names =
   List.concat_map
-    (fun terminal -> [ "--terminal"; terminal ])
+    (fun terminal -> ["--terminal"; terminal])
     [ "LIDENT=x%d_identifier"; "UIDENT=X%d_Constructor";
       "LABEL=~label%d_name:"; "OPTLABEL=?optional_name:";
       {|STRING="s%d string"|}; "QUOTED_STRING_EXPR={%%ext|s%d string|}";
@@ -68,8 +68,8 @@ let names =
 (* The output of the fuzzer: its sentences, each followed by \000. *)
 let fuzzer_output ~fuzzer ~cmly arguments =
   let file = Filename.temp_file "ocst_fuzz" ".txt" in
-  let output = Unix.openfile file [ Unix.O_WRONLY; Unix.O_TRUNC ] 0 in
-  run ~stdout:output fuzzer ([ "--cmly"; cmly; "-0" ] @ names @ arguments);
+  let output = Unix.openfile file [Unix.O_WRONLY; Unix.O_TRUNC] 0 in
+  run ~stdout:output fuzzer (["--cmly"; cmly; "-0"] @ names @ arguments);
   Unix.close output;
   let text = In_channel.with_open_bin file In_channel.input_all in
   Sys.remove file; text
@@ -82,7 +82,7 @@ let sentences_of_output text =
 type extra =
   | No_extra | Every_token | Mutants of int
   | No_mutants (** No mutant at all, not even the usual ones. *)
-  | Doc_comments of { all : bool }
+  | Doc_comments of {all : bool}
   (** Only the mutants with doc comments: with every separator ([all]), or
       with random separators. *)
 
@@ -90,7 +90,7 @@ type extra =
    exhaustive mode covers all the productions of the grammar, with short
    sentences; random sentences are longer. *)
 type configuration =
-  { entrypoint : string; arguments : string list; extra : extra }
+  {entrypoint : string; arguments : string list; extra : extra}
 
 (* For random sentences: the productions which the semantic actions of
    parser.mly mostly reject, which would make most long sentences invalid
@@ -106,21 +106,21 @@ let valid =
 let configurations =
   List.concat_map
     ( fun entrypoint ->
-        [ { entrypoint; arguments = [ "--exhaust" ]; extra = No_extra };
-          { entrypoint; arguments = [ "--exhaust"; "--comments" ];
+        [ {entrypoint; arguments = ["--exhaust"]; extra = No_extra};
+          { entrypoint; arguments = ["--exhaust"; "--comments"];
             extra = No_extra
           }
         ;
           { entrypoint;
             arguments =
-              [ "--seed"; "1"; "--count"; "2000"; "--length"; "60" ] @ valid
+              ["--seed"; "1"; "--count"; "2000"; "--length"; "60"] @ valid
           ;
             extra = No_extra
           }
         ;
           { entrypoint;
             arguments =
-              [ "--seed"; "2"; "--count"; "500"; "--length"; "200" ] @ valid
+              ["--seed"; "2"; "--count"; "500"; "--length"; "200"] @ valid
           ;
             extra = No_extra
           }
@@ -135,12 +135,12 @@ let configurations =
             extra = No_extra
           }
         ;
-          { entrypoint; arguments = [ "--exhaust" ];
-            extra = Doc_comments { all = false }
+          { entrypoint; arguments = ["--exhaust"];
+            extra = Doc_comments {all = false}
           }
         ]
     )
-    [ "implementation"; "interface" ]
+    ["implementation"; "interface"]
 
 (* The configurations of [runtest], quicker: the exhaustive sentences without
    their mutants, and the random sentences, which are few, with theirs. *)
@@ -148,9 +148,9 @@ let quick_configurations =
   List.filter_map
     ( fun configuration ->
         match configuration with
-        | { arguments = [ "--exhaust" ]; extra = No_extra; _ } ->
-            Some { configuration with extra = No_mutants }
-        | { arguments = "--exhaust" :: _; _ } -> None
+        | {arguments = ["--exhaust"]; extra = No_extra; _} ->
+            Some {configuration with extra = No_mutants}
+        | {arguments = "--exhaust" :: _; _} -> None
         | configuration -> Some configuration
     )
     configurations
@@ -164,7 +164,7 @@ let quick_configurations =
    comments before every token. Each one is compared with [NAME.expected],
    and runs in [parts] rules. *)
 
-type deep = { name : string; parts : int; configuration : configuration }
+type deep = {name : string; parts : int; configuration : configuration}
 
 let huge_valid =
     valid
@@ -185,27 +185,27 @@ let million_valid =
 
 let deep_configurations =
   let random ~seed ~count ~length valid =
-    [ "--seed"; seed; "--count"; count; "--length"; length ] @ valid
+    ["--seed"; seed; "--count"; count; "--length"; length] @ valid
   in
   let deep name parts entrypoint arguments extra =
     { name = name ^ "_" ^ entrypoint; parts;
-      configuration = { entrypoint; arguments; extra }
+      configuration = {entrypoint; arguments; extra}
     }
   in
   List.concat_map
     ( fun entrypoint ->
-        [ deep "fuzz_deep" 16 entrypoint [ "--exhaust" ] Every_token;
+        [ deep "fuzz_deep" 16 entrypoint ["--exhaust"] Every_token;
           deep
             "fuzz_long" 4 entrypoint
             (random ~seed:"21" ~count:"30000" ~length:"120" valid) (Mutants 10)
         ;
           deep
             "fuzz_docs_exhaust" 4 entrypoint
-            [ "--exhaust" ] (Doc_comments { all = true })
+            ["--exhaust"] (Doc_comments {all = true})
         ;
           deep
             "fuzz_docs_comments" 4 entrypoint
-            [ "--exhaust"; "--comments" ] (Doc_comments { all = true })
+            ["--exhaust"; "--comments"] (Doc_comments {all = true})
         ;
           deep
             "fuzz_huge_2000" 4 entrypoint
@@ -223,7 +223,7 @@ let deep_configurations =
             No_extra
         ]
     )
-    [ "implementation"; "interface" ]
+    ["implementation"; "interface"]
 
 (* {1 Dune rules}
 
@@ -246,7 +246,7 @@ let sentence_files =
     ( fun files (configuration, file, selection) ->
         let key = configuration.entrypoint, configuration.arguments in
         if List.mem_assoc key files then files
-        else files @ [ key, (file, selection) ]
+        else files @ [key, (file, selection)]
     )
     []
     ( List.mapi
@@ -258,7 +258,7 @@ let sentence_files =
         configurations
     @
       List.map
-        ( fun { name; configuration; _ } ->
+        ( fun {name; configuration; _} ->
             configuration, name ^ ".sentences", "--deep " ^ name
         )
         deep_configurations
@@ -266,13 +266,13 @@ let sentence_files =
 
 (** The option which reads the sentences of [configuration] from their file,
     in a rule of [directory] (test or test/coverage). *)
-let sentences_option ~directory { entrypoint; arguments; _ } =
+let sentences_option ~directory {entrypoint; arguments; _} =
   let file, _ = List.assoc (entrypoint, arguments) sentence_files in
   Printf.sprintf
     "--sentences %%{dep:%s%s}"
     (if directory = "coverage" then "../" else "") file
 
-let parts { arguments; _ } = if List.mem "--exhaust" arguments then 4 else 1
+let parts {arguments; _} = if List.mem "--exhaust" arguments then 4 else 1
 
 (** The parts of a configuration (its [index] in the list which [selection]
     selects): the arguments and the name of each rule. *)
@@ -349,7 +349,7 @@ let dune_rules directory =
               buffer ~alias:"runtest"
               ~name:(quick_name entrypoint) (List.map snd parts)
         )
-        [ "implementation"; "interface" ]
+        ["implementation"; "interface"]
       ;
       (* The full group, for [runtest-full], which also runs the quick
          groups: it reuses their outputs for the same configurations, and
@@ -403,7 +403,7 @@ let dune_rules directory =
       group_rule buffer ~alias:"runtest-full" ~name:"fuzz_roundtrip" outputs;
       (* The deep fuzzing, each configuration in its parts. *)
       List.iter
-        ( fun { name; parts; configuration } ->
+        ( fun {name; parts; configuration} ->
             let parts =
               List.init
                 parts
@@ -451,12 +451,10 @@ let selected ~quick ~entrypoints ~extra ~index ~deep explicit =
   let configurations =
     match explicit with
     | entrypoint :: arguments ->
-        [ { entrypoint; arguments; extra = Option.value extra ~default:No_extra
-          }
-        ]
+        [{entrypoint; arguments; extra = Option.value extra ~default:No_extra}]
     | [] ->
           List.filter
-            ( fun { entrypoint; _ } ->
+            ( fun {entrypoint; _} ->
                 entrypoints = [] || List.mem entrypoint entrypoints
             )
             (if quick then quick_configurations else configurations)
@@ -464,7 +462,7 @@ let selected ~quick ~entrypoints ~extra ~index ~deep explicit =
         List.map
           ( fun configuration ->
               match extra with
-              | Some extra -> { configuration with extra }
+              | Some extra -> {configuration with extra}
               | None -> configuration
           )
   in
@@ -473,5 +471,5 @@ let selected ~quick ~entrypoints ~extra ~index ~deep explicit =
       [ ( List.find (fun deep -> deep.name = name) deep_configurations
         ).configuration
       ]
-  | None, Some index -> [ List.nth configurations index ]
+  | None, Some index -> [List.nth configurations index]
   | None, None -> configurations

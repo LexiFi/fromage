@@ -14,7 +14,7 @@
     claims become warnings, in the trivia of the next token
     ({!remaining}). *)
 
-type docstring = [ `DOCSTRING of string ] Token.token
+type docstring = [`DOCSTRING of string] Token.token
 
 (** A doc comment of the stream. *)
 type doc

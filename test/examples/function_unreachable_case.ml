@@ -35,4 +35,4 @@ let _ = (* a *) function (* b *) x (* c *) -> (* d *) . (* e *) , (* f *) y
 let x = function x -> ., y
 and z = w
 
-let _ = [ function x -> ., y ]
+let _ = [function x -> ., y]

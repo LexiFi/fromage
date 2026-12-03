@@ -3,7 +3,7 @@
 
 type t = u (* comment *) = A | B
 
-type t' = u (* comment *) = private { x : int }
+type t' = u (* comment *) = private {x : int}
 
 type t'' = (a, b) u (* comment *) = ..
 

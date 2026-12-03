@@ -7,14 +7,14 @@ type kind = Token | Comment | Doc_comment | Hash_bang | Lexing_failed
    a blank line, for the attachment of the doc comments, only for the doc
    comments and the tokens which follow doc comments, as [Lexer.token]
    computes it. *)
-type lexeme = { kind : kind; text : string; blank : bool; line : int }
+type lexeme = {kind : kind; text : string; blank : bool; line : int}
 
 (* The state of [Lexer.token] between two tokens: the newlines since the last
    token or doc comment (a comment cancels a newline, not a blank line), and
    whether there are doc comments since the last token. *)
-type gap = { newlines : [ `None | `Newline | `Blank ]; doc_comments : bool }
+type gap = {newlines : [`None | `Newline | `Blank]; doc_comments : bool}
 
-let token_gap = { newlines = `None; doc_comments = false }
+let token_gap = {newlines = `None; doc_comments = false}
 
 let text source (start : Lexing.position) (stop : Lexing.position) =
   String.sub source start.pos_cnum (stop.pos_cnum - start.pos_cnum)
@@ -30,12 +30,10 @@ let lexemes ~filename source =
   let hash_bang =
     if lexbuf.lex_curr_pos = 0 then []
     else
-      [ { kind = Hash_bang; text = Lexing.lexeme lexbuf; blank = false; line = 1
-        }
-      ]
+      [{kind = Hash_bang; text = Lexing.lexeme lexbuf; blank = false; line = 1}]
   in
   let lexeme kind ~blank (start : Lexing.position) stop =
-    { kind; text = text source start stop; blank; line = start.pos_lnum }
+    {kind; text = text source start stop; blank; line = start.pos_lnum}
   in
   let rec loop gap lexemes =
     match Lexer.token_with_comments lexbuf with
@@ -45,7 +43,7 @@ let lexemes ~filename source =
             `None -> `Newline
           | `Newline | `Blank -> `Blank
         in
-        loop { gap with newlines } lexemes
+        loop {gap with newlines} lexemes
     | Parser.COMMENT (_, loc) ->
         let newlines =
           match gap.newlines with
@@ -53,12 +51,12 @@ let lexemes ~filename source =
           | `Blank -> `Blank
         in
         loop
-          { gap with newlines }
+          {gap with newlines}
           (lexeme Comment ~blank:false loc.loc_start loc.loc_end :: lexemes)
     | Parser.DOCSTRING doc ->
         let loc = Docstrings.docstring_loc doc in
         loop
-          { newlines = `None; doc_comments = true }
+          {newlines = `None; doc_comments = true}
           ( lexeme
               Doc_comment ~blank:(gap.newlines = `Blank)
               loc.loc_start loc.loc_end
@@ -92,7 +90,7 @@ let lexemes ~filename source =
 let describe =
   function
   | [] -> "the end"
-  | { kind; text; blank; line } :: _ ->
+  | {kind; text; blank; line} :: _ ->
       let what =
         match kind with
         | Token when text = "" -> "the end"
@@ -113,7 +111,7 @@ let lines_around text line =
   |> List.map (fun (index, text) -> Printf.sprintf "%5d %s" index text)
   |> String.concat "\n"
 
-type difference = { summary : string; details : string }
+type difference = {summary : string; details : string}
 
 let check ~filename source formatted =
   let same original result =
@@ -127,7 +125,7 @@ let check ~filename source formatted =
     | _ ->
         let line =
           match result with
-          | { line; _ } :: _ -> line
+          | {line; _} :: _ -> line
           | [] -> List.length (String.split_on_char '\n' formatted)
         in
         Error

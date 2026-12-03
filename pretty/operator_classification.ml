@@ -2,7 +2,7 @@
 
 type t = Symmetric | Left_into_right | Right_into_left
 
-let comparisons = [ "="; "<>"; "=="; "!="; "<"; ">"; "<="; ">=" ]
+let comparisons = ["="; "<>"; "=="; "!="; "<"; ">"; "<="; ">="]
 
 let table =
     List.map
@@ -16,11 +16,10 @@ let table =
       )
   @
     List.map
-      (fun text -> text, Left_into_right) [ "|>"; ">>="; ">>|"; ">|="; ">>" ]
+      (fun text -> text, Left_into_right) ["|>"; ">>="; ">>|"; ">|="; ">>"]
   @
     List.map
-      (fun text -> text, Right_into_left)
-      [ "@@"; ":="; "<-"; "<<"; "<|"; "=<<" ]
+      (fun text -> text, Right_into_left) ["@@"; ":="; "<-"; "<<"; "<|"; "=<<"]
 
 (** A comparison, with [.] after it: [<.], [>=.]. *)
 let is_comparison text =

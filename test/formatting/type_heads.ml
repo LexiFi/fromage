@@ -25,7 +25,7 @@ type
   ( 'aaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbb,
     'ccccccccccccccc, 'ddddddddddddddd, 'eeeeeeeeeee
   ) short_record
-  = { a : int }
+  = {a : int}
 
 type
   ( 'aaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbb,

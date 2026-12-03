@@ -100,12 +100,12 @@ let check_warnings ~name ocst compiler =
 
 let compiler_implementation filename source =
   let lexbuf = Lexing.from_string source in
-  lexbuf.lex_curr_p <- { lexbuf.lex_curr_p with pos_fname = filename };
+  lexbuf.lex_curr_p <- {lexbuf.lex_curr_p with pos_fname = filename};
   Parse.implementation lexbuf
 
 let compiler_interface filename source =
   let lexbuf = Lexing.from_string source in
-  lexbuf.lex_curr_p <- { lexbuf.lex_curr_p with pos_fname = filename };
+  lexbuf.lex_curr_p <- {lexbuf.lex_curr_p with pos_fname = filename};
   Parse.interface lexbuf
 
 let structure_dump structure =
@@ -183,8 +183,8 @@ let formatter = ref None
    which starts its line ([own_line]) stays at the start of a line when
    formatted. *)
 type significant =
-  | Trivia of { text : string; own_line : bool; blank : bool }
-  | Token of { kind : Ocst.Token.any_kind; own_line : bool; blank : bool }
+  | Trivia of {text : string; own_line : bool; blank : bool}
+  | Token of {kind : Ocst.Token.any_kind; own_line : bool; blank : bool}
   (** [blank]: after a blank line, which formatting keeps (except at the
       start and at the end of the source). Formatting may add blank lines,
       after the items on several lines of structures and signatures. *)
@@ -241,7 +241,7 @@ let significant source =
               | `EOF -> newlines := 0; false
               | _ -> blank ()
             in
-            trivia @ [ Token { kind = token.kind; own_line; blank }, line ]
+            trivia @ [Token {kind = token.kind; own_line; blank}, line]
         )
         tokens
     )
@@ -250,10 +250,10 @@ let significant source =
    line if [original] is, after a blank line if [original] is. *)
 let keeps original result =
   match original, result with
-  | Trivia { text; own_line; blank }, Trivia result ->
+  | Trivia {text; own_line; blank}, Trivia result ->
         text = result.text && ((not own_line) || result.own_line)
       && ((not blank) || result.blank)
-  | Token { kind; own_line; blank }, Token result ->
+  | Token {kind; own_line; blank}, Token result ->
         kind = result.kind && ((not own_line) || result.own_line)
       && ((not blank) || result.blank)
   | _ -> false
@@ -263,10 +263,10 @@ let describe_significant =
   in
   let after_blank blank = if blank then " after a blank line" else "" in
   function
-  | Trivia { text; own_line; blank } ->
+  | Trivia {text; own_line; blank} ->
       Printf.sprintf
         "comment %S%s%s" text (on_its_line own_line) (after_blank blank)
-  | Token { kind; own_line; blank } ->
+  | Token {kind; own_line; blank} ->
       Printf.sprintf
         "token %S%s%s" (Ocst.Token.text (Ocst.Token.make kind))
         (on_its_line own_line) (after_blank blank)
@@ -361,7 +361,7 @@ let compiler_error ~interface filename source =
   | () -> None
   | exception error ->
       match Location.error_of_exn error with
-      | Some (`Ok { main = { loc; txt }; _ }) ->
+      | Some (`Ok {main = {loc; txt}; _}) ->
           Some (loc, Format.asprintf "%a" Format_doc.Doc.format txt)
       | Some `Already_displayed | None ->
           Some (Location.none, Printexc.to_string error)
@@ -376,7 +376,7 @@ let attempt parse = try Ok (parse ()) with error -> Error error
 let attempt_ocst ~name parse =
   match parse () with
   | value -> Ok value
-  | exception (Ocst.Syntax_error.Error { id = "internal"; _ } as error) ->
+  | exception (Ocst.Syntax_error.Error {id = "internal"; _} as error) ->
       let backtrace = Printexc.get_backtrace () in
       raise
         ( Mismatch
@@ -499,7 +499,7 @@ let check_parser kind ~name filename source =
                 ,
                 lazy
                   ( item_details
-                      (fun item -> kind.dump [ item ]) ocst_ast compiler_ast
+                      (fun item -> kind.dump [item]) ocst_ast compiler_ast
                   )
               )
           )
@@ -515,13 +515,13 @@ let check ?(name = "") filename source =
 
 (* {1 Running checks} *)
 
-type failure = { message : string; details : string Lazy.t option }
+type failure = {message : string; details : string Lazy.t option}
 
 (* Runs [check], whose failures are reported for [name]. *)
 let failure ~name check =
   try check (); None with
-  | Mismatch (message, details) -> Some { message; details = Some details }
-  | Failure message -> Some { message; details = None }
+  | Mismatch (message, details) -> Some {message; details = Some details}
+  | Failure message -> Some {message; details = None}
   | error ->
       let backtrace = Printexc.get_backtrace () in
       Some
@@ -532,8 +532,8 @@ let failure ~name check =
 let report ~title failures =
   match failures with
   | [] -> Printf.printf "%s passed.\n" title
-  | { message; details } :: others ->
+  | {message; details} :: others ->
       Printf.printf "%s failures:\n" title;
       print_endline message;
       Option.iter (fun details -> print_string (Lazy.force details)) details;
-      List.iter (fun { message; _ } -> print_endline message) others
+      List.iter (fun {message; _} -> print_endline message) others

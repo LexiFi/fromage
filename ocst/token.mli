@@ -28,7 +28,7 @@ type keyword =
   | `TO | `TRUE | `TRY | `TYPE | `VAL | `VIRTUAL | `WHEN | `WHILE | `WITH
   ]
 
-val keyword_of_string : string -> [> keyword ] option
+val keyword_of_string : string -> [>keyword] option
 (** The keyword spelled by a string, if any. Word operators such as [mod] are
     not keywords. *)
 
@@ -43,8 +43,7 @@ type lexing_error =
     unterminated comment. *)
 
 type error =
-  { reason : lexing_error; text : string; offset_start : int; offset_stop : int
-  }
+  {reason : lexing_error; text : string; offset_start : int; offset_stop : int}
 
 (** A string checked to be a valid token payload. *)
 module type SafeString =
@@ -133,8 +132,8 @@ module Letop : SafeString
 module Andop : SafeString
 (** [and] followed by a binding operator: [and*], [and+]. *)
 
-type integer_literal = { digits : Integer_digits.t; suffix : char option }
-type float_literal = { digits : Float_digits.t; suffix : char option }
+type integer_literal = {digits : Integer_digits.t; suffix : char option}
+type float_literal = {digits : Float_digits.t; suffix : char option}
 
 type string_literal =
   { value : string; (** The decoded value of the string. *)
@@ -142,7 +141,7 @@ type string_literal =
     contents : string; (** The source text between the delimiters. *)
   }
 
-type char_literal = { value : char; contents : string }
+type char_literal = {value : char; contents : string}
 
 type quoted_extension =
   { id : string; (** The extension identifier, as written in the source. *)
@@ -183,18 +182,18 @@ type any_kind =
   | `ERROR of error
   ]
 
-type +'kind token = { leading : trivia list; kind : 'kind }
+type +'kind token = {leading : trivia list; kind : 'kind}
 type any_token = any_kind token
 
 val make : 'kind -> 'kind token
-val text : [< any_kind ] token -> string
+val text : [<any_kind] token -> string
 (** The source text of a token, without its leading trivia. *)
 
 val docstring_body : string -> string
 (** The contents of a doc comment, as in the compiler's [Docstrings]: the text
     between [(**] and [*)], with [\r\n] read as [\n]. *)
 
-val description : [< any_kind ] token -> string
+val description : [<any_kind] token -> string
 (** The token for an error message: its text in quotes for a keyword or a
     symbol (['in'], [')']), or what it is for a token with a payload
     ([identifier 'x'], [string literal]), and [end of input] for [`EOF]. *)

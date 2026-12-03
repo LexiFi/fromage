@@ -18,7 +18,7 @@ let h =
 
 let i = fun x -> x
 
-let record = { field = (fun x -> x); other = 1 }
+let record = {field = (fun x -> x); other = 1}
 
 let record =
   { field =
@@ -35,8 +35,8 @@ module M =
 
 (* A pattern stays on one line when it can: lines of more even lengths do not
    make up for a bracket broken after [let]. *)
-let location spans index =
-  let { Token_position.start; stop } =
-    spans.(min index (Array.length spans - 1))
+let location spans token_index =
+  let {Token_position.start; stop} =
+    spans.(min token_index (Array.length spans - 1))
   in
   start, stop

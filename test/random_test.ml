@@ -41,11 +41,11 @@ let checked_string_rules () =
   in
   List.iter
     (valid "lident" Token.Lident.of_string)
-    [ "x1'"; "_x"; "\\#let"; "\\#x"; "\\#\xc3\xa9"; "\xc3\xa9" ]
+    ["x1'"; "_x"; "\\#let"; "\\#x"; "\\#\xc3\xa9"; "\xc3\xa9"]
   ;
   List.iter
     (invalid "lident" Token.Lident.of_string)
-    [ "x-"; "mod"; "\\#\xc3\x89"; "\\#1x"; "\xc3\x89"; "\xff"; "1x" ]
+    ["x-"; "mod"; "\\#\xc3\x89"; "\\#1x"; "\xc3\x89"; "\xff"; "1x"]
   ;
   raises "lident" (fun () -> Token.Lident.of_string_exn "Let");
   if Token.Lident.source (Token.Lident.of_string_exn "\\#let") <> "\\#let" then
@@ -53,9 +53,8 @@ let checked_string_rules () =
   ;
   (* The name of invalid UTF-8 is its normalization, which does not fail. *)
   ignore (Token.Lident.to_string (Token.Lident.of_string_unsafe "\xff"));
-  List.iter (valid "uident" Token.Uident.of_string) [ "X1'"; "\xc3\x89" ];
-  List.iter
-    (invalid "uident" Token.Uident.of_string) [ "X-"; "\xc3\xa9"; "\xff" ]
+  List.iter (valid "uident" Token.Uident.of_string) ["X1'"; "\xc3\x89"];
+  List.iter (invalid "uident" Token.Uident.of_string) ["X-"; "\xc3\xa9"; "\xff"]
   ;
   raises "uident" (fun () -> Token.Uident.of_string_exn "x");
   if Token.Uident.source (Token.Uident.of_string_exn "X") <> "X" then
@@ -65,20 +64,20 @@ let checked_string_rules () =
   raises "delimiter" (fun () -> Token.Quoted_string_delimiter.of_string_exn "A")
   ;
   List.iter
-    (valid "integer" Token.Integer_digits.of_string) [ "0xE"; "0X1F"; "1_000" ]
+    (valid "integer" Token.Integer_digits.of_string) ["0xE"; "0X1F"; "1_000"]
   ;
   List.iter
     (invalid "integer" Token.Integer_digits.of_string)
-    [ "0x1p"; "0x1P"; "1e5"; "1E5"; "1.0"; "1+"; "1-"; "Ab"; "1#" ]
+    ["0x1p"; "0x1P"; "1e5"; "1E5"; "1.0"; "1+"; "1-"; "Ab"; "1#"]
   ;
   raises "integer" (fun () -> Token.Integer_digits.of_string_exn "1.0");
   List.iter
-    (valid "float" Token.Float_digits.of_string) [ "1.5e+3"; "1e-3"; "0x1p3" ]
+    (valid "float" Token.Float_digits.of_string) ["1.5e+3"; "1e-3"; "0x1p3"]
   ;
   raises "float" (fun () -> Token.Float_digits.of_string_exn "12");
   List.iter
     (valid "symbol" Token.Symbol.of_string)
-    [ "+"; "land"; "lor"; "lsl"; "lsr"; "lxor"; "mod"; "asr" ]
+    ["+"; "land"; "lor"; "lsl"; "lsr"; "lxor"; "mod"; "asr"]
   ;
   raises "symbol" (fun () -> Token.Symbol.of_string_exn "++");
   ignore (Token.Symbol.of_string_exn "+");
@@ -119,16 +118,16 @@ let operator_types () =
       )
       texts
   in
-  let texts1 = extend [ "" ] in
+  let texts1 = extend [""] in
   let texts2 = extend texts1 in
   let texts =
       texts1 @ texts2 @ extend texts2
     @ List.map (( ^ ) "let") texts2 @ List.map (( ^ ) "and") texts2
-    @ [ ""; "land"; "lor"; "lxor"; "mod"; "lsl"; "lsr"; "asr"; "let"; "and" ]
+    @ [""; "land"; "lor"; "lxor"; "mod"; "lsl"; "lsr"; "asr"; "let"; "and"]
   in
   let lexed text =
     match lex text with
-    | [ (token : Token.any_token); { kind = `EOF; _ } ] -> Some token.kind
+    | [(token : Token.any_token); {kind = `EOF; _}] -> Some token.kind
     | _ -> None
   in
   let expect name valid lexed text =
@@ -251,7 +250,7 @@ let operator_types () =
   | exception Invalid_argument _ -> ()
 
 let check name stream =
-  let expected = Token_stream.tokens stream @ [ eof ] in
+  let expected = Token_stream.tokens stream @ [eof] in
   let actual = lex (Token_stream.source stream) in
   if expected <> actual then
     failwith (Printf.sprintf "%s: token stream does not round-trip" name)
@@ -261,25 +260,24 @@ let token_stream_groups () =
   let ident name = token name (`LIDENT (Token.Lident.of_string_exn name)) in
   let quote = token "'" `QUOTE in
   (* A group which the lexer emits together: ['] and a name. *)
-  let stream = Token_stream.insert_group Token_stream.empty [ quote; ident "a" ]
+  let stream = Token_stream.insert_group Token_stream.empty [quote; ident "a"]
   in
   let stream = Token_stream.insert_group stream [] in
   let stream =
     Token_stream.insert_group_create_trivia
       stream
-      [ ident "b"; ident "c" |> fun t -> { t with leading = [ Whitespace " " ] }
-      ]
+      [ident "b"; ident "c" |> fun t -> {t with leading = [Whitespace " "]}]
   in
   let stream = Token_stream.insert_group_create_trivia stream [] in
   (* A group which needs no trivia. *)
   let parens =
-    Token_stream.insert_group_create_trivia stream [ token "(" `LPAREN ]
+    Token_stream.insert_group_create_trivia stream [token "(" `LPAREN]
   in
   check
     "a group without trivia" (Token_stream.insert parens (token ")" `RPAREN))
   ;
   check "token groups" stream;
-  begin match Token_stream.insert_group stream [ ident "d" ] with
+  begin match Token_stream.insert_group stream [ident "d"] with
   | _ -> failwith "a group without trivia after an identifier"
   | exception Token_stream.Missing_trivia _ -> ()
   end;
@@ -293,7 +291,7 @@ let token_stream_groups () =
   | _ -> failwith "a keyword inserted as an identifier"
   | exception Token_stream.Invalid_token _ -> ()
   end;
-  begin match Token_stream.insert_group Token_stream.empty [ keyword ] with
+  begin match Token_stream.insert_group Token_stream.empty [keyword] with
   | _ -> failwith "a keyword inserted as an identifier"
   | exception Token_stream.Invalid_token _ -> ()
   end;
@@ -364,7 +362,7 @@ let insert_error stream text reason =
   let placeholder =
     token
       text
-      (`ERROR { Token.reason; text = text; offset_start = 0; offset_stop = 0 })
+      (`ERROR {Token.reason; text = text; offset_start = 0; offset_stop = 0})
   in
   let inserted = Token_stream.insert_create_trivia stream placeholder in
   match List.rev (Token_stream.tokens inserted) with
@@ -373,7 +371,7 @@ let insert_error stream text reason =
       let offset_start = offset_stop - String.length text in
       let error =
         token
-          text (`ERROR { Token.reason; text = text; offset_start; offset_stop })
+          text (`ERROR {Token.reason; text = text; offset_start; offset_stop})
       in
       Token_stream.insert_create_trivia stream error
   | [] -> assert false
@@ -410,7 +408,7 @@ let () =
   token_stream_groups ();
   explicit_regressions ();
   all_token_kinds ();
-  let state = Random.State.make [| 0x0c57; 0x1eaf; 0x2026 |] in
+  let state = Random.State.make [|0x0c57; 0x1eaf; 0x2026|] in
   for sequence = 1 to 1_000 do
     let stream = ref Token_stream.empty in
     for _ = 1 to 1 + Random.State.int state 30 do

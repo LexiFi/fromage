@@ -3,13 +3,13 @@ open Cst
 (* The printer emits the tokens of a CST, in source order. *)
 type sink = Token.any_token -> unit
 
-let token (emit : sink) (value : [< Token.any_kind ] Token.token) =
+let token (emit : sink) (value : [<Token.any_kind] Token.token) =
   emit (value :> Token.any_token)
 
 let option print emit = Option.iter (print emit)
 let list print emit = List.iter (print emit)
 
-let non_empty_separated print emit { first; rest } =
+let non_empty_separated print emit {first; rest} =
   print emit first;
   List.iter
     (fun (separator, value) -> token emit separator; print emit value) rest
@@ -25,7 +25,7 @@ let separated print emit =
 let bar_list print emit ((bar, values) : _ bar_list) =
   option token emit bar; non_empty_separated print emit values
 
-let delimited print emit { left; content; right } =
+let delimited print emit {left; content; right} =
   token emit left; print emit content; token emit right
 
 let brackets print emit =
@@ -144,7 +144,7 @@ and attributes emit values = list attribute emit values
 and with_attributes
   : 'a. (sink -> 'a -> unit) -> sink -> 'a with_attributes -> unit
   =
-  fun print emit { node; attributes = values } ->
+  fun print emit {node; attributes = values} ->
     print emit node; attributes emit values
 
 and extension emit =

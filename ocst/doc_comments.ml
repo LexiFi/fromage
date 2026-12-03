@@ -1,4 +1,4 @@
-type docstring = [ `DOCSTRING of string ] Token.token
+type docstring = [`DOCSTRING of string] Token.token
 
 (* As in docstrings.ml: a doc comment is attached once it documents
    something, and associated with the items around it without blank lines,
@@ -19,10 +19,10 @@ type tables =
     mutable pre_extra : doc list; mutable post_extra : doc list;
   }
 
-type t = { boundaries : tables array }
+type t = {boundaries : tables array}
 
 let empty_tables docs =
-  { docs; post = []; pre = []; floating = []; pre_extra = []; post_extra = [] }
+  {docs; post = []; pre = []; floating = []; pre_extra = []; post_extra = []}
 
 (* {1 Filing, as [Lexer.token]} *)
 
@@ -74,17 +74,17 @@ let skip_trivia lines (trivia : Token.trivia) =
 let add_doc docs lines doc =
   if doc.body = "/*" then
     match docs with
-    | Initial -> Before ([], [ doc ], [])
-    | After a -> Before (a, [ doc ], [])
+    | Initial -> Before ([], [doc], [])
+    | After a -> Before (a, [doc], [])
     | Before (a, f, b) -> Before (a, doc :: b @ f, [])
   else
     match docs, lines with
-    | Initial, (No_line | New_line) -> After [ doc ]
-    | Initial, Blank_line -> Before ([], [], [ doc ])
+    | Initial, (No_line | New_line) -> After [doc]
+    | Initial, Blank_line -> Before ([], [], [doc])
     | After a, (No_line | New_line) -> After (doc :: a)
-    | After a, Blank_line -> Before (a, [], [ doc ])
+    | After a, Blank_line -> Before (a, [], [doc])
     | Before (a, f, b), (No_line | New_line) -> Before (a, f, doc :: b)
-    | Before (a, f, b), Blank_line -> Before (a, b @ f, [ doc ])
+    | Before (a, f, b), Blank_line -> Before (a, b @ f, [doc])
 
 let split tokens =
   let boundaries = ref []
@@ -99,7 +99,7 @@ let split tokens =
         match token.kind with
         | `DOCSTRING text ->
             let doc =
-              { token = { leading = token.leading; kind = `DOCSTRING text };
+              { token = {leading = token.leading; kind = `DOCSTRING text};
                 body = Token.docstring_body text; boundary = !count;
                 attached = Unattached; associated = Zero; placed = false;
               }
@@ -114,7 +114,7 @@ let split tokens =
             loop No_line Initial [] rest
   in
   loop No_line Initial [] tokens;
-  List.rev !real, { boundaries = Array.of_list (List.rev !boundaries) }
+  List.rev !real, {boundaries = Array.of_list (List.rev !boundaries)}
 
 (* {1 Claims, as [Docstrings]} *)
 
@@ -170,7 +170,7 @@ let has_text t k =
 
 let warning doc =
     doc.token.leading
-  @ [ Token.Warning (Unattached_docstring, Token.text doc.token) ]
+  @ [Token.Warning (Unattached_docstring, Token.text doc.token)]
 
 let place t doc =
   let docs = (tables t doc.boundary).docs in
@@ -194,7 +194,7 @@ let place t doc =
     end
   done;
   set doc ~placed:true ();
-  { doc.token with leading = !leading @ doc.token.leading }
+  {doc.token with leading = !leading @ doc.token.leading}
 
 let ambiguous doc = doc.attached = Docs && doc.associated = Many
 

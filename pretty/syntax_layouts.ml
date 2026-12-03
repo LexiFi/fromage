@@ -45,7 +45,7 @@ module Make (D : Doc.S) =
   struct
     open D
 
-    let tok (value : [< safe_kind ] Token.token) = D.tok value
+    let tok (value : [<safe_kind] Token.token) = D.tok value
     let paren = D.paren
     let separated_after = D.separated_after
     let separated_before = D.separated_before
@@ -260,7 +260,7 @@ module Make (D : Doc.S) =
 
     (* {1 Match-like cases} *)
 
-    type case = head:t * arrow:[ `MINUSGREATER ] Token.token option * body:t
+    type case = head:t * arrow:[`MINUSGREATER] Token.token option * body:t
 
     (** A case after its bar, at a level indented by 2 from it ([bar_list]):
       [->] after a head on several lines is 2 columns before it. *)

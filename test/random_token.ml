@@ -63,18 +63,18 @@ let literals =
   let lident name = Token.Lident.of_string_exn name in
   let integer digits suffix =
     `INT
-      ( { digits = Token.Integer_digits.of_string_exn digits; suffix }
+      ( {digits = Token.Integer_digits.of_string_exn digits; suffix}
       : Token.integer_literal
       )
   in
   let float digits suffix =
     `FLOAT
-      ( { digits = Token.Float_digits.of_string_exn digits; suffix }
+      ( {digits = Token.Float_digits.of_string_exn digits; suffix}
       : Token.float_literal
       )
   in
   let quoted id contents : Token.quoted_extension =
-    { id; blanks = ""; delimiter = ""; contents; value = contents }
+    {id; blanks = ""; delimiter = ""; contents; value = contents}
   in
   List.map
     (fun (text, kind) -> token text kind)
@@ -84,8 +84,7 @@ let literals =
       "?label:", `OPTLABEL (lident "label"); "42", integer "42" None;
       "42L", integer "42" (Some 'L'); "1.5", float "1.5" None;
       "\"hello\\n\"",
-      `STRING
-        { Token.value = "hello\n"; delimiter = None; contents = "hello\\n" }
+      `STRING {Token.value = "hello\n"; delimiter = None; contents = "hello\\n"}
     ;
       "{tag|hello|tag}",
       `STRING
@@ -94,7 +93,7 @@ let literals =
           contents = "hello";
         }
     ;
-      "'x'", `CHAR { Token.value = 'x'; contents = "x" };
+      "'x'", `CHAR {Token.value = 'x'; contents = "x"};
       "{%ext|s|}", `QUOTED_STRING_EXPR (quoted "ext" "s");
       "{%%ext|s|}", `QUOTED_STRING_ITEM (quoted "ext" "s");
       "(** doc *)", `DOCSTRING "(** doc *)"; "(**)", `DOCSTRING "(**)"

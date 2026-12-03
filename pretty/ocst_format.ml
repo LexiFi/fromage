@@ -10,7 +10,7 @@ let main in_place width debug files =
   (* Formatting keeps the memo tables of the layouts alive until the end of
      the file, and the major GC marks them again and again: it works less
      with this space overhead (10% faster, 20% more memory). *)
-  Gc.set { (Gc.get ()) with space_overhead = 200 };
+  Gc.set {(Gc.get ()) with space_overhead = 200};
   List.iter
     ( fun filename ->
         let source = In_channel.with_open_bin filename In_channel.input_all in
@@ -39,11 +39,11 @@ let main in_place width debug files =
 let () =
   let open Cmdliner in
   let in_place =
-    Arg.(value & flag & info [ "i" ] ~doc:"Format the files in place.")
+    Arg.(value & flag & info ["i"] ~doc:"Format the files in place.")
   and width =
     Arg.(
       value & opt int Ocst_pretty.default_width
-      & info [ "w"; "width" ] ~docv:"N" ~doc:"The width of the lines."
+      & info ["w"; "width"] ~docv:"N" ~doc:"The width of the lines."
     )
   and debug =
     Arg.(
@@ -51,7 +51,7 @@ let () =
     & flag
     &
       info
-        [ "debug" ]
+        ["debug"]
         ~doc:
           "When formatting would change more than the whitespace of a \
              file, show the formatted source around the change."

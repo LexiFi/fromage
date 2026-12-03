@@ -22,7 +22,7 @@ module type S =
 
     val is_empty : t -> bool
 
-    val tok : [< Token.any_kind ] Token.token -> t
+    val tok : [<Token.any_kind] Token.token -> t
     (** A token, with the comments around it (see [Trivia]): the comments on
       its line after it, and the comments and blank lines before it. *)
 
@@ -163,11 +163,12 @@ module type S =
 
     (** {1 Brackets} *)
 
-    val bracket : ?spaces:bool -> ?inline:bool -> t -> t -> t -> t
+    val bracket : ?inline:bool -> t -> t -> t -> t
     (** [bracket left content right], which has two layouts:
-      - on one line: [left], [content] and [right] separated by spaces when
-        [spaces], as [{ x = 1 }], or without space when possible otherwise, as
-        [(x, y)];
+      - on one line: [left], [content] and [right] without space when
+        possible, as [(x, y)], [\[x; y\]], [{x = 1}], [<m : t>] or [{<x = 1>}],
+        and with a space otherwise and after or before a bracket which is a
+        word, as [begin -1 end];
       - on several lines: [right] after a line break, in the column of [left],
         which must start its line. When [inline] (the default), the content
         follows [left] after a space, at a level indented by 2, as in [( f x];
@@ -178,8 +179,8 @@ module type S =
       items are indented by 2 after the bracket. *)
 
     val paren :
-      ?spaces:bool -> ?inline:bool -> ('a -> t)
-      -> ([< Token.any_kind ], 'a, [< Token.any_kind ]) Cst.delimited
+      ?inline:bool -> ('a -> t)
+      -> ([<Token.any_kind], 'a, [<Token.any_kind]) Cst.delimited
       -> t
     (** [bracket] around delimited content. *)
 
@@ -198,14 +199,14 @@ module type S =
 
     val separated_after :
       ?in_bracket:bool -> ('a -> t)
-      -> ('a, [< Token.any_kind ]) Cst.non_empty_separated_list
+      -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
       -> t list
     (** The elements of a separated list, each followed by its separator, as
       with [separator_after]: [x,], or the separator alone on its line after a
       multi-line element. *)
 
     val separated_before :
-      ('a -> t) -> ('a, [< Token.any_kind ]) Cst.non_empty_separated_list
+      ('a -> t) -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
       -> t list
     (** The elements of a separated list, each after the first one preceded by
       its separator and a space, at a level indented by 2 from the
@@ -234,7 +235,7 @@ module type S =
 
     (** {1 Rendering} *)
 
-    val to_string : t -> [ `EOF ] Token.token -> string
+    val to_string : t -> [`EOF] Token.token -> string
     (** The text of the document of a file, in its best layout, followed by the
       comments before the end of the file, without spaces at the end of the
       lines. *)
@@ -297,7 +298,7 @@ module Make (Config : CONFIG) : S =
           }
 
         let newline indent =
-          { no_cost with height = 1; squares = indent * indent }
+          {no_cost with height = 1; squares = indent * indent}
 
         let combine left right =
           { overflow = left.overflow + right.overflow;
@@ -309,12 +310,12 @@ module Make (Config : CONFIG) : S =
 
         let le left right = compare left right <= 0
 
-        let two_columns_overflow width = { no_cost with penalty = width }
+        let two_columns_overflow width = {no_cost with penalty = width}
 
         let two_columns_bias _ = no_cost
 
         let string_of_cost
-            { overflow; penalty; height; ties; squares; early_breaks }
+            {overflow; penalty; height; ties; squares; early_breaks}
           =
             Printf.sprintf
               "(%d %d %d %d %d %d)" overflow penalty
@@ -337,19 +338,18 @@ module Make (Config : CONFIG) : S =
         flat : P.doc; (** [P.fail] when the document cannot be on one line. *)
       }
 
-    let both doc = { doc; flat = doc }
+    let both doc = {doc; flat = doc}
     let none = both P.empty
     let ( ^^ ) left right =
-      { doc = P.(left.doc ^^ right.doc); flat = P.(left.flat ^^ right.flat) }
+      {doc = P.(left.doc ^^ right.doc); flat = P.(left.flat ^^ right.flat)}
 
     (** A space, which the renderer drops at the end of a line. *)
     let space = both (P.text "\000")
 
     (** A line break: there is no version on one line. *)
-    let line_break = { doc = P.hard_nl; flat = P.fail }
+    let line_break = {doc = P.hard_nl; flat = P.fail}
 
-    let nest_versions indent value =
-      { value with doc = P.nest indent value.doc }
+    let nest_versions indent value = {value with doc = P.nest indent value.doc}
 
     (** The lines of texts which are not measured, by number: the lines longer
       than the page, which cannot fit anyway, and the doc comments after
@@ -372,9 +372,9 @@ module Make (Config : CONFIG) : S =
     let verbatim ?measured ?(measured_on_one_line = true) text =
       match String.split_on_char '\n' text with
       | [] -> none
-      | [ line ] when measured_on_one_line = Option.value measured ~default:true
+      | [line] when measured_on_one_line = Option.value measured ~default:true
       -> both (line_text ?measured line)
-      | [ line ] ->
+      | [line] ->
           { doc = line_text ?measured line;
             flat = line_text ~measured:measured_on_one_line line
           }
@@ -386,7 +386,7 @@ module Make (Config : CONFIG) : S =
               )
               (line_text ?measured first) rest
           in
-          { doc; flat = P.fail }
+          {doc; flat = P.fail}
 
     (* {1 Comments} *)
 
@@ -395,7 +395,7 @@ module Make (Config : CONFIG) : S =
     let comment_doc ?measured =
       function
       | Trivia.Comment text -> verbatim ?measured text
-      | Directive line -> { doc = P.text ("\001" ^ line); flat = P.fail }
+      | Directive line -> {doc = P.text ("\001" ^ line); flat = P.fail}
       | Newline _ | Space _ -> none
 
     (** The comments and blank lines before a token, up to its last comment.
@@ -458,8 +458,7 @@ module Make (Config : CONFIG) : S =
     (** A token, measured unless [~measured:false], and in its version on one
       line unless [~measured_on_one_line:false]. *)
     let token_doc
-        ?measured ?measured_on_one_line
-        (value : [< Token.any_kind ] Token.token)
+        ?measured ?measured_on_one_line (value : [<Token.any_kind] Token.token)
       =
         let token = (value :> Token.any_token) in
         let info = Trivia.info token in
@@ -561,21 +560,21 @@ module Make (Config : CONFIG) : S =
           }
       }
 
-    let flat value = { value with body = both value.body.flat }
+    let flat value = {value with body = both value.body.flat}
 
-    let closed value = { value with closed = true }
+    let closed value = {value with closed = true}
 
     let with_cost cost value =
       let cost = P.cost cost in
       { value with
-        body = { doc = cost value.body.doc; flat = cost value.body.flat }
+        body = {doc = cost value.body.doc; flat = cost value.body.flat}
       }
 
-    let as_last_resort = with_cost { no_cost with penalty = 1 }
-    let losing_ties = with_cost { no_cost with ties = 1 }
+    let as_last_resort = with_cost {no_cost with penalty = 1}
+    let losing_ties = with_cost {no_cost with ties = 1}
 
     (** A document without layout. *)
-    let impossible value = { value with body = both P.fail }
+    let impossible value = {value with body = both P.fail}
 
     let nest indent value =
       { value with
@@ -587,7 +586,7 @@ module Make (Config : CONFIG) : S =
     let shifted ?(mid_line = false) value =
       let value = nest 2 value in
       let spaces = if mid_line then both (P.text "  ") else space ^^ space in
-      { value with body = spaces ^^ value.body }
+      {value with body = spaces ^^ value.body}
 
     let inline left right =
       let value = left +- right in
@@ -674,8 +673,7 @@ module Make (Config : CONFIG) : S =
           ( fun (single, multiple, index) value ->
               let any = or_multiple single multiple
               (* The values after the line break before [value]. *)
-              and early =
-                with_cost { no_cost with early_breaks = count - index }
+              and early = with_cost {no_cost with early_breaks = count - index}
               in
               let multiple = early (below ~indent any value) in
               if value.binds then None, multiple, index + 1
@@ -730,7 +728,7 @@ module Make (Config : CONFIG) : S =
 
     let starts_with_keyword value =
       match value.first with
-        Some { kind = #Token.keyword; _ } -> true
+        Some {kind = #Token.keyword; _} -> true
       | _ -> false
 
     let labelled label value =
@@ -739,14 +737,23 @@ module Make (Config : CONFIG) : S =
 
     (* {1 Brackets} *)
 
-    let bracket ?(spaces = false) ?(inline = true) left content right =
+    let bracket ?(inline = true) left content right =
       if is_empty content then left ++ right
       else
+        (* A bracket which is a word, [begin] or [end], is separated from the
+           content by a space, even where they could be glued: [begin -1
+           end], not [begin-1 end]. *)
+        let is_word =
+          function
+            Some {Token.kind = #Token.keyword; _} -> true
+          | _ -> false
+        in
+        let opening =
+          if is_word left.last then left +- content else left ++ content
+        in
         let one_line =
           flat
-            ( if spaces then left +- content +- right
-              else left ++ content ++ right
-            )
+            (if is_word right.first then opening +- right else opening ++ right)
         in
         let broken =
           if not inline then left +/ content +| right
@@ -754,8 +761,8 @@ module Make (Config : CONFIG) : S =
         in
         closed (one_line <|> losing_ties broken)
 
-    let paren ?spaces ?inline print { left; content; right } =
-      bracket ?spaces ?inline (tok left) (print content) (tok right)
+    let paren ?inline print {left; content; right} =
+      bracket ?inline (tok left) (print content) (tok right)
 
     (* {1 Lists} *)
 
@@ -767,23 +774,23 @@ module Make (Config : CONFIG) : S =
       match value.last with
       (* After [)], [end] or [done] which close the value, at the start of
          their line, the separator follows on their line. *)
-      | Some { kind = `RPAREN | `END | `DONE; _ }
+      | Some {kind = `RPAREN | `END | `DONE; _}
         when
           value.closed && not (starts_with_comments_of_previous_line separator)
       -> value ++ separator
       | _ -> flat value ++ separator <|> losing_ties alone
 
-    let separated_after ?in_bracket print { first; rest } =
+    let separated_after ?in_bracket print {first; rest} =
       let rec loop previous =
         function
-        | [] -> [ previous ]
+        | [] -> [previous]
         | (separator, value) :: rest ->
               separator_after ?in_bracket previous (tok separator)
             :: loop (print value) rest
       in
       loop (print first) rest
 
-    let separated_before print { first; rest } =
+    let separated_before print {first; rest} =
         print first
       ::
         List.map
@@ -816,7 +823,7 @@ module Make (Config : CONFIG) : S =
             value +- token_doc ~measured:false ~measured_on_one_line:true doc
 
     let bar_list
-        ?(doc = fun _ -> None) print ((bar, { first; rest }) : _ bar_list)
+        ?(doc = fun _ -> None) print ((bar, {first; rest}) : _ bar_list)
       =
         let element bar value =
           with_info (tok bar +- nest 2 (print value)) (doc value)
@@ -885,7 +892,7 @@ module Make (Config : CONFIG) : S =
       Hashtbl.reset long_lines;
       Buffer.contents buffer
 
-    let to_string value (eof : [ `EOF ] Token.token) =
+    let to_string value (eof : [`EOF] Token.token) =
       let eof = Trivia.info (eof :> Token.any_token) in
       (* The comments on the last line of code, at its end. *)
       let eof_line_end =

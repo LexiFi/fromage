@@ -19,7 +19,7 @@ let main lexer =
         ;
         print_endline (next ^ ") [@coverage off])");
         loop rest
-    | [ line ] -> print_string line
+    | [line] -> print_string line
     | line :: rest -> print_endline line; loop rest
     | [] -> ()
   in

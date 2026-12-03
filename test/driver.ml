@@ -51,7 +51,7 @@ open Fuzz_configurations
 (* Where the sentences come from: the fuzzer, on the grammar compiled by
    Menhir, or a file of its output ([--sentences FILE]). *)
 type generator =
-  | Fuzzer of { menhir : string; fuzzer : string; source : string }
+  | Fuzzer of {menhir : string; fuzzer : string; source : string}
   | Saved of string
 
 (* The sources to check: sentences, or files. *)
@@ -65,10 +65,10 @@ let separated (previous : Ocst.Token.any_token) (next : Ocst.Token.any_token) =
   | _ ->
       let previous =
         Ocst.Token_stream.insert
-          Ocst.Token_stream.empty { previous with leading = [] }
+          Ocst.Token_stream.empty {previous with leading = []}
       in
       match Ocst.Token_stream.(tokens (insert_create_trivia previous next)) with
-      | [ _; next ] -> next
+      | [_; next] -> next
       | _ -> assert false
 
 (* The kind of a failure, without the source: "AST mismatch", "OCST parser
@@ -135,7 +135,7 @@ let mutants ?(extra = No_extra) sentence =
   let count = Array.length tokens - 1 in
   if count < 2 || extra = No_mutants then []
   else
-    let random = Random.State.make [| Hashtbl.hash sentence |] in
+    let random = Random.State.make [|Hashtbl.hash sentence|] in
     let source tokens = Ocst.source_of_tokens (Array.to_list tokens) in
     let deleted = Random.State.int random count in
     let prefix = 1 + Random.State.int random (count - 1) in
@@ -147,7 +147,7 @@ let mutants ?(extra = No_extra) sentence =
     (* [removed] tokens at [index] replaced by [token], which takes the trivia
        before them. *)
     let splice ?(token = Random_token.random random) index ~removed =
-      let token = { token with leading = tokens.(index).leading } in
+      let token = {token with leading = tokens.(index).leading} in
       let token =
         if index = 0 then token else separated tokens.(index - 1) token
       in
@@ -155,8 +155,8 @@ let mutants ?(extra = No_extra) sentence =
         Array.sub
           tokens (index + removed) (Array.length tokens - index - removed)
       in
-      after.(0) <- separated token { (after.(0)) with leading = [] };
-      source (Array.concat [ Array.sub tokens 0 index; [| token |]; after ])
+      after.(0) <- separated token {(after.(0)) with leading = []};
+      source (Array.concat [Array.sub tokens 0 index; [|token|]; after])
     in
     let insert ?token () =
       splice ?token (Random.State.int random (count + 1)) ~removed:0
@@ -172,11 +172,11 @@ let mutants ?(extra = No_extra) sentence =
       | Every_token ->
             Array.to_list Random_token.all
           |>
-          List.concat_map (fun token -> [ insert ~token (); replace ~token () ])
+          List.concat_map (fun token -> [insert ~token (); replace ~token ()])
       | Mutants count ->
-          List.concat (List.init count (fun _ -> [ insert (); replace () ]))
-      | Doc_comments { all } ->
-          let separators = [| " "; "\n"; "\n\n" |] in
+          List.concat (List.init count (fun _ -> [insert (); replace ()]))
+      | Doc_comments {all} ->
+          let separators = [|" "; "\n"; "\n\n"|] in
           (* A doc comment before every token, after [separator ()]. *)
           let documented separator =
             let previous = ref None in
@@ -186,7 +186,7 @@ let mutants ?(extra = No_extra) sentence =
               ( fun index (token : Ocst.Token.any_token) ->
                   let text = Printf.sprintf "(** d%d *)" index in
                   let doc : Ocst.Token.any_token =
-                    { leading = [ Whitespace (separator ()) ];
+                    { leading = [Whitespace (separator ())];
                       kind = `DOCSTRING text
                     }
                   in
@@ -196,7 +196,7 @@ let mutants ?(extra = No_extra) sentence =
                     | None -> doc
                   in
                   let token = separated doc token in
-                  previous := Some token; [ doc; token ]
+                  previous := Some token; [doc; token]
               )
             |> List.concat
             |> Array.of_list
@@ -208,10 +208,10 @@ let mutants ?(extra = No_extra) sentence =
                   (Array.to_list separators)
               else []
             )
-          @ [ documented (fun () -> separators.(Random.State.int random 3)) ]
+          @ [documented (fun () -> separators.(Random.State.int random 3))]
     in
     let usual =
-      [ source without; source (Array.sub tokens 0 prefix); inserted; replaced ]
+      [source without; source (Array.sub tokens 0 prefix); inserted; replaced]
     in
     let mutants =
       match extra with
@@ -284,7 +284,7 @@ let rejections ~entrypoint sentences =
 (* Of the checked sources and mutants, those which both parsers accept, which
    are compared in depth. *)
 type counts =
-  { mutable valid : int; mutable mutants : int; mutable accepted : int }
+  {mutable valid : int; mutable mutants : int; mutable accepted : int}
 
 (* Checks the [sources] (each with its file name, used in locations), and
    their mutants ([extra]), or only their mutants ([mutants_only]).
@@ -293,7 +293,7 @@ type counts =
    runs, with a smaller source failing in the same way, found within [budget]
    checks. *)
 let check_sources ~budget ~name ~mutants_only ~extra sources =
-  let counts = { valid = 0; mutants = 0; accepted = 0 } in
+  let counts = {valid = 0; mutants = 0; accepted = 0} in
   let check_source ~kind filename source =
     let name = name ~kind filename source in
     let failure =
@@ -309,7 +309,7 @@ let check_sources ~budget ~name ~mutants_only ~extra sources =
         )
     in
     Option.iter
-      ( fun { message; details } ->
+      ( fun {message; details} ->
           let kind = failure_kind ~name message in
           (* The backtrace of an exception of OCST. *)
           if
@@ -323,7 +323,7 @@ let check_sources ~budget ~name ~mutants_only ~extra sources =
               Roundtrip.failure
                 ~name (fun () -> ignore (check ~name filename source))
             with
-            | Some { message; _ } -> failure_kind ~name message = kind
+            | Some {message; _} -> failure_kind ~name message = kind
             | None -> false
           in
           Printf.eprintf
@@ -354,7 +354,7 @@ let check_sources ~budget ~name ~mutants_only ~extra sources =
 let check_configurations ~timings ~mutants_only ~part fuzz configurations =
   let failures =
     List.concat_map
-      ( fun ({ entrypoint; arguments; extra } as configuration) ->
+      ( fun ({entrypoint; arguments; extra} as configuration) ->
           let start = Unix.gettimeofday () in
           let sentences =
             Roundtrip.timed
@@ -373,8 +373,8 @@ let check_configurations ~timings ~mutants_only ~part fuzz configurations =
             | No_mutants -> " (no mutants)"
             | Every_token -> " --every-token"
             | Mutants count -> Printf.sprintf " --mutants %d" count
-            | Doc_comments { all = true } -> " --doc-comments"
-            | Doc_comments { all = false } -> " (doc comments)"
+            | Doc_comments {all = true} -> " --doc-comments"
+            | Doc_comments {all = false} -> " (doc comments)"
           in
           let options =
             match part with
@@ -385,7 +385,7 @@ let check_configurations ~timings ~mutants_only ~part fuzz configurations =
           let filename =
             if entrypoint = "interface" then "fuzz.mli" else "fuzz.ml"
           in
-          let failures, { valid; mutants; accepted } =
+          let failures, {valid; mutants; accepted} =
             check_sources
               ~budget:5000
               ~name:
@@ -435,7 +435,7 @@ let repository_files root =
    than long ones: the minimization is given fewer checks than for the
    sentences. *)
 let check_files ~timings ~extra files =
-  let failures, { valid; mutants; accepted } =
+  let failures, {valid; mutants; accepted} =
     check_sources
       ~budget:500
       ~name:(fun ~kind filename _ -> filename ^ kind)
@@ -464,7 +464,7 @@ let main
       match sentences, source, repository, files with
       | Some file, None, false, [] -> Ok (Sentences (Saved file))
       | None, Some source, false, [] ->
-          Ok (Sentences (Fuzzer { menhir; fuzzer; source }))
+          Ok (Sentences (Fuzzer {menhir; fuzzer; source}))
       | None, None, true, [] -> Ok (Files (repository_files (git_root ())))
       | None, None, false, _ :: _ -> Ok (Files files)
       | None, None, false, [] ->
@@ -477,17 +477,17 @@ let main
       | false, None, false -> Ok None
       | true, None, false -> Ok (Some Every_token)
       | false, Some count, false -> Ok (Some (Mutants count))
-      | false, None, true -> Ok (Some (Doc_comments { all = true }))
+      | false, None, true -> Ok (Some (Doc_comments {all = true}))
       | _ -> Error "--every-token, --mutants and --doc-comments are exclusive"
     in
     match input, extra, explicit with
     | Error message, _, _ | _, Error message, _ -> Error message
     | _, _, entrypoint :: _
-      when not (List.mem entrypoint [ "implementation"; "interface" ])
+      when not (List.mem entrypoint ["implementation"; "interface"])
     -> Error ("unknown entry point " ^ entrypoint)
     | Ok input, Ok extra, _ ->
         match show_rejections, input, explicit with
-        | true, Sentences (Fuzzer { menhir; fuzzer; source }),
+        | true, Sentences (Fuzzer {menhir; fuzzer; source}),
           entrypoint :: arguments
         ->
             let cmly = grammar ~menhir source in
@@ -495,7 +495,7 @@ let main
               ~entrypoint
               ( sentences_of_output
                   ( fuzzer_output
-                      ~fuzzer ~cmly ([ "--entrypoint"; entrypoint ] @ arguments)
+                      ~fuzzer ~cmly (["--entrypoint"; entrypoint] @ arguments)
                   )
               )
             ;
@@ -515,15 +515,15 @@ let main
             (* The output of the fuzzer for a configuration. *)
             let fuzz =
               match generator, configurations with
-              | Fuzzer { menhir; fuzzer; source }, _ ->
+              | Fuzzer {menhir; fuzzer; source}, _ ->
                   let cmly = grammar ~menhir source in
                   Ok
-                    ( fun { entrypoint; arguments; _ } ->
+                    ( fun {entrypoint; arguments; _} ->
                         fuzzer_output
                           ~fuzzer ~cmly
-                          ([ "--entrypoint"; entrypoint ] @ arguments)
+                          (["--entrypoint"; entrypoint] @ arguments)
                     )
-              | Saved file, [ _ ] ->
+              | Saved file, [_] ->
                   Ok
                     ( fun _ ->
                         In_channel.with_open_bin file In_channel.input_all
@@ -541,7 +541,7 @@ let main
 
 let () =
   let open Cmdliner in
-  let flag name doc = Arg.(value & flag & info [ name ] ~doc) in
+  let flag name doc = Arg.(value & flag & info [name] ~doc) in
   let show_rejections =
     flag
       "rejections"
@@ -563,7 +563,7 @@ let () =
     & opt (some file) None
     &
       info
-        [ "sentences" ] ~docv:"FILE"
+        ["sentences"] ~docv:"FILE"
         ~doc:
           "Read the sentences from FILE, written by $(b,fuzz_generate.exe \
            sentences)."
@@ -571,12 +571,12 @@ let () =
   and menhir =
     Arg.(
       value & opt string "menhir"
-      & info [ "menhir" ] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
+      & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
     )
   and fuzzer =
     Arg.(
       value & opt string "ocamlgrammarfuzzer"
-      & info [ "fuzzer" ] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
+      & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
     )
   and source =
     Arg.(
@@ -584,7 +584,7 @@ let () =
     & opt (some file) None
     &
       info
-        [ "grammar" ] ~docv:"GRAMMAR"
+        ["grammar"] ~docv:"GRAMMAR"
         ~doc:
           "The grammar of the compiler (parser.mly), to generate the sentences."
     )
@@ -599,7 +599,7 @@ let () =
     & opt_all file []
     &
       info
-        [ "file" ] ~docv:"FILE"
+        ["file"] ~docv:"FILE"
         ~doc:"Check FILE (repeatable) instead of sentences, for debugging."
     )
   and quick =
@@ -609,11 +609,10 @@ let () =
       value
     &
       opt_all
-        (enum [ "implementation", "implementation"; "interface", "interface" ])
-        []
+        (enum ["implementation", "implementation"; "interface", "interface"]) []
     &
       info
-        [ "entrypoint" ] ~docv:"ENTRYPOINT"
+        ["entrypoint"] ~docv:"ENTRYPOINT"
         ~doc:"Only the configurations of ENTRYPOINT (repeatable)."
     )
   and every_token =
@@ -627,7 +626,7 @@ let () =
     & opt (some int) None
     &
       info
-        [ "mutants" ] ~docv:"N"
+        ["mutants"] ~docv:"N"
         ~doc:
           "N mutants of each sentence with a random token inserted, and N \
              with a random token replacing one."
@@ -644,14 +643,13 @@ let () =
     & opt (some int) None
     &
       info
-        [ "configuration" ] ~docv:"I"
+        ["configuration"] ~docv:"I"
         ~doc:"Only the Ith configuration (from 0) of those selected."
     )
   and part =
     Arg.(
-      value
-    & opt (some (pair ~sep:'/' int int)) None
-    & info [ "part" ] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
+      value & opt (some (pair ~sep:'/' int int)) None
+      & info ["part"] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
     )
   and deep =
     Arg.(
@@ -659,15 +657,12 @@ let () =
     &
       opt
         ( some
-            ( enum
-                (List.map (fun { name; _ } -> name, name) deep_configurations)
-            )
+            (enum (List.map (fun {name; _} -> name, name) deep_configurations))
         )
         None
     &
       info
-        [ "deep" ] ~docv:"NAME"
-        ~doc:"The configuration of the deep fuzzing NAME."
+        ["deep"] ~docv:"NAME" ~doc:"The configuration of the deep fuzzing NAME."
     )
   and explicit =
     Arg.(

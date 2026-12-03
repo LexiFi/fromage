@@ -409,6 +409,15 @@ they are shown (in `test/formatting/`).
   (`blank_lines_and_doc_comments.ml.expected`).
 - `then begin` and `else begin` are on one line, with `end` in the column of
   `if` (`expressions_conditionals.ml`).
+- On one line, a bracket has no space inside, whatever its kind:
+  `(a, b)`, `[a; b]`, `[|a|]`, `{x = 1}`, `[`A | `B]`, `<m : t>`,
+  `{<x = 1>}`. `Doc.bracket` has no option for it, so that all the
+  brackets share this layout. A space stays only where the tokens would be
+  lexed otherwise (`[ | `A]`, `< ..>`, `< >`), next to a comment, and inside
+  a bracket which is a word: `begin -1 end`, `begin (f x) end`, never
+  `begin(f x)end`. On several lines, a space follows the bracket: `( a`, `{ x = 1;`.
+  So a bracket whose content fits on its first line fits on one line: its
+  closing bracket is never alone after a full line (`brackets.ml`).
 - In a packed list (arguments, parameters, elements of a list, an array or a
   tuple, fields of a record, operands), an element which binds names over a
   body, which contains `fun`, `function`, `match`, `try`, `let`, `let*`,

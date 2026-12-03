@@ -20,7 +20,7 @@ let x1_mixed =
   }
 
 (* 1c. All the fields on one line: the binders too. *)
-let x1_line = { aaaa = 1; on_change = (fun value -> print_endline value) }
+let x1_line = {aaaa = 1; on_change = (fun value -> print_endline value)}
 
 (* 2. Arguments. *)
 let x2 =
@@ -111,7 +111,7 @@ let x7 =
 (* 8. Patterns and types, which bind no names over a body, packed. *)
 let x8 =
   function
-    A | B | C (x, y) | D { f; g } | E (Some (_, z))
+    A | B | C (x, y) | D {f; g} | E (Some (_, z))
     | F | G | H | I | J | K | L | M
   -> 0
   | _ -> 1

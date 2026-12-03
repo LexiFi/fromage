@@ -5,7 +5,7 @@
 open Cst
 
 (* An error explains what is wrong and how to fix it: see {!E}. *)
-type error = { id : string; message : string }
+type error = {id : string; message : string}
 
 type state =
   { tokens : Token.any_token array;
@@ -32,7 +32,7 @@ type state =
    error of this file is raised by a file of test/errors/cases, and is
    declared once. *)
 
-let syntax_error id message = { id; message }
+let syntax_error id message = {id; message}
 
 (* The location of the token at [index], or of the end of the input. *)
 let location state index =
@@ -58,17 +58,16 @@ let location state index =
         let spans = Array.of_list spans in
         state.spans <- Some spans; spans
   in
-  let { Token_position.start; stop } =
-    spans.(min index (Array.length spans - 1))
+  let {Token_position.start; stop} = spans.(min index (Array.length spans - 1))
   in
-  Location.{ loc_start = start; loc_end = stop; loc_ghost = false }
+  Location.{loc_start = start; loc_end = stop; loc_ghost = false}
 
 (* The errors are exceptions, which the parser raises with [raise] (which the
    coverage knows not to return, unlike a function raising them). The message
    starts with the illegal token: "Illegal ')', '..' expected.", "Unexpected
    end of input, ...", also for the internal errors: "Illegal ')', OCST
    internal error: ...". *)
-let failure_at ?(notes = []) state index { id; message } =
+let failure_at ?(notes = []) state index {id; message} =
   let notes = List.map (fun (index, note) -> location state index, note) notes
   in
   let message =
@@ -77,7 +76,7 @@ let failure_at ?(notes = []) state index { id; message } =
     else
       "Illegal " ^ Token.description state.tokens.(index) ^ ", " ^ message ^ "."
   in
-  Syntax_error.Error { id; location = location state index; message; notes }
+  Syntax_error.Error {id; location = location state index; message; notes}
 
 (* An error at the next token: the reason why a construct stopped before it,
    if any, is more precise. *)
@@ -496,8 +495,7 @@ let peek state offset : Token.any_kind =
 
 let next state = peek state 0
 
-let is state (kind : [< Token.any_kind ]) =
-  next state = (kind :> Token.any_kind)
+let is state (kind : [<Token.any_kind]) = next state = (kind :> Token.any_kind)
 
 (* The next token, of [kind], the kind which the caller has just matched on
    [next state] and bound ([| `LIDENT _ as kind -> shift state kind]): it is
@@ -507,7 +505,7 @@ let shift state (kind : 'kind) : 'kind tok =
       Doc_comments.remaining state.docs state.index
     @ state.tokens.(state.index).leading
   in
-  state.index <- state.index + 1; { Token.leading; kind }
+  state.index <- state.index + 1; {Token.leading; kind}
 
 (* The next token if [select] accepts its kind, with a more precise kind. *)
 let take_opt state (select : Token.any_kind -> 'kind option) : 'kind tok option
@@ -523,11 +521,11 @@ let take state error select =
   | Some token -> token
   | None -> raise (failure state error)
 
-let select_kind (kind : [< Token.any_kind ]) next =
+let select_kind (kind : [<Token.any_kind]) next =
   if next = (kind :> Token.any_kind) then Some kind else None
 
 (* The next token, of a kind already checked. *)
-let token state (kind : ([< Token.any_kind ] as 'kind)) : 'kind tok =
+let token state (kind : ([<Token.any_kind] as 'kind)) : 'kind tok =
   match select_kind kind (next state) with
   | Some _ -> take state internal (select_kind kind)
   | None ->
@@ -540,28 +538,25 @@ let token state (kind : ([< Token.any_kind ] as 'kind)) : 'kind tok =
    construct it starts or separates knows how it claims them: [settle] then
    takes the doc comments which nothing claims as warnings, as [take] does,
    as the semantic actions of parser.mly run when a rule is reduced. *)
-type 'kind pending = { pending_index : int; pending_kind : 'kind }
+type 'kind pending = {pending_index : int; pending_kind : 'kind}
 
 (* The next token, of a kind already checked, pending. *)
-let take_pending state (kind : ([< Token.any_kind ] as 'kind)) : 'kind pending
-  =
-    match select_kind kind (next state) with
-    | Some _ ->
-        let index = state.index in
-        state.index <- index + 1; { pending_index = index; pending_kind = kind }
-    | None ->
-        ( raise
-            ( internal_failure
-                state ("expected " ^ Token.text (Token.make kind))
-            )
-          [@coverage off]
-        )
+let take_pending state (kind : ([<Token.any_kind] as 'kind)) : 'kind pending =
+  match select_kind kind (next state) with
+  | Some _ ->
+      let index = state.index in
+      state.index <- index + 1; {pending_index = index; pending_kind = kind}
+  | None ->
+      ( raise
+          (internal_failure state ("expected " ^ Token.text (Token.make kind)))
+        [@coverage off]
+      )
 
 (* A pending token before its doc comments are settled, without them. *)
-let unsettled state { pending_index; pending_kind } : _ tok =
-  { Token.leading = state.tokens.(pending_index).leading; kind = pending_kind }
+let unsettled state {pending_index; pending_kind} : _ tok =
+  {Token.leading = state.tokens.(pending_index).leading; kind = pending_kind}
 
-let settle state { pending_index; pending_kind } : _ tok =
+let settle state {pending_index; pending_kind} : _ tok =
   { Token.leading =
         Doc_comments.remaining state.docs pending_index
       @ state.tokens.(pending_index).leading
@@ -570,7 +565,7 @@ let settle state { pending_index; pending_kind } : _ tok =
   }
 
 (* The next token, which must be of [kind]. *)
-let expect state (kind : ([< Token.any_kind ] as 'kind)) error : 'kind tok =
+let expect state (kind : ([<Token.any_kind] as 'kind)) error : 'kind tok =
   take state error (select_kind kind)
 
 let optional state kind = take_opt state (select_kind kind)
@@ -596,7 +591,7 @@ let delimited state left right ~unclosed content : _ delimited =
   let opening = state.index in
   let left = token state left in
   let content = content state in
-  { left; content; right = closing state ~opening right unclosed }
+  {left; content; right = closing state ~opening right unclosed}
 
 let paren state ~unclosed content =
   delimited state `LPAREN `RPAREN ~unclosed content
@@ -610,11 +605,11 @@ let preceded state kind value =
 let preceded_option state kind value =
   if is state kind then Some (preceded state kind value) else None
 
-let mk node = { node; attributes = [] }
+let mk node = {node; attributes = []}
 
 (* Attributes after a node do not change it: [Typ.attr], [Exp.attr]... *)
 let add_attributes (value : 'a with_attributes) attributes =
-  { value with attributes = value.attributes @ attributes }
+  {value with attributes = value.attributes @ attributes}
 
 let select_lident =
   function
@@ -679,7 +674,7 @@ let non_empty_separated
         rest ((separator, value) :: values)
       else List.rev values
     in
-    { first; rest = rest [] }
+    {first; rest = rest []}
 
 let separated state separator element =
   Many (non_empty_separated state separator element (element state))
@@ -701,7 +696,7 @@ and separated_or_terminated_from state element ~stop first : _ semis =
     else List.rev values, None
   in
   let rest, trailing = rest [] in
-  { first; rest }, trailing
+  {first; rest}, trailing
 
 (* A nonempty list of elements separated or terminated by [;], before a
    closing token. *)
@@ -1322,25 +1317,24 @@ let variance state : variance_token list =
   | `INFIXOP2 op as kind ->
       if
         List.mem
-          (Token.Infixop2.to_string op) [ "+!"; "-!"; "+-"; "-+"; "+-!"; "-+!" ]
-      then [ shift state kind ]
+          (Token.Infixop2.to_string op) ["+!"; "-!"; "+-"; "-+"; "+-!"; "-+!"]
+      then [shift state kind]
       else invalid ()
   | `PREFIXOP op as kind ->
-      if
-        List.mem (Token.Prefixop.to_string op) [ "!+"; "!-"; "!+-"; "!-+" ]
-      then [ shift state kind ]
+      if List.mem (Token.Prefixop.to_string op) ["!+"; "!-"; "!+-"; "!-+"] then
+        [shift state kind]
       else invalid ()
   | (`PLUS | `MINUS) as kind ->
       let first = shift state kind in
       begin match next state with
-      | `BANG as kind -> [ first; shift state kind ]
-      | _ -> [ first ]
+      | `BANG as kind -> [first; shift state kind]
+      | _ -> [first]
       end
   | `BANG as kind ->
       let first = shift state kind in
       begin match next state with
-      | (`PLUS | `MINUS) as kind -> [ first; shift state kind ]
-      | _ -> [ first ]
+      | (`PLUS | `MINUS) as kind -> [first; shift state kind]
+      | _ -> [first]
       end
   | _ -> []
 
@@ -1629,14 +1623,10 @@ and function_type state error =
         if is state `MINUSGREATER then arrow_rest state label domain internal
         else
           match domain with
-          | { node = Typ_tuple ({ first = (None, first); _ } as elements);
+          | { node = Typ_tuple ({first = (None, first); _} as elements);
               attributes = []
             }
-          ->
-              mk
-                ( Typ_tuple
-                    { elements with first = (Some (name, colon), first) }
-                )
+          -> mk (Typ_tuple {elements with first = (Some (name, colon), first)})
           | _ ->
               raise
                 ( failure
@@ -1650,7 +1640,7 @@ and function_type state error =
       if is state `MINUSGREATER then arrow_rest state Nolabel domain internal
       else begin
         begin match domain with
-        | { node = Typ_paren { content = { node = Typ_poly _; _ }; _ };
+        | { node = Typ_paren {content = {node = Typ_poly _; _}; _};
             attributes = []
           }
         ->
@@ -1776,7 +1766,7 @@ and atomic_type state error =
               (syntax_error "unclosed-type-arguments" "',' or ')' expected")
           in
           type_application
-            state (Type_arguments { left; content; right })
+            state (Type_arguments {left; content; right})
             ( syntax_error
                 "type-arguments-constructor"
                 "type arguments in parentheses expect a lowercase identifier or a path, as in \
@@ -1787,7 +1777,7 @@ and atomic_type state error =
           let right =
             closing state ~opening `RPAREN E.unclosed_parenthesized_type
           in
-          mk (Typ_paren { left; content = first; right })
+          mk (Typ_paren {left; content = first; right})
     | `LESS -> object_type state
     | (`LBRACKET | `LBRACKETGREATER | `LBRACKETLESS) as kind ->
         variant_type state kind
@@ -1926,7 +1916,7 @@ and object_type state =
       state ~opening `GREATER
       (syntax_error "unclosed-object-type" "';' or '>' expected")
   in
-  mk (Typ_object { left = less; content = (fields, dotdot); right = greater })
+  mk (Typ_object {left = less; content = (fields, dotdot); right = greater})
 
 and attributes_after_semi state = attributes state
 
@@ -1958,7 +1948,7 @@ and variant_type state kind =
 (* A polymorphic variant type, after its fields. *)
 and variant_type_rest state ~opening_index opening leading_bar fields =
   begin match opening.kind, leading_bar, fields with
-  | `LBRACKET, None, Many { first = Row_inherit _; rest = [] } ->
+  | `LBRACKET, None, Many {first = Row_inherit _; rest = []} ->
       raise (failure state (syntax_error "variant-type-single-inherit" "a polymorphic variant type made of a single included type expects a '|' before it"))
   | _ -> ()
   end;
@@ -1996,8 +1986,7 @@ and variant_type_rest state ~opening_index opening leading_bar fields =
   in
   mk
     ( Typ_variant
-        { left = opening; content = (leading_bar, fields, tags); right = closing
-        }
+        {left = opening; content = (leading_bar, fields, tags); right = closing}
     )
 
 and row_field state =
@@ -2037,7 +2026,7 @@ and functor_arg state =
   let opening = state.index in
   let left = token state `LPAREN in
   if is state `RPAREN then
-    Functor_unit { left; content = (); right = token state `RPAREN }
+    Functor_unit {left; content = (); right = token state `RPAREN}
   else
     let name = module_name state internal in
     let colon = token state `COLON in
@@ -2054,7 +2043,7 @@ and functor_arg state =
         state ~opening `RPAREN
         (syntax_error "unclosed-functor-argument" "')' expected")
     in
-    Functor_named { left; content = (name, colon, typ); right }
+    Functor_named {left; content = (name, colon, typ); right}
 
 and functor_arg_at state offset =
     peek state offset = `LPAREN
@@ -2166,7 +2155,7 @@ and package_module_type state error =
   (* Parentheses are not in the Parsetree. *)
   let rec unparenthesized (typ : module_type) =
     match typ.node with
-      Mty_paren { content; _ } -> unparenthesized content
+      Mty_paren {content; _} -> unparenthesized content
     | _ -> typ
   in
   let is_path (typ : module_type) =
@@ -2176,7 +2165,7 @@ and package_module_type state error =
   in
   match (unparenthesized typ).node with
   | Mty_ident _ -> typ
-  | Mty_with (base, _, Many { first; rest }) when is_path base ->
+  | Mty_with (base, _, Many {first; rest}) when is_path base ->
       if List.for_all valid_constraint (first :: List.map snd rest) then typ
       else
         raise
@@ -2211,7 +2200,7 @@ and module_type_postfix state ~arrow ~with_ typ =
       mk (Mty_arrow (typ, arrow, module_type state E.functor_result_type))
   | `LBRACKETAT ->
       let attribute = attribute_with state `LBRACKETAT in
-      module_type_postfix state ~arrow ~with_ (add_attributes typ [ attribute ])
+      module_type_postfix state ~arrow ~with_ (add_attributes typ [attribute])
   | _ -> typ
 
 and with_constraint state =
@@ -2351,7 +2340,7 @@ and signature_item state =
       | `TYPE ->
           let value : module_type_declaration = module_type_declaration state in
           begin match value with
-          | _, _, _, _, Some ({ Token.kind = `COLONEQUAL; _ }, _), _ ->
+          | _, _, _, _, Some ({Token.kind = `COLONEQUAL; _}, _), _ ->
               Sig_modtypesubst value
           | _ -> Sig_modtype value
           end
@@ -2438,7 +2427,7 @@ and signature_item state =
    checked by [type_item]. *)
 and is_substitution ((_, _, _, ((_, _, kind, _, _), _)) : type_declarations) =
   match kind with
-  | Kind_defined ({ Token.kind = `COLONEQUAL; _ }, _) -> true
+  | Kind_defined ({Token.kind = `COLONEQUAL; _}, _) -> true
   | _ -> false
 
 (* [val x : t] or [external x : t = "p"], whose keyword, of [kind], the
@@ -2897,7 +2886,7 @@ and label_declarations state =
   let label = (mutable_, name, colon, typ, attributes, doc, semi) in
   if semi <> None && not (is state `RBRACE) then
     label :: label_declarations state
-  else [ label ]
+  else [label]
 
 and extension_constructors state ~rebind =
   bar_list
@@ -2960,7 +2949,7 @@ and class_info_list
 and class_infos
   : 'body.
       state -> (state -> 'body)
-      -> [ `CLASS ] tok * ext_attributes * 'body class_info and_list
+      -> [`CLASS] tok * ext_attributes * 'body class_info and_list
   =
   fun state body ->
     let class_ = token state `CLASS in
@@ -3048,8 +3037,7 @@ and class_type state error =
   else
     match next state with
     | `OBJECT | `LET -> Cty_signature (class_signature state error)
-    | `LBRACKET
-      when not (List.mem (peek state 1) [ `BACKQUOTE; `BAR; `RBRACKET ])
+    | `LBRACKET when not (List.mem (peek state 1) [`BACKQUOTE; `BAR; `RBRACKET])
     ->
         (* [[t, u] c], or a polymorphic variant type [[t | `A]] as the
            domain of an arrow: the types after [[] tell them apart. *)
@@ -3073,7 +3061,7 @@ and class_type state error =
             closing state ~opening `RBRACKET E.unclosed_class_type_arguments
           in
           Cty_signature
-            (class_signature_rest state (Some { left; content; right }) error)
+            (class_signature_rest state (Some {left; content; right}) error)
     | _ ->
         let domain = tuple_type state error in
         if is state `MINUSGREATER then arrow Nolabel domain
@@ -3081,9 +3069,9 @@ and class_type state error =
           (* Not a domain: a class path or an extension. *)
           let base =
             match domain with
-            | { node = Typ_constr (No_type_arguments, path); attributes = [] }
-            -> mk (Csig_constr (None, path))
-            | { node = Typ_extension extension; attributes = [] } ->
+            | {node = Typ_constr (No_type_arguments, path); attributes = []} ->
+                mk (Csig_constr (None, path))
+            | {node = Typ_extension extension; attributes = []} ->
                 mk (Csig_extension extension)
             | _ -> raise (failure state E.class_arrow)
           in
@@ -3364,14 +3352,14 @@ and class_simple_expr state error =
             state ~opening `RPAREN
             (syntax_error "unclosed-class-constraint" "')' expected")
         in
-        mk (Cl_constraint { left; content = (expr, colon, typ); right })
+        mk (Cl_constraint {left; content = (expr, colon, typ); right})
       else
         let right =
           closing
             state ~opening `RPAREN
             (syntax_error "unclosed-parenthesized-class-expr" "')' expected")
         in
-        mk (Cl_paren { left; content = expr; right })
+        mk (Cl_paren {left; content = expr; right})
   | `OBJECT ->
       mk
         ( Cl_structure
@@ -3418,10 +3406,10 @@ and class_structure state =
             )
         in
         let right = closing state ~opening `RPAREN E.unclosed_self in
-        Some (Self_constraint { left; content = (pattern, colon, typ); right })
+        Some (Self_constraint {left; content = (pattern, colon, typ); right})
       else
         let right = closing state ~opening `RPAREN E.unclosed_self in
-        Some (Self_pattern { left; content = pattern; right })
+        Some (Self_pattern {left; content = pattern; right})
     else None
   in
   let fields =
@@ -3723,7 +3711,7 @@ and module_expr_postfix state expr =
       module_expr_postfix state (mk (Mod_apply (expr, argument)))
   | `LBRACKETAT ->
       let attribute = attribute_with state `LBRACKETAT in
-      module_expr_postfix state (add_attributes expr [ attribute ])
+      module_expr_postfix state (add_attributes expr [attribute])
   | _ -> expr
 
 and paren_module_expr state =
@@ -3760,7 +3748,7 @@ and paren_module_expr state =
     in
     mk
       ( Mod_unpack
-          { left; content = (val_, attributes, expr, package); right = rparen }
+          {left; content = (val_, attributes, expr, package); right = rparen}
       )
   end
   else begin
@@ -3783,12 +3771,12 @@ and paren_module_expr state =
       let right =
         closing state ~opening `RPAREN E.unclosed_parenthesized_module_expr
       in
-      mk (Mod_constraint { left; content = (expr, colon, typ); right })
+      mk (Mod_constraint {left; content = (expr, colon, typ); right})
     else
       let right =
         closing state ~opening `RPAREN E.unclosed_parenthesized_module_expr
       in
-      mk (Mod_paren { left; content = expr; right })
+      mk (Mod_paren {left; content = expr; right})
   end
 
 (* {2 Structures} *)
@@ -3889,8 +3877,7 @@ and settle_let_bindings
             let docstring =
               if items then and_docstring state index else (None, [], None)
             in
-            let and_ =
-              settle state { pending_index = index; pending_kind = `AND }
+            let and_ = settle state {pending_index = index; pending_kind = `AND}
             in
             ~docstring, and_, attributes, binding
         )
@@ -4356,20 +4343,20 @@ and paren_pattern_or_poly state error =
         let right =
           closing state ~opening `RPAREN E.unclosed_parenthesized_pattern
         in
-        `Poly { left; content = (content, colon, typ); right }
+        `Poly {left; content = (content, colon, typ); right}
       else
         let typ = core_type state E.pattern_constraint_type in
         let right =
           closing state ~opening `RPAREN E.unclosed_parenthesized_pattern
         in
         `Pattern
-          (mk (Pat_constraint { left; content = (content, colon, typ); right }))
+          (mk (Pat_constraint {left; content = (content, colon, typ); right}))
     end
     else
       let right =
         closing state ~opening `RPAREN E.unclosed_parenthesized_pattern
       in
-      `Pattern (mk (Pat_paren { left; content; right }))
+      `Pattern (mk (Pat_paren {left; content; right}))
   end
   else `Pattern (simple_pattern state error)
 
@@ -4437,7 +4424,7 @@ and function_ state =
    the following token applies to the enclosing expression. *)
 and closed_function ~comma (expr : expr) =
   match expr with
-  | { node = Exp_function (_, _, (_, { first; rest })); attributes = [] } ->
+  | {node = Exp_function (_, _, (_, {first; rest})); attributes = []} ->
       let _, _, _, last =
         match List.rev rest with
           (_, case) :: _ -> case
@@ -4451,12 +4438,12 @@ and closed_function ~comma (expr : expr) =
    element of a tuple), but not an operator or a semicolon. *)
 and closed_case ~comma (expr : expr) =
   match expr with
-  | { node = Exp_unreachable _ | Exp_semi _; attributes = [] } -> true
+  | {node = Exp_unreachable _ | Exp_semi _; attributes = []} -> true
   | { node = Exp_sequence (_, _, rest) | Exp_sequence_ext (_, _, _, _, rest);
       attributes = []
     }
   -> closed_case ~comma rest
-  | { node = Exp_function _; attributes = [] } ->
+  | {node = Exp_function _; attributes = []} ->
       (not comma) && closed_function ~comma expr
   | _ -> false
 
@@ -4691,7 +4678,7 @@ and binary_loop state minimum lhs =
   | Some (level, associativity) when level >= minimum ->
       if is state `LBRACKETAT then
         let attribute = attribute_with state `LBRACKETAT in
-        binary_loop state minimum (add_attributes lhs [ attribute ])
+        binary_loop state minimum (add_attributes lhs [attribute])
       else begin
         let right_minimum = if associativity = `Right then level else level + 1
         in
@@ -4712,7 +4699,7 @@ and binary_loop state minimum lhs =
    an attribute after it applies to the whole tuple ([a, ~x:e ** b]). *)
 and ends_with_closed_element (expr : expr) =
   match expr with
-  | { node = Exp_tuple { first; rest }; attributes = [] } ->
+  | {node = Exp_tuple {first; rest}; attributes = []} ->
       let last = List.fold_left (fun _ (_, element) -> element) first rest in
       begin match last with
       | Tuple_expr (~label:None, expr) -> closed_function ~comma:false expr
@@ -4795,10 +4782,10 @@ and expr_application state error =
       let head = simple_expr state error in
       let applied =
         match head with
-        | { node = Exp_construct (constructor, None); attributes = [] }
+        | {node = Exp_construct (constructor, None); attributes = []}
           when starts_simple_expr (next state)
         -> mk (Exp_construct (constructor, Some (simple_expr state internal)))
-        | { node = Exp_variant (tag, None); attributes = [] }
+        | {node = Exp_variant (tag, None); attributes = []}
           when starts_simple_expr (next state)
         -> mk (Exp_variant (tag, Some (simple_expr state internal)))
         | _ when starts_argument (next state) ->
@@ -4807,13 +4794,13 @@ and expr_application state error =
       in
       if is state `LESSMINUS then
         match applied with
-        | { node = Exp_field (record, dot, label); attributes = [] } ->
+        | {node = Exp_field (record, dot, label); attributes = []} ->
             let arrow = token state `LESSMINUS in
             mk
               ( Exp_setfield
                   (record, dot, label, arrow, expr state E.assignment_value)
               )
-        | { node = Exp_index (_, Index_builtin _, Brackets _, _); _ } ->
+        | {node = Exp_index (_, Index_builtin _, Brackets _, _); _} ->
             raise
               ( failure
                   state
@@ -4822,7 +4809,7 @@ and expr_application state error =
                       "strings are immutable and cannot be assigned: use 'Bytes.set'"
                   )
               )
-        | { node = Exp_index (array, dot, index, None); attributes = [] } ->
+        | {node = Exp_index (array, dot, index, None); attributes = []} ->
             let arrow = token state `LESSMINUS in
             mk
               ( Exp_index
@@ -4830,7 +4817,7 @@ and expr_application state error =
                     Some (arrow, expr state E.assignment_value)
                   )
               )
-        | { node = Exp_ident (None, Val_lident name); attributes = [] } ->
+        | {node = Exp_ident (None, Val_lident name); attributes = []} ->
             let arrow = token state `LESSMINUS in
             mk (Exp_setinstvar (name, arrow, expr state E.assignment_value))
         | _ -> applied
@@ -4915,7 +4902,7 @@ and expr_keyword state =
             rest ((and_op, letop_binding state) :: values)
         | _ -> List.rev values
       in
-      let bindings = { first; rest = rest [] } in
+      let bindings = {first; rest = rest []} in
       let in_ = expect state `IN (syntax_error "letop-in" "'in' expected") in
       mk (Exp_letop (let_op, bindings, in_, seq_expr state E.let_body))
   | `MATCH ->
@@ -5015,7 +5002,7 @@ and expr_keyword state =
       ;
       mk
         ( Exp_function
-            (function_, ext_attributes, (bar, { first = case; rest = [] }))
+            (function_, ext_attributes, (bar, {first = case; rest = []}))
         )
   | `WHILE ->
       let while_ = token state `WHILE in
@@ -5256,7 +5243,7 @@ and index_expr state array dot =
       ( fun closing ->
           match dot with
           | Index_builtin _ ->
-              { first = seq_expr state E.index_expr; rest = [] }, None
+              {first = seq_expr state E.index_expr; rest = []}, None
           | Index_user _ ->
               separated_or_terminated
                 state
@@ -5387,8 +5374,8 @@ and paren_expr ?(local_open = false) state =
       in
       begin match constraint_ with
       | Some constraint_ ->
-          mk (Exp_constraint { left; content = (content, constraint_); right })
-      | None -> mk (Exp_paren { left; content; right })
+          mk (Exp_constraint {left; content = (content, constraint_); right})
+      | None -> mk (Exp_paren {left; content; right})
       end
 
 and list_expr state =
@@ -5456,7 +5443,7 @@ and record_content state =
         let with_ = token state `WITH in
         Some (value, with_), semi_list record_field `RBRACE state
       else begin match value with
-      | { node = Exp_ident (qualifier, Val_lident name); attributes = [] } ->
+      | {node = Exp_ident (qualifier, Val_lident name); attributes = []} ->
           None, fields (record_field_after_label state (qualifier, name))
       | _ -> raise (failure state E.record_field_name)
       end
@@ -5587,7 +5574,7 @@ and pattern_loop state ~exn minimum lhs =
         state ~exn minimum (tuple_pattern state ~exn (Tuple_pattern lhs))
   | `LBRACKETAT when minimum <= 7 ->
       let attribute = attribute_with state `LBRACKETAT in
-      pattern_loop state ~exn minimum (add_attributes lhs [ attribute ])
+      pattern_loop state ~exn minimum (add_attributes lhs [attribute])
   | `COLONCOLON when minimum <= 8 ->
       let cons = token state `COLONCOLON in
       let rhs =
@@ -5740,7 +5727,7 @@ and pattern_gen state ~exn error =
   | _ ->
       let pattern = simple_pattern state error in
       match pattern with
-      | { node = Pat_construct (constructor, None); attributes = [] } ->
+      | {node = Pat_construct (constructor, None); attributes = []} ->
           if is state `LPAREN && peek state 1 = `TYPE then begin
             let newtypes = paren state ~unclosed:E.unclosed_newtypes newtypes in
             mk
@@ -5768,7 +5755,7 @@ and pattern_gen state ~exn error =
    name, also an atom, is a binding of its own ([let_ident_at]). *)
 and is_simple_pattern (pattern : pattern) =
   match pattern with
-  | { attributes = _ :: _; _ } -> false
+  | {attributes = _ :: _; _} -> false
   | { node =
         ( Pat_any _ | Pat_interval _ | Pat_constant _ | Pat_open _
         | Pat_construct (_, None) | Pat_variant (_, None)
@@ -5901,12 +5888,12 @@ and simple_pattern state error =
             let right =
               closing state ~opening `RPAREN E.unclosed_parenthesized_pattern
             in
-            mk (Pat_constraint { left; content = (content, colon, typ); right })
+            mk (Pat_constraint {left; content = (content, colon, typ); right})
           else
             let right =
               closing state ~opening `RPAREN E.unclosed_parenthesized_pattern
             in
-            mk (Pat_paren { left; content; right })
+            mk (Pat_paren {left; content; right})
       end
   | `LBRACKET when peek state 1 = `RBRACKET ->
       mk (Pat_construct ((None, constr_ident state internal), None))
@@ -6010,8 +5997,8 @@ and record_pattern state =
 
 let split_eof tokens =
   match List.rev tokens with
-  | { Token.kind = `EOF; leading } :: tokens ->
-      (List.rev tokens, ({ Token.leading; kind = `EOF } : [ `EOF ] tok))
+  | {Token.kind = `EOF; leading} :: tokens ->
+      (List.rev tokens, ({Token.leading; kind = `EOF} : [`EOF] tok))
   | _ -> invalid_arg "Parser: the token stream does not end with EOF"
 
 let make_state ~filename raw =
@@ -6024,7 +6011,7 @@ let make_state ~filename raw =
   eof
 
 (* [EOF], with the doc comments before it which document nothing. *)
-let eof_token state (eof : [ `EOF ] tok) : [ `EOF ] tok =
+let eof_token state (eof : [`EOF] tok) : [`EOF] tok =
   { eof with
     leading = Doc_comments.remaining state.docs state.index @ eof.leading
   }
@@ -6036,7 +6023,7 @@ let check_errors state =
     ( fun index (token : Token.any_token) ->
         match token.kind with
         | `ERROR error ->
-            let { id; message } = E.lexer error.Token.reason error.text in
+            let {id; message} = E.lexer error.Token.reason error.text in
             let location = location state index in
             let opening =
               match error.reason with
@@ -6051,11 +6038,11 @@ let check_errors state =
               | Some length ->
                   let start = location.loc_start in
                   { location with
-                    loc_end = { start with pos_cnum = start.pos_cnum + length }
+                    loc_end = {start with pos_cnum = start.pos_cnum + length}
                   }
               | None -> location
             in
-            raise (Syntax_error.Error { id; location; message; notes = [] })
+            raise (Syntax_error.Error {id; location; message; notes = []})
         | _ -> ()
     )
     state.tokens
@@ -6079,7 +6066,7 @@ let interface_tokens ?(filename = "") tokens : Cst.interface =
   (items, eof_token state eof)
 
 (* A token stream has no [EOF]. *)
-let stream_tokens stream = Token_stream.tokens stream @ [ Token.make `EOF ]
+let stream_tokens stream = Token_stream.tokens stream @ [Token.make `EOF]
 
 let implementation ?filename stream =
   implementation_tokens ?filename (stream_tokens stream)

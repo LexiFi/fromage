@@ -13,7 +13,7 @@ let rules =
   let directory =
     Arg.(
       required
-      & pos 0 (some (enum [ "test", "test"; "coverage", "coverage" ])) None
+      & pos 0 (some (enum ["test", "test"; "coverage", "coverage"])) None
       & info [] ~docv:"DIRECTORY"
     )
   in
@@ -30,12 +30,12 @@ let sentences =
   let menhir =
     Arg.(
       value & opt string "menhir"
-      & info [ "menhir" ] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
+      & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
     )
   and fuzzer =
     Arg.(
       value & opt string "ocamlgrammarfuzzer"
-      & info [ "fuzzer" ] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
+      & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
     )
   and source =
     Arg.(
@@ -43,7 +43,7 @@ let sentences =
     & opt (some file) None
     &
       info
-        [ "grammar" ] ~docv:"GRAMMAR"
+        ["grammar"] ~docv:"GRAMMAR"
         ~doc:"The grammar of the compiler (parser.mly)."
     )
   and index =
@@ -52,7 +52,7 @@ let sentences =
     & opt (some int) None
     &
       info
-        [ "configuration" ] ~docv:"I"
+        ["configuration"] ~docv:"I"
         ~doc:"The Ith configuration (from 0) of the tests."
     )
   and deep =
@@ -61,15 +61,12 @@ let sentences =
     &
       opt
         ( some
-            ( enum
-                (List.map (fun { name; _ } -> name, name) deep_configurations)
-            )
+            (enum (List.map (fun {name; _} -> name, name) deep_configurations))
         )
         None
     &
       info
-        [ "deep" ] ~docv:"NAME"
-        ~doc:"The configuration of the deep fuzzing NAME."
+        ["deep"] ~docv:"NAME" ~doc:"The configuration of the deep fuzzing NAME."
     )
   in
   let main menhir fuzzer source index deep =
@@ -77,14 +74,14 @@ let sentences =
     | None, None | Some _, Some _ ->
         Error "one of --configuration and --deep is required"
     | _ ->
-        let { entrypoint; arguments; _ } =
+        let {entrypoint; arguments; _} =
           List.hd
             (selected ~quick:false ~entrypoints:[] ~extra:None ~index ~deep [])
         in
         let cmly = grammar ~menhir source in
         print_string
           ( fuzzer_output
-              ~fuzzer ~cmly ([ "--entrypoint"; entrypoint ] @ arguments)
+              ~fuzzer ~cmly (["--entrypoint"; entrypoint] @ arguments)
           )
         ;
         Ok ()
@@ -106,6 +103,6 @@ let () =
                 "fuzz_generate"
                 ~doc:"Generate the dune rules and the sentences of the fuzzing."
             )
-            [ rules; sentences ]
+            [rules; sentences]
         )
     )

@@ -4,9 +4,9 @@ class c1 : c
 class c2 : M.c [@attr]
 class c3 : [int] c
 class c4 : [int, string] M.c
-class c5 : [ int | `A ] -> c
-class c6 : [ `A ] -> c
-class c7 : [ | `A ] list * int -> c
+class c5 : [int | `A] -> c
+class c6 : [`A] -> c
+class c7 : [ | `A] list * int -> c
 class c8 : [%ext]
 class c9 : [%ext] -> c
 class c10 : int list -> c
@@ -17,4 +17,4 @@ class c14
   : let open M in
     c
 
-class c15 : [ int | string ] list -> c
+class c15 : [int | string] list -> c

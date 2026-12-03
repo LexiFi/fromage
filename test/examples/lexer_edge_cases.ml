@@ -19,7 +19,7 @@ let ( +! ) x y = x + y
 let ( land ) = ( land )
 let f ~label ?opt () = ignore opt; label
 let _ = f ~label:1 ?opt:(Some 2) ()
-let chars = [ 'a'; '\n'; '\\'; '\''; '"'; '\065'; '\o101'; '\x41'; ' '; '\ ' ]
+let chars = ['a'; '\n'; '\\'; '\''; '"'; '\065'; '\o101'; '\x41'; ' '; '\ ']
 let strings =
   [ "escapes: \n \t \b \r \\ \" \' \065 \o101 \x41 \u{1F600}";
     "continued \
@@ -40,11 +40,11 @@ let _ = {%ext.id tag|quoted extension|tag}
 {%%item_ext|quoted item|}
 let \#effect = 1
 let _ = \#effect
-type variants = [< `A | `B > `A ] * [> `A ] * < x : int >
+type variants = [<`A | `B > `A] * [>`A] * <x : int>
 let _ =
   object
     val x = 1
-    method copy = {< x = 2 >}
+    method copy = {<x = 2>}
   end
 
 let _ = 1 :: []; ()

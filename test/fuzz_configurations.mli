@@ -19,18 +19,18 @@ val sentences_of_output : string -> string list
 type extra =
   | No_extra | Every_token | Mutants of int
   | No_mutants (** No mutant at all, not even the usual ones. *)
-  | Doc_comments of { all : bool }
+  | Doc_comments of {all : bool}
   (** Only the mutants with doc comments: with every separator ([all]), or
       with random separators. *)
 
 (** A configuration of the fuzzer: its entry point ([implementation] or
     [interface]), its arguments, and the mutants of each sentence. *)
 type configuration =
-  { entrypoint : string; arguments : string list; extra : extra }
+  {entrypoint : string; arguments : string list; extra : extra}
 
 (** A configuration of the deep fuzzing, too long for [runtest-full], checked
     in [parts] rules. *)
-type deep = { name : string; parts : int; configuration : configuration }
+type deep = {name : string; parts : int; configuration : configuration}
 
 val deep_configurations : deep list
 
