@@ -35,8 +35,12 @@ type deep = {name : string; parts : int; configuration : configuration}
 val deep_configurations : deep list
 
 val selected :
-  quick:bool -> entrypoints:string list -> extra:extra option
-  -> index:int option -> deep:string option -> string list
+  quick:bool
+  -> entrypoints:string list
+  -> extra:extra option
+  -> index:int option
+  -> deep:string option
+  -> string list
   -> configuration list
 (** [selected ~quick ~entrypoints ~extra ~index ~deep explicit]: the
     configurations which the command line selects: those of [runtest]

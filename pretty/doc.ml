@@ -184,8 +184,8 @@ module type S =
       items are indented by 2 after the bracket. *)
 
     val paren :
-      ?inline:bool -> ('a -> t)
-      -> ([<Token.any_kind], 'a, [<Token.any_kind]) Cst.delimited
+      ?inline:bool
+      -> ('a -> t) -> ([<Token.any_kind], 'a, [<Token.any_kind]) Cst.delimited
       -> t
     (** [bracket] around delimited content. *)
 
@@ -203,8 +203,8 @@ module type S =
       column of the bracket, 2 columns before the elements. *)
 
     val separated_after :
-      ?in_bracket:bool -> ('a -> t)
-      -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
+      ?in_bracket:bool
+      -> ('a -> t) -> ('a, [<Token.any_kind]) Cst.non_empty_separated_list
       -> t list
     (** The elements of a separated list, each followed by its separator, as
       with [separator_after]: [x,], or the separator alone on its line after a

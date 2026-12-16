@@ -1,7 +1,8 @@
 (* Fields in packed lists: when the elements of a list are not all on one
    line, an element which introduces a field name (a field of a record with
-   a value, a labelled element of a tuple) is on lines of its own, as an
-   element which binds names (binders_in_lists.ml); punned fields ([x],
+   a value, a labelled element of a tuple or domain of an arrow type) is on
+   lines of its own, as an element which binds names (binders_in_lists.ml);
+   punned fields ([x],
    [~x]) introduce no name, and are packed. A field counts in the list of its
    bracket only: a record in a list or in the arguments of a function is
    packed with the others. *)
@@ -131,3 +132,20 @@ let x4_pattern_punned
     , cccccccccccccccc, ~ddddddddddddddd, ~eeeeeee, ..
     )
   = b
+
+(* 5. Labelled domains of arrow types ([x:t], [?x:t]): on lines of their
+   own, the others packed. *)
+type t5 =
+  a:aaaaaaaaaaaaaaaaaaaa
+  -> b:bbbbbbbbbbbbbbbbbbbbbbbb
+  -> c:cccccccccccccccccccc
+  -> d:dddddddddddddddddddd
+  -> e
+
+type t5_mixed =
+  ?a:aaaaaaaaaaaaaaaaaaaa
+  -> bbbbbbbbbbbbbbbbbbbbbbbb -> cccccccccccccccccccc
+  -> d:dddddddddddddddddddd
+  -> e
+
+type t5_short = a:int -> b:int -> c

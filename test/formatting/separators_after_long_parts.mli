@@ -10,6 +10,20 @@ val aaaaaaaaaaaaaaaaaaaa :
   -> cccccccccccccccccccc -> dddddddddddddddddddd
   -> e
 
+val aaaaaaaaaaaaaaaaaaaa :
+  a:aaaaaaaaaaaaaaaaaaaa
+  -> b:bbbbbbbbbbbbbbbbbbbbbbbb
+  -> c:cccccccccccccccccccc
+  -> d:dddddddddddddddddddd
+  -> e
+
+val aaaaaaaaaaaaaaaaaaaa :
+    a:aaaaaaaaaaaaaaaaaaaa
+  * b:bbbbbbbbbbbbbbbbbbbbbbbb
+  * c:cccccccccccccccccccc
+  * d:dddddddddddddddddddd
+  * e * z * v
+
 external bbbbbbbbbbbbbbbbbbbb
   : aaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbb
     -> cccccccccccccccccccc -> dddddddddddddddddddd

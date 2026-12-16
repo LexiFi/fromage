@@ -54,15 +54,22 @@ module Make (D : Doc.S) =
 
     let operator_name operator = D.tok operator
 
-    let arrow_type first rest =
-      let after_arrow (~arrow, ~typ) = after_line (D.tok arrow) typ in
+    let arrow_type (first, ~force_complex) rest =
+      let after_arrow (~arrow, ~typ, ~force_complex) =
+        after_line (D.tok arrow) typ, ~force_complex
+      in
       match List.rev rest with
       | result :: domains ->
-          let domains = first :: List.rev_map after_arrow domains
-          and result = after_arrow result
+          let domains =
+            (first, ~force_complex) :: List.rev_map after_arrow domains
+          and result, ~force_complex:_ = after_arrow result
           in
-            flat (words domains +- result)
-          <|> (pack_list_isolating_multiline ~indent:0 domains +| result)
+            flat
+              ( words
+                  (List.map (fun (domain, ~force_complex:_) -> domain) domains)
+              +- result
+              )
+          <|> (pack_list_isolating_complex ~indent:0 domains +| result)
       | [] -> first
 
     let operator_chain_complex

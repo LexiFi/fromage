@@ -62,14 +62,14 @@ module Make (D : Doc.S)
       (** [Doc.tok], for the tokens which no shared construct prints. *)
 
       val paren :
-        ?inline:bool -> ('a -> t)
-        -> ([<safe_kind], 'a, [<safe_kind]) Cst.delimited
+        ?inline:bool
+        -> ('a -> t) -> ([<safe_kind], 'a, [<safe_kind]) Cst.delimited
         -> t
       (** [Doc.paren], with brackets which are not [=] or [->]. *)
 
       val separated_after :
-        ?in_bracket:bool -> ('a -> t)
-        -> ('a, [<safe_kind]) Cst.non_empty_separated_list
+        ?in_bracket:bool
+        -> ('a -> t) -> ('a, [<safe_kind]) Cst.non_empty_separated_list
         -> t list
       (** [Doc.separated_after], with separators which are not [=] or [->]. *)
 
@@ -89,7 +89,8 @@ module Make (D : Doc.S)
       (** An operator as the name of a value: [=] in [( = )]. *)
 
       val operator_chain_complex :
-        ?in_bracket:bool -> Operator_classification.t -> t * force_complex:bool
+        ?in_bracket:bool
+        -> Operator_classification.t -> t * force_complex:bool
         -> ([<operator_kind | `COMMA] Token.token * t * force_complex:bool) list
         -> t
       (** [operator_chain], with operands which are complex when
@@ -100,8 +101,9 @@ module Make (D : Doc.S)
         before it on its line: [a, b], then [, c]. *)
 
       val operator_chain :
-        ?in_bracket:bool -> Operator_classification.t
-        -> t -> ([<operator_kind] Token.token * t) list
+        ?in_bracket:bool
+        -> Operator_classification.t -> t
+        -> ([<operator_kind] Token.token * t) list
         -> t
       (** [operator_chain kind first rest]: a chain of binary operators of
       [kind] and of the same precedence, nested in one another, as
@@ -167,7 +169,9 @@ module Make (D : Doc.S)
       ]} *)
 
       val arrow_type :
-        t -> (arrow:[`MINUSGREATER] Token.token * typ:t) list -> t
+        t * force_complex:bool
+        -> (arrow:[`MINUSGREATER] Token.token * typ:t * force_complex:bool) list
+        -> t
       (** [arrow_type first rest]: an arrow type ([a -> b -> c]), of core types,
       class types or module types: its first type, then each arrow and the
       type after it, the last one being the result. On one line, or the
@@ -178,6 +182,9 @@ module Make (D : Doc.S)
         -> d -> e
         -> result
       ]}
+      A domain is complex when [force_complex] (a labelled one, [x:t]): on a
+      line of its own when the domains are not all on one line, as in
+      [Doc.pack_list_isolating_complex].
       A domain or a result on several lines has a line break before it and
       after it, its arrow alone on its line:
       {[
@@ -197,7 +204,8 @@ module Make (D : Doc.S)
 
       val constrained :
         ?constraint_:([`COLON] Token.token * t)
-        -> ?coercion:([`COLONGREATER] Token.token * t) -> t
+        -> ?coercion:([`COLONGREATER] Token.token * t)
+        -> t
         -> t
       (** [constrained ~constraint_ ~coercion value]: the fields of records
       without a value, [{ x : t }], [{ x :> t }]. All on one line, or
@@ -221,7 +229,9 @@ module Make (D : Doc.S)
       val constrained_paren :
         ?constraint_:([`COLON] Token.token * t)
         -> ?coercion:([`COLONGREATER] Token.token * t)
-        -> left:[<safe_kind] Token.token -> t -> right:[<safe_kind] Token.token
+        -> left:[<safe_kind] Token.token
+        -> t
+        -> right:[<safe_kind] Token.token
         -> t
       (** [constrained_paren ~constraint_ ~coercion ~left value ~right]: a
       constraint whose parentheses belong to it, [(e : t :> u)], [(p : t)],
@@ -245,20 +255,29 @@ module Make (D : Doc.S)
       (** {1 Let-like bindings} *)
 
       val binding_head :
-        ?keyword:t -> ?params:t list -> ?parts_indent:int
+        ?keyword:t
+        -> ?params:t list
+        -> ?parts_indent:int
         -> ?constraint_:([`COLON] Token.token * t)
         -> ?coercion:([`COLONGREATER] Token.token * t)
-        -> ?equation:([<`EQUAL | `COLONEQUAL] Token.token * t) -> t
+        -> ?equation:([<`EQUAL | `COLONEQUAL] Token.token * t)
+        -> t
         -> t
       (** The head of [binding], alone: an abstract type ([type t]), or a class
       description ([class c : t], where [t] is the constraint). *)
 
       val binding :
-        ?indent:int -> ?keyword:t -> ?words:t -> ?params:t list
-        -> ?parts_indent:int -> ?constraint_:([`COLON] Token.token * t)
+        ?indent:int
+        -> ?keyword:t
+        -> ?words:t
+        -> ?params:t list
+        -> ?parts_indent:int
+        -> ?constraint_:([`COLON] Token.token * t)
         -> ?coercion:([`COLONGREATER] Token.token * t)
         -> ?equation:([<`EQUAL | `COLONEQUAL] Token.token * t)
-        -> head:t -> [<`EQUAL | `COLONEQUAL] Token.token -> body:t
+        -> head:t
+        -> [<`EQUAL | `COLONEQUAL] Token.token
+        -> body:t
         -> t
       (** [binding ~keyword ~head ~params ~constraint_ ~coercion ~equation equal
       ~words ~body]: the let-like constructs, [x = e], [let x : t = e],
@@ -366,8 +385,13 @@ module Make (D : Doc.S)
       (** {1 For loops} *)
 
       val for_head :
-        keyword:t -> index:t -> [`EQUAL] Token.token -> start:t
-        -> direction:t -> stop:t -> [`DO] Token.token
+        keyword:t
+        -> index:t
+        -> [`EQUAL] Token.token
+        -> start:t
+        -> direction:t
+        -> stop:t
+        -> [`DO] Token.token
         -> t
       (** [for i = a to b do], after [keyword] ([for], with its extension and
           attributes):

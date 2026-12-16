@@ -783,7 +783,8 @@ let info state =
    item starts with a token. *)
 let items
   : 'a.
-      state -> ?starts:(Token.any_kind -> bool)
+      state
+      -> ?starts:(Token.any_kind -> bool)
       -> (state -> 'a element_parser option)
       -> 'a element list
   =

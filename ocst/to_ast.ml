@@ -1853,8 +1853,11 @@ and class_sig_field cursor (field : Cst.class_sig_field)
    the attributes, whose payloads may have items. *)
 and keyword_head
   : 'k.
-      cursor -> ([<Token.any_kind] as 'k) Cst.tok -> ?type_:[`TYPE] Cst.tok
-      -> Cst.ext_attributes -> ?rec_:[`REC] Cst.tok -> unit
+      cursor -> ([<Token.any_kind] as 'k) Cst.tok
+      -> ?type_:[`TYPE] Cst.tok
+      -> Cst.ext_attributes
+      -> ?rec_:[`REC] Cst.tok
+      -> unit
       -> item_head
   =
   fun cursor keyword ?type_ ext ?rec_ () ->
@@ -3283,8 +3286,11 @@ and module_item
       cursor -> (unit -> item_head) -> Cst.module_name
       -> (unit -> 'a) -> Cst.attribute list
       ->
-      ( string option Location.loc -> 'a -> attrs:attributes
-        -> loc:Location.t -> docs:Docstrings.docs -> text:Docstrings.text
+      ( string option Location.loc -> 'a
+        -> attrs:attributes
+        -> loc:Location.t
+        -> docs:Docstrings.docs
+        -> text:Docstrings.text
         -> 'b
       )
       -> 'b * string Location.loc option

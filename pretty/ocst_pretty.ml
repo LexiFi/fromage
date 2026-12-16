@@ -113,6 +113,13 @@ module Make (Config : Doc.CONFIG) =
       | Signed (sign, constant) -> tok sign ++ tok constant
       | Unsigned constant -> tok constant
 
+    (** Whether an arrow has a label, [x:] or [?x:]: its domain introduces a
+        name, so it is complex (see [arrow_type]). *)
+    let has_label =
+      function
+        Nolabel -> false
+      | _ -> true
+
     let arrow_label =
       function
       | Nolabel -> empty
@@ -359,23 +366,27 @@ module Make (Config : Doc.CONFIG) =
             attributes = []
           }
         ->
-            ( with_info (arrow_label label ++ core_type domain) doc
+            ( ( with_info (arrow_label label ++ core_type domain) doc
+              , ~force_complex:(has_label label)
+              )
             , Some (arrow, codomain)
             )
         | { node = Typ_functor (label, parameter, arrow, codomain);
             attributes = []
           }
         ->
-            ( arrow_label label ++ paren functor_type_parameter parameter
+            ( ( arrow_label label ++ paren functor_type_parameter parameter
+              , ~force_complex:(has_label label)
+              )
             , Some (arrow, codomain)
             )
-        | _ -> core_type typ, None
+        | _ -> (core_type typ, ~force_complex:false), None
       in
       match rest with
       | None -> first, []
       | Some (arrow, codomain) ->
-          let next, rest = arrow_parts codomain in
-          first, (~arrow, ~typ:next) :: rest
+          let (typ, ~force_complex), rest = arrow_parts codomain in
+          first, (~arrow, ~typ, ~force_complex) :: rest
 
     and functor_type_parameter
         ((module_, ext, name, colon, typ) : functor_type_parameter)
@@ -1455,9 +1466,13 @@ module Make (Config : Doc.CONFIG) =
     and class_type_parts value =
       match value with
       | Cty_arrow (label, domain, arrow, codomain) ->
-          let next, rest = class_type_parts codomain in
-          arrow_label label ++ core_type domain, (~arrow, ~typ:next) :: rest
-      | value -> class_type value, []
+          let (typ, ~force_complex), rest = class_type_parts codomain in
+          ( ( arrow_label label ++ core_type domain
+            , ~force_complex:(has_label label)
+            )
+          , (~arrow, ~typ, ~force_complex) :: rest
+          )
+      | value -> (class_type value, ~force_complex:false), []
 
     and class_signature value = with_attributes class_signature_node value
 
@@ -1617,9 +1632,11 @@ module Make (Config : Doc.CONFIG) =
     and module_type_parts (value : module_type) =
       match value with
       | {node = Mty_arrow (left, arrow, right); attributes = []} ->
-          let next, rest = module_type_parts right in
-          module_type left, (~arrow, ~typ:next) :: rest
-      | value -> module_type value, []
+          let (typ, ~force_complex), rest = module_type_parts right in
+          ( (module_type left, ~force_complex:false)
+          , (~arrow, ~typ, ~force_complex) :: rest
+          )
+      | value -> (module_type value, ~force_complex:false), []
 
     and module_type_node =
       function
@@ -1638,8 +1655,10 @@ module Make (Config : Doc.CONFIG) =
             ~head ~params:(List.map functor_arg args)
             arrow ~body:(module_type body)
       | Mty_arrow (left, arrow, right) ->
-          let next, rest = module_type_parts right in
-          arrow_type (module_type left) ((~arrow, ~typ:next) :: rest)
+          let (typ, ~force_complex), rest = module_type_parts right in
+          arrow_type
+            (module_type left, ~force_complex:false)
+            ((~arrow, ~typ, ~force_complex) :: rest)
       | Mty_with (typ, with_, constraints) ->
           let constraints =
             match constraints with

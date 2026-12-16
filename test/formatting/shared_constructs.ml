@@ -1072,7 +1072,8 @@ type t26_domain =
 
 (* 26d. Labelled. *)
 type t26_labelled =
-  label_one:aaaaaaaaaaaaaaaa -> ?label_two:bbbbbbbbbbbbbbbbbbbbbbbb
+  label_one:aaaaaaaaaaaaaaaa
+  -> ?label_two:bbbbbbbbbbbbbbbbbbbbbbbb
   -> cccccccccccccc -> ddddddddddddddddddd
   -> e
 
