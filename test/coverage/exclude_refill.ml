@@ -2,7 +2,7 @@
    excluded from coverage: OCST lexes strings ([Lexing.from_string]), whose
    end is known, so the lexing engine never asks for more input. *)
 
-let main lexer =
+let main ~lexer =
   let lines =
     String.split_on_char
       '\n' (In_channel.with_open_bin lexer In_channel.input_all)
@@ -27,7 +27,12 @@ let main lexer =
 
 let () =
   let open Cmdliner in
-  let lexer = Arg.(required & pos 0 (some file) None & info [] ~docv:"LEXER.ML")
+  let term =
+    let open Term.Syntax in
+    let+ lexer =
+      Arg.(required & pos 0 (some file) None & info [] ~docv:"LEXER.ML")
+    in
+    main ~lexer
   in
   exit
     ( Cmd.eval
@@ -37,6 +42,6 @@ let () =
                 ~doc:
                   "Print the lexer with its refill branches excluded from coverage."
             )
-            Term.(const main $ lexer)
+            term
         )
     )

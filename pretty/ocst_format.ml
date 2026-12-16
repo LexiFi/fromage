@@ -6,7 +6,7 @@
    [Ocst_pretty.Same_tokens]): its message says what changes, and, with
    [--debug], shows the formatted source. *)
 
-let main in_place width debug files =
+let main ~in_place ~width ~debug ~files =
   (* Formatting keeps the memo tables of the layouts alive until the end of
      the file, and the major GC marks them again and again: it works less
      with this space overhead (10% faster, 20% more memory). *)
@@ -38,25 +38,29 @@ let main in_place width debug files =
 
 let () =
   let open Cmdliner in
-  let in_place =
-    Arg.(value & flag & info ["i"] ~doc:"Format the files in place.")
-  and width =
-    Arg.(
-      value & opt int Ocst_pretty.default_width
-    & info ["w"; "width"] ~docv:"N" ~doc:"The width of the lines."
-    )
-  and debug =
-    Arg.(
-      value
-    & flag
-    &
-      info
-        ["debug"]
-        ~doc:
-          "When formatting would change more than the whitespace of a \
+  let term =
+    let open Term.Syntax in
+    let+ in_place =
+      Arg.(value & flag & info ["i"] ~doc:"Format the files in place.")
+    and+ width =
+      Arg.(
+        value & opt int Ocst_pretty.default_width
+      & info ["w"; "width"] ~docv:"N" ~doc:"The width of the lines."
+      )
+    and+ debug =
+      Arg.(
+        value
+      & flag
+      &
+        info
+          ["debug"]
+          ~doc:
+            "When formatting would change more than the whitespace of a \
              file, show the formatted source around the change."
-    )
-  and files = Arg.(non_empty & pos_all file [] & info [] ~docv:"FILE")
+      )
+    and+ files = Arg.(non_empty & pos_all file [] & info [] ~docv:"FILE")
+    in
+    main ~in_place ~width ~debug ~files
   in
   let doc = "Format OCaml files."
   and exits =
@@ -69,10 +73,4 @@ let () =
            (left as it is)."
     :: Cmd.Exit.defaults
   in
-  exit
-    ( Cmd.eval
-        ( Cmd.make
-            (Cmd.info "fromage" ~doc ~exits)
-            Term.(const main $ in_place $ width $ debug $ files)
-        )
-    )
+  exit (Cmd.eval (Cmd.make (Cmd.info "fromage" ~doc ~exits) term))

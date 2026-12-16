@@ -64,7 +64,7 @@ let declared_errors parser =
   in
   List.filter (( <> ) "internal") (loop 0 [])
 
-let main directory parser =
+let main ~directory ~parser =
   Warnings.parse_options false "-a" |> ignore;
   let files = List.sort compare (Array.to_list (Sys.readdir directory)) in
   let raised =
@@ -112,9 +112,14 @@ let main directory parser =
 
 let () =
   let open Cmdliner in
-  let directory = Arg.(required & pos 0 (some dir) None & info [] ~docv:"CASES")
-  and parser =
-    Arg.(required & pos 1 (some file) None & info [] ~docv:"PARSER.ML")
+  let term =
+    let open Term.Syntax in
+    let+ directory =
+      Arg.(required & pos 0 (some dir) None & info [] ~docv:"CASES")
+    and+ parser =
+      Arg.(required & pos 1 (some file) None & info [] ~docv:"PARSER.ML")
+    in
+    main ~directory ~parser
   in
   exit
     ( Cmd.eval
@@ -125,6 +130,6 @@ let () =
                   "Show the errors of OCST and of the compiler on the cases, \
                    and the errors of PARSER.ML without a case."
             )
-            Term.(const main $ directory $ parser)
+            term
         )
     )

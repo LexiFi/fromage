@@ -79,7 +79,7 @@ let check filename =
     layout_problems
       ~name ~filename ~width:120 (format ~width:120 ~filename source)
 
-let main files =
+let main ~files =
   (* As in ocst_format.ml: less work for the major GC when formatting. *)
   Gc.set {(Gc.get ()) with space_overhead = 200};
   let problems = List.concat_map check files in
@@ -88,13 +88,17 @@ let main files =
 
 let () =
   let open Cmdliner in
-  let files = Arg.(value & pos_all file [] & info [] ~docv:"FILE") in
+  let term =
+    let open Term.Syntax in
+    let+ files = Arg.(value & pos_all file [] & info [] ~docv:"FILE") in
+    main ~files
+  in
   exit
     ( Cmd.eval
         ( Cmd.make
             ( Cmd.info
                 "pretty_test" ~doc:"Check the layout of the formatted files."
             )
-            Term.(const main $ files)
+            term
         )
     )

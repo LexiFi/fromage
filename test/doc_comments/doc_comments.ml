@@ -32,7 +32,7 @@ let ocst ~filename source =
     in
     Format.asprintf "%a" Pprintast.structure ast, warnings
 
-let main directory =
+let main ~directory =
   let files = List.sort compare (Array.to_list (Sys.readdir directory)) in
   List.iter
     ( fun name ->
@@ -66,7 +66,12 @@ let main directory =
 
 let () =
   let open Cmdliner in
-  let directory = Arg.(required & pos 0 (some dir) None & info [] ~docv:"CASES")
+  let term =
+    let open Term.Syntax in
+    let+ directory =
+      Arg.(required & pos 0 (some dir) None & info [] ~docv:"CASES")
+    in
+    main ~directory
   in
   exit
     ( Cmd.eval
@@ -75,6 +80,6 @@ let () =
                 "doc_comments"
                 ~doc:"Show where OCST attaches the doc comments of the cases."
             )
-            Term.(const main $ directory)
+            term
         )
     )

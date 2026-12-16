@@ -455,9 +455,9 @@ let check_files ~timings ~extra files =
   report ~title:"OCST codebase round-trip" failures
 
 let main
-    show_rejections timings mutants_only sentences menhir fuzzer
-    source repository files quick entrypoints every_token
-    mutant_count doc_comments index part deep explicit
+    ~show_rejections ~timings ~mutants_only ~sentences ~menhir ~fuzzer
+    ~source ~repository ~files ~quick ~entrypoints ~every_token
+    ~mutant_count ~doc_comments ~index ~part ~deep ~explicit
   =
     Warnings.parse_options false "-a" |> ignore;
     let input =
@@ -542,147 +542,152 @@ let main
 let () =
   let open Cmdliner in
   let flag name doc = Arg.(value & flag & info [name] ~doc) in
-  let show_rejections =
-    flag
-      "rejections"
-      "Group the errors of the compiler on the sentences of ENTRYPOINT \
+  let term =
+    let open Term.Syntax in
+    let+ show_rejections =
+      flag
+        "rejections"
+        "Group the errors of the compiler on the sentences of ENTRYPOINT \
        [FUZZER-ARGUMENT]..., by message and text at their location, instead \
        of checking them."
-  and timings =
-    flag
-      "timings"
-      "Print the time of each configuration and of each phase of the checks \
+    and+ timings =
+      flag
+        "timings"
+        "Print the time of each configuration and of each phase of the checks \
        on the error output."
-  and mutants_only =
-    flag
-      "mutants-only"
-      "Check only the mutants of the sentences, which another rule checks."
-  and sentences =
-    Arg.(
-      value
-    & opt (some file) None
-    &
-      info
-        ["sentences"] ~docv:"FILE"
-        ~doc:
-          "Read the sentences from FILE, written by $(b,fuzz_generate.exe \
+    and+ mutants_only =
+      flag
+        "mutants-only"
+        "Check only the mutants of the sentences, which another rule checks."
+    and+ sentences =
+      Arg.(
+        value
+      & opt (some file) None
+      &
+        info
+          ["sentences"] ~docv:"FILE"
+          ~doc:
+            "Read the sentences from FILE, written by $(b,fuzz_generate.exe \
            sentences)."
-    )
-  and menhir =
-    Arg.(
-      value & opt string "menhir"
-    & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
-    )
-  and fuzzer =
-    Arg.(
-      value & opt string "ocamlgrammarfuzzer"
-    & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
-    )
-  and source =
-    Arg.(
-      value
-    & opt (some file) None
-    &
-      info
-        ["grammar"] ~docv:"GRAMMAR"
-        ~doc:
-          "The grammar of the compiler (parser.mly), to generate the sentences."
-    )
-  and repository =
-    flag
-      "repository"
-      "Check the OCaml files of the repository, as git lists them, untracked \
+      )
+    and+ menhir =
+      Arg.(
+        value & opt string "menhir"
+      & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
+      )
+    and+ fuzzer =
+      Arg.(
+        value & opt string "ocamlgrammarfuzzer"
+      & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
+      )
+    and+ source =
+      Arg.(
+        value
+      & opt (some file) None
+      &
+        info
+          ["grammar"] ~docv:"GRAMMAR"
+          ~doc:
+            "The grammar of the compiler (parser.mly), to generate the sentences."
+      )
+    and+ repository =
+      flag
+        "repository"
+        "Check the OCaml files of the repository, as git lists them, untracked \
        ones included, instead of sentences."
-  and files =
-    Arg.(
-      value
-    & opt_all file []
-    &
-      info
-        ["file"] ~docv:"FILE"
-        ~doc:"Check FILE (repeatable) instead of sentences, for debugging."
-    )
-  and quick =
-    flag "quick" "The quicker configurations of $(b,runtest), not all of them."
-  and entrypoints =
-    Arg.(
-      value
-    &
-      opt_all
-        (enum ["implementation", "implementation"; "interface", "interface"]) []
-    &
-      info
-        ["entrypoint"] ~docv:"ENTRYPOINT"
-        ~doc:"Only the configurations of ENTRYPOINT (repeatable)."
-    )
-  and every_token =
-    flag
-      "every-token"
-      "For each token, a mutant of each sentence with this token inserted at \
+    and+ files =
+      Arg.(
+        value
+      & opt_all file []
+      &
+        info
+          ["file"] ~docv:"FILE"
+          ~doc:"Check FILE (repeatable) instead of sentences, for debugging."
+      )
+    and+ quick =
+      flag
+        "quick" "The quicker configurations of $(b,runtest), not all of them."
+    and+ entrypoints =
+      Arg.(
+        value
+      &
+        opt_all
+          (enum ["implementation", "implementation"; "interface", "interface"])
+          []
+      &
+        info
+          ["entrypoint"] ~docv:"ENTRYPOINT"
+          ~doc:"Only the configurations of ENTRYPOINT (repeatable)."
+      )
+    and+ every_token =
+      flag
+        "every-token"
+        "For each token, a mutant of each sentence with this token inserted at \
        a random position, and one with it replacing a random token."
-  and mutant_count =
-    Arg.(
-      value
-    & opt (some int) None
-    &
-      info
-        ["mutants"] ~docv:"N"
-        ~doc:
-          "N mutants of each sentence with a random token inserted, and N \
+    and+ mutant_count =
+      Arg.(
+        value
+      & opt (some int) None
+      &
+        info
+          ["mutants"] ~docv:"N"
+          ~doc:
+            "N mutants of each sentence with a random token inserted, and N \
              with a random token replacing one."
-    )
-  and doc_comments =
-    flag
-      "doc-comments"
-      "Instead of the other mutants, mutants with a doc comment before every \
+      )
+    and+ doc_comments =
+      flag
+        "doc-comments"
+        "Instead of the other mutants, mutants with a doc comment before every \
        token, after a space, a newline, a blank line, or one of them at \
        random."
-  and index =
-    Arg.(
-      value
-    & opt (some int) None
-    &
-      info
-        ["configuration"] ~docv:"I"
-        ~doc:"Only the Ith configuration (from 0) of those selected."
-    )
-  and part =
-    Arg.(
-      value & opt (some (pair ~sep:'/' int int)) None
-    & info ["part"] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
-    )
-  and deep =
-    Arg.(
-      value
-    &
-      opt
-        ( some
-            (enum (List.map (fun {name; _} -> name, name) deep_configurations))
-        )
-        None
-    &
-      info
-        ["deep"] ~docv:"NAME" ~doc:"The configuration of the deep fuzzing NAME."
-    )
-  and explicit =
-    Arg.(
-      value
-    & pos_all string []
-    &
-      info
-        [] ~docv:"ENTRYPOINT [FUZZER-ARGUMENT]..."
-        ~doc:
-          "A configuration: the sentences generated by the fuzzer with \
+    and+ index =
+      Arg.(
+        value
+      & opt (some int) None
+      &
+        info
+          ["configuration"] ~docv:"I"
+          ~doc:"Only the Ith configuration (from 0) of those selected."
+      )
+    and+ part =
+      Arg.(
+        value & opt (some (pair ~sep:'/' int int)) None
+      & info ["part"] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
+      )
+    and+ deep =
+      Arg.(
+        value
+      &
+        opt
+          ( some
+              ( enum
+                  (List.map (fun {name; _} -> name, name) deep_configurations)
+              )
+          )
+          None
+      &
+        info
+          ["deep"] ~docv:"NAME"
+          ~doc:"The configuration of the deep fuzzing NAME."
+      )
+    and+ explicit =
+      Arg.(
+        value
+      & pos_all string []
+      &
+        info
+          [] ~docv:"ENTRYPOINT [FUZZER-ARGUMENT]..."
+          ~doc:
+            "A configuration: the sentences generated by the fuzzer with \
              these arguments for ENTRYPOINT (implementation or interface), \
              after $(b,--)."
-    )
-  in
-  let term =
-    Term.(
-      const main $ show_rejections $ timings $ mutants_only $ sentences
-    $ menhir $ fuzzer $ source $ repository $ files $ quick $ entrypoints
-    $ every_token $ mutant_count $ doc_comments $ index $ part $ deep $ explicit
-    )
+      )
+    in
+    main
+      ~show_rejections ~timings ~mutants_only ~sentences ~menhir ~fuzzer
+      ~source ~repository ~files ~quick ~entrypoints ~every_token
+      ~mutant_count ~doc_comments ~index ~part ~deep ~explicit
   in
   exit
     ( Cmd.eval_result

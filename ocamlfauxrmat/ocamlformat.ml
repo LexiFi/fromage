@@ -64,8 +64,8 @@ let format
         if formatted = source then None else Some (filename ^ ": not formatted")
 
 let main
-    impl intf name inplace output check margin
-    root enable_outside_detected_project inputs
+    ~impl ~intf ~name ~inplace ~output ~check ~margin
+    ~root ~enable_outside_detected_project ~inputs
   =
     (* As in ocst_format.ml: formatting keeps the memo tables of the layouts
        alive until the end of the file, which the major GC marks again and
@@ -115,79 +115,80 @@ let main
 let () =
   let open Cmdliner in
   let flag names doc = Arg.(value & flag & info names ~doc) in
-  let impl = flag ["impl"] "Parse the inputs as implementations."
-  and intf = flag ["intf"] "Parse the inputs as interfaces."
-  and name =
-    Arg.(
-      value
-    & opt (some string) None
-    &
-      info
-        ["name"] ~docv:"NAME"
-        ~doc:
-          "The name of the input, in the errors, and to find its \
+  let term =
+    let open Term.Syntax in
+    let+ impl = flag ["impl"] "Parse the inputs as implementations."
+    and+ intf = flag ["intf"] "Parse the inputs as interfaces."
+    and+ name =
+      Arg.(
+        value
+      & opt (some string) None
+      &
+        info
+          ["name"] ~docv:"NAME"
+          ~doc:
+            "The name of the input, in the errors, and to find its \
            configuration and its kind: by default, the input file."
-    )
-  and inplace = flag ["i"; "inplace"] "Format the files in place."
-  and output =
-    Arg.(
-      value
-    & opt (some string) None
-    &
-      info
-        ["o"; "output"] ~docv:"FILE" ~doc:"Write the formatted source to FILE."
-    )
-  and check =
-    flag
-      ["check"]
-      "Check that the files are formatted, without changing them: fail when \
+      )
+    and+ inplace = flag ["i"; "inplace"] "Format the files in place."
+    and+ output =
+      Arg.(
+        value
+      & opt (some string) None
+      &
+        info
+          ["o"; "output"] ~docv:"FILE"
+          ~doc:"Write the formatted source to FILE."
+      )
+    and+ check =
+      flag
+        ["check"]
+        "Check that the files are formatted, without changing them: fail when \
        one is not."
-  and margin =
-    Arg.(
-      value
-    & opt (some int) None
-    &
-      info
-        ["m"; "margin"] ~docv:"N"
-        ~doc:
-          "The width of the lines, instead of the margin of the \
+    and+ margin =
+      Arg.(
+        value
+      & opt (some int) None
+      &
+        info
+          ["m"; "margin"] ~docv:"N"
+          ~doc:
+            "The width of the lines, instead of the margin of the \
            configuration (80 by default)."
-    )
-  and root =
-    Arg.(
-      value
-    & opt (some dir) None
-    &
-      info
-        ["root"] ~docv:"DIR"
-        ~doc:
-          "The root of the project, instead of the nearest directory with a \
+      )
+    and+ root =
+      Arg.(
+        value
+      & opt (some dir) None
+      &
+        info
+          ["root"] ~docv:"DIR"
+          ~doc:
+            "The root of the project, instead of the nearest directory with a \
            .git, a .hg or a dune-project."
-    )
-  and enable_outside_detected_project =
-    flag
-      ["enable-outside-detected-project"]
-      "Read the configuration files above the root of the project too."
-  and inputs =
-    Arg.(
-      value
-    & pos_all string []
-    &
-      info
-        [] ~docv:"FILE"
-        ~doc:"The files to format, $(b,-) for the standard input."
-    )
+      )
+    and+ enable_outside_detected_project =
+      flag
+        ["enable-outside-detected-project"]
+        "Read the configuration files above the root of the project too."
+    and+ inputs =
+      Arg.(
+        value
+      & pos_all string []
+      &
+        info
+          [] ~docv:"FILE"
+          ~doc:"The files to format, $(b,-) for the standard input."
+      )
+    in
+    main
+      ~impl ~intf ~name ~inplace ~output ~check ~margin
+      ~root ~enable_outside_detected_project ~inputs
   in
   let doc =
     "Format OCaml files with fromage, with the command line of ocamlformat."
   in
   exit
     ( Cmd.eval_result
-        ( Cmd.make
-            (Cmd.info "ocamlformat" ~version:"%%VERSION%%" ~doc)
-            Term.(
-              const main $ impl $ intf $ name $ inplace $ output $ check
-            $ margin $ root $ enable_outside_detected_project $ inputs
-            )
-        )
+        (Cmd.make (Cmd.info "ocamlformat" ~version:"%%VERSION%%" ~doc) term)
     )

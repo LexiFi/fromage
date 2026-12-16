@@ -12,15 +12,20 @@ let check path =
   ;
   errors = []
 
-let main files = if not (List.for_all Fun.id (List.map check files)) then exit 1
+let main ~files =
+  if not (List.for_all Fun.id (List.map check files)) then exit 1
 
 let () =
   let open Cmdliner in
-  let files = Arg.(value & pos_all file [] & info [] ~docv:"FILE") in
+  let term =
+    let open Term.Syntax in
+    let+ files = Arg.(value & pos_all file [] & info [] ~docv:"FILE") in
+    main ~files
+  in
   exit
     ( Cmd.eval
         ( Cmd.make
             (Cmd.info "layout" ~doc:"Check the layout of the sources of OCST.")
-            Term.(const main $ files)
+            term
         )
     )
