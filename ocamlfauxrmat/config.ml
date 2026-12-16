@@ -53,13 +53,12 @@ let options file =
           match String.index_opt line '=' with
           | Some index ->
               Some
-                ( String.trim (String.sub line 0 index),
-                  ( String.trim
+                ( String.trim (String.sub line 0 index)
+                , ( String.trim
                       ( String.sub
                           line (index + 1) (String.length line - index - 1)
                       )
-                    ,
-                    file
+                  , file
                   )
                 )
           | None -> None

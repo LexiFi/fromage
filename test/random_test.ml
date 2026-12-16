@@ -93,14 +93,13 @@ let checked_string_rules () =
           failwith ("description " ^ expected)
     )
     [ `EOF, "end of input"; `DOCSTRING "(** d *)", "doc comment";
-      `ERROR
-        { Token.reason = `Illegal_character;
-          text = "t";
-          offset_start = 0;
-          offset_stop = 1
-        }
-      ,
-      "lexical error"
+        `ERROR
+          { Token.reason = `Illegal_character;
+            text = "t";
+            offset_start = 0;
+            offset_stop = 1
+          }
+      , "lexical error"
     ]
   ;
   (* A newline [\r*\n] loses one carriage return; other carriage returns stay. *)

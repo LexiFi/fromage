@@ -714,8 +714,8 @@ module Make (Config : CONFIG) : S =
                 in
                 Some single, multiple, index + 1
           )
-          ( (if complex first then None else Some (flat first_value)),
-            first_value, 0
+          ( (if complex first then None else Some (flat first_value))
+          , first_value, 0
           )
           values
       in

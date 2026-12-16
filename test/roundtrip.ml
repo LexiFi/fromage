@@ -224,8 +224,7 @@ let significant source =
                               own_line;
                               blank = blank ()
                             }
-                          ,
-                          line
+                        , line
                         )
                 )
                 token.leading
@@ -312,8 +311,7 @@ let check_format ~name ~same_tokens source format =
                   ( Printf.sprintf
                       "%s: the formatter changed %s into %s"
                       name (describe original) (describe result)
-                    ,
-                    lazy ("Formatted source:\n" ^ lines_around formatted line)
+                  , lazy ("Formatted source:\n" ^ lines_around formatted line)
                   )
               )
       in
@@ -324,8 +322,7 @@ let check_format ~name ~same_tokens source format =
                   ( Printf.sprintf
                       "%s: the formatter changed more than the whitespace: %s"
                       name summary
-                    ,
-                    lazy details
+                  , lazy details
                   )
               )
         )
@@ -382,8 +379,7 @@ let attempt_ocst ~name parse =
         ( Mismatch
             ( Printf.sprintf
                 "%s: OCST internal error: %s" name (error_message error)
-              ,
-              lazy ("OCST backtrace:\n" ^ backtrace)
+            , lazy ("OCST backtrace:\n" ^ backtrace)
             )
         )
   | exception (Ocst.Syntax_error.Error _ as error) -> Error error
@@ -394,8 +390,7 @@ let attempt_ocst ~name parse =
             ( Printf.sprintf
                 "%s: OCST raised an exception: %s"
                 name (Printexc.to_string error)
-              ,
-              lazy ("OCST backtrace:\n" ^ backtrace)
+            , lazy ("OCST backtrace:\n" ^ backtrace)
             )
         )
 
@@ -499,8 +494,7 @@ let check_parser kind ~name filename source =
                   ( first_difference
                       (kind.dump ocst_ast) (kind.dump compiler_ast)
                   )
-                ,
-                lazy
+              , lazy
                   ( item_details
                       (fun item -> kind.dump [item]) ocst_ast compiler_ast
                   )

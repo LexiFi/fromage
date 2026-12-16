@@ -26,6 +26,6 @@ which contains a newline"
 
 (* 3. Numbers. *)
 let x3 =
-  ( 0x7fff_ffff, 0o777, 0b1010, 1_000_000,
-    1e10, 0x1p-3, 1l, 1L, 1n, 'a', '\n', '\x41'
+  ( 0x7fff_ffff, 0o777, 0b1010, 1_000_000, 1e10
+  , 0x1p-3, 1l, 1L, 1n, 'a', '\n', '\x41'
   )

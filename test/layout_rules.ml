@@ -241,18 +241,17 @@ let errors ~filename source =
               -> line, Option.value contents.(line) ~default:column
               (* The bracket of a local open [M.(e)] or [M.{ x }], or of an
                  index [x.%{ i }], is opened where the path starts. *)
-              | Some ((`DOT | `DOTOP _), (dot_line, _)),
-                Some (path_line, path_column)
+              |   Some ((`DOT | `DOTOP _), (dot_line, _))
+                , Some (path_line, path_column)
                 when dot_line = line && path_line = line
               -> line, path_column
               (* The bracket of a labelled parameter [~(x : t)] or [?x:(x = 1)]
                  is opened where its label starts. *)
-              | Some
-                  ( (`TILDE | `QUESTION | `LABEL _ | `OPTLABEL _),
-                    (label_line, label_column)
-                  )
-                ,
-                _
+              |   Some
+                    ( (`TILDE | `QUESTION | `LABEL _ | `OPTLABEL _)
+                    , (label_line, label_column)
+                    )
+                , _
                 when label_line = line
               -> line, label_column
               | _ -> start

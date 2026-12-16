@@ -486,8 +486,8 @@ let main
     -> Error ("unknown entry point " ^ entrypoint)
     | Ok input, Ok extra, _ ->
         match show_rejections, input, explicit with
-        | true, Sentences (Fuzzer {menhir; fuzzer; source}),
-          entrypoint :: arguments
+        |   true, Sentences (Fuzzer {menhir; fuzzer; source})
+          , entrypoint :: arguments
         ->
             let cmly = grammar ~menhir source in
             rejections

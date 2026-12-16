@@ -104,8 +104,8 @@ let (x4', y4) : int * int = 1, 2
 
 (* 4b. Long pattern. *)
 let
-  aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-  ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
+    aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+  , ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
   = value
 
 (* 4c. Long type. *)
@@ -239,8 +239,8 @@ let r8_value =
 (* 8c. Long pattern. *)
 let f8_pattern
     { field =
-        aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
+          aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+        , ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
     }
   = 1
 
@@ -262,8 +262,8 @@ let f9_default
 (* 9c. Long pattern. *)
 let f9_pattern
     ?a:(
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
       )
         = x
     )
@@ -295,8 +295,8 @@ let f9_label_default
 (* 9f. [?x:(p : t = e)], long pattern, type and default value. *)
 let f9_label_all
     ?aaaaaaaa:(
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd
       )
         :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           * cccccccccccccccccccccccccccc * dddddddddddddddddddd
@@ -718,8 +718,8 @@ let f18 =
 let f18_pattern =
   function
     Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
       )
   -> 1
   | _ -> 2
@@ -748,8 +748,8 @@ let f18_body =
 let f18_both x =
   match x with
     Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, eeeeeeeeeeeee
       )
   ->
       function_with_a_long_name

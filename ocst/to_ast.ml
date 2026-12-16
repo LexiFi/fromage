@@ -310,8 +310,8 @@ let mkpat_attrs ~loc desc (ext, attrs) =
 let rec mktailexp (nil_loc : Location.t) =
   function
   | [] ->
-      Pexp_construct (mkloc (Longident.Lident "[]") (ghost nil_loc), None),
-      nil_loc
+        Pexp_construct (mkloc (Longident.Lident "[]") (ghost nil_loc), None)
+      , nil_loc
   | (head : expression) :: tail ->
       let tail_desc, tail_loc = mktailexp nil_loc tail in
       let loc =
@@ -326,14 +326,15 @@ let rec mktailexp (nil_loc : Location.t) =
               [None, head; None, Exp.mk ~loc:(ghost tail_loc) tail_desc]
           )
       in
-      Pexp_construct (mkloc (Longident.Lident "::") (ghost loc), Some argument),
-      loc
+        Pexp_construct
+          (mkloc (Longident.Lident "::") (ghost loc), Some argument)
+      , loc
 
 let rec mktailpat (nil_loc : Location.t) =
   function
   | [] ->
-      Ppat_construct (mkloc (Longident.Lident "[]") (ghost nil_loc), None),
-      nil_loc
+        Ppat_construct (mkloc (Longident.Lident "[]") (ghost nil_loc), None)
+      , nil_loc
   | (head : pattern) :: tail ->
       let tail_desc, tail_loc = mktailpat nil_loc tail in
       let loc =
@@ -345,15 +346,14 @@ let rec mktailpat (nil_loc : Location.t) =
         Pat.mk
           ~loc:(ghost loc)
           ( Ppat_tuple
-              ( [None, head; None, Pat.mk ~loc:(ghost tail_loc) tail_desc],
-                Closed
+              ( [None, head; None, Pat.mk ~loc:(ghost tail_loc) tail_desc]
+              , Closed
               )
           )
       in
-      Ppat_construct
-        (mkloc (Longident.Lident "::") (ghost loc), Some ([], argument))
-      ,
-      loc
+        Ppat_construct
+          (mkloc (Longident.Lident "::") (ghost loc), Some ([], argument))
+      , loc
 
 let neg_string text =
   if String.length text > 0 && text.[0] = '-' then
@@ -431,8 +431,8 @@ let builtin_index_name ~loc ~assign paren dimension =
           | Many -> "Genarray"
         in
         Longident.Ldot
-          ( Location.mknoloc (Longident.Lident "Bigarray"),
-            Location.mknoloc array
+          ( Location.mknoloc (Longident.Lident "Bigarray")
+          , Location.mknoloc array
           )
   in
   mkloc
@@ -673,8 +673,9 @@ let string_constant (literal : Token.string_literal) (loc : Location.t) =
   let content_start = advance loc.loc_start opening in
   let content_end = advance content_start literal.contents in
   Pconst_string
-    ( literal.value, make_loc (content_start, content_end),
-      Option.map
+    ( literal.value
+    , make_loc (content_start, content_end)
+    , Option.map
         ( fun delimiter ->
             normalize (Token.Quoted_string_delimiter.to_string delimiter)
         )
@@ -1056,8 +1057,8 @@ and core_type_node cursor (node : Cst.core_type_node) : Location.t -> core_type
               Typ.mk
                 ~loc
                 ( Ptyp_extension
-                    ( id,
-                      PTyp
+                    ( id
+                    , PTyp
                         (Typ.mk ~loc:(ghost loc) ~attrs (Ptyp_package package))
                     )
                 )
@@ -1124,11 +1125,11 @@ and field_end cursor attrs doc semi =
       skip cursor semi;
       let attrs = attrs @ attributes cursor values in
       let after = info cursor doc in
-      attrs,
-      ( match before with
-          Some _ -> before
-        | None -> after
-      )
+        attrs
+      , ( match before with
+            Some _ -> before
+          | None -> after
+        )
 
 (* [package_type_]: a module type restricted to a path with type constraints. *)
 and package_type cursor (typ : Cst.module_type) =
@@ -1136,8 +1137,8 @@ and package_type cursor (typ : Cst.module_type) =
   let constraint_ =
     function
     | Pwith_type
-        ( lid,
-          { ptype_params = [];
+        ( lid
+        , { ptype_params = [];
             ptype_constraints = [];
             ptype_private = Public;
             ptype_manifest = Some typ;
@@ -1271,8 +1272,8 @@ and type_definition cursor (definition : Cst.type_definition) =
       let priv = private_flag cursor private_ in
       Ptype_record (label_declarations cursor labels), priv, manifest
   | Def_external (external_, name) ->
-      Ptype_external (preceded cursor (string_value cursor) (external_, name)),
-      Public, None
+        Ptype_external (preceded cursor (string_value cursor) (external_, name))
+      , Public, None
 
 and string_value cursor (token : Cst.string_token) =
   skip cursor token; match token.kind with `STRING literal -> literal.value
@@ -1368,8 +1369,8 @@ and item_with_ext
 
 and type_extension
     cursor
-    ( ( type_, ext, parameters, path, pluseq,
-        private_, constructors, post_attributes
+    ( ( type_, ext, parameters, path, pluseq
+      , private_, constructors, post_attributes
       )
     : Cst.type_extension
     )
@@ -1390,8 +1391,8 @@ and type_extension
               (bar_items constructors)
           in
           let attrs = attrs1 @ attributes cursor post_attributes in
-          ext,
-          fun loc -> Te.mk path constructors ~params ~priv ~attrs ~docs ~loc
+            ext
+          , fun loc -> Te.mk path constructors ~params ~priv ~attrs ~docs ~loc
       )
 
 and exception_declaration
@@ -1410,11 +1411,11 @@ and exception_declaration
         let loc = span first (here cursor) in
         let attrs = attributes cursor post_attributes in
         let item_loc = span first (here cursor) in
-        Te.mk_exception
-          ~attrs ~loc
-          (Te.decl name ~vars ~args ?res ~attrs:(attrs1 @ attrs2) ~loc ~docs)
-        ,
-        ext, item_loc
+          Te.mk_exception
+            ~attrs ~loc
+            (Te.decl name ~vars ~args ?res ~attrs:(attrs1 @ attrs2) ~loc ~docs)
+        , ext
+        , item_loc
     | Ext_rebind (name, equal, path, values) ->
         let name = constr_ident cursor name in
         let path =
@@ -1426,10 +1427,11 @@ and exception_declaration
         let attrs2 = attributes cursor values in
         let attrs = attributes cursor post_attributes in
         let loc = span first (here cursor) in
-        Te.mk_exception
-          ~attrs ~loc (Te.rebind name path ~attrs:(attrs1 @ attrs2) ~loc ~docs)
-        ,
-        ext, loc
+          Te.mk_exception
+            ~attrs ~loc
+            (Te.rebind name path ~attrs:(attrs1 @ attrs2) ~loc ~docs)
+        , ext
+        , loc
 
 (* [value_description] and [primitive_declaration]. *)
 and value_description
@@ -1564,8 +1566,8 @@ and with_constraint cursor (value : Cst.with_constraint) =
             in
             fun loc ->
               Pwith_type
-                ( path,
-                  Type.mk
+                ( path
+                , Type.mk
                     (Location.map Longident.last path) ~params
                     ~constraints ~manifest:typ ~priv ~loc
                 )
@@ -1580,8 +1582,8 @@ and with_constraint cursor (value : Cst.with_constraint) =
             let typ = preceded cursor (core_type cursor) (colonequal, typ) in
             fun loc ->
               Pwith_typesubst
-                ( path,
-                  Type.mk
+                ( path
+                , Type.mk
                     (Location.map Longident.last path)
                     ~params ~manifest:typ ~loc
                 )
@@ -1773,9 +1775,9 @@ and class_signature cursor ({node; attributes = values} : Cst.class_signature) =
                           Cst.Ctf_attribute _ -> false
                         | _ -> true
                       in
-                      attrs,
-                      Csig.mk
-                        self (elements cursor ~claims Ctf.text field fields)
+                        attrs
+                      , Csig.mk
+                          self (elements cursor ~claims Ctf.text field fields)
                   )
                   value
               in
@@ -1913,8 +1915,8 @@ and class_info
             let name = lident cursor name in
             let value = body cursor value in
             let attrs = attrs1 @ attributes cursor post_attributes in
-            ext,
-            fun loc -> Ci.mk name value ~virt ~params ~attrs ~loc ~docs ~text
+              ext
+            , fun loc -> Ci.mk name value ~virt ~params ~attrs ~loc ~docs ~text
         )
     in
     value, ext
@@ -1979,8 +1981,8 @@ and tuple_pattern_element cursor (element : Cst.tuple_pattern_element) =
                 value
           )
       in
-      Some name.txt,
-      Pat.mk ~loc (Ppat_constraint (mkpatvar ~loc:name.loc name.txt, typ))
+        Some name.txt
+      , Pat.mk ~loc (Ppat_constraint (mkpatvar ~loc:name.loc name.txt, typ))
 
 (* [record_pat_field]: a punned field is a variable. *)
 and record_pattern_field cursor ((label, typ, value) : Cst.record_pattern_field)
@@ -2004,8 +2006,8 @@ and record_pattern_field cursor ((label, typ, value) : Cst.record_pattern_field)
     let constraint_loc, label, value =
       match value, typ with
       | None, _ ->
-          loc, {label with loc = ghost label.loc},
-          Pat.mk ~loc:label.loc (Ppat_var (Location.map Longident.last label))
+            loc, {label with loc = ghost label.loc}
+          , Pat.mk ~loc:label.loc (Ppat_var (Location.map Longident.last label))
       | Some value, Some (_, typ_loc) -> span typ_loc loc, label, value
       | Some value, None -> loc, label, value
     in
@@ -2136,8 +2138,8 @@ and pattern_node cursor (node : Cst.pattern_node) : Location.t -> pattern =
               let ext = preceded cursor (ext_attributes cursor) (module_, ext)
               in
               let name = module_name cursor name in
-              ext, name,
-              Option.map (preceded cursor (package_type cursor)) package
+                ext, name
+              , Option.map (preceded cursor (package_type cursor)) package
           )
           value
       in
@@ -2285,14 +2287,15 @@ and record_field cursor ((label, constraint_, value) : Cst.record_field) =
   let constraint_loc, label, value =
     match value, constraint_ with
     | None, _ ->
-        loc, {label with loc = ghost label.loc},
-        Exp.mk
-          ~loc:label.loc
-          ( Pexp_ident
-              ( Location.map
-                  (fun id -> Longident.Lident (Longident.last id)) label
-              )
-          )
+          loc
+        , {label with loc = ghost label.loc}
+        , Exp.mk
+            ~loc:label.loc
+            ( Pexp_ident
+                ( Location.map
+                    (fun id -> Longident.Lident (Longident.last id)) label
+                )
+            )
     | Some value, Some (_, constraint_loc) ->
         span constraint_loc loc, label, value
     | Some value, None -> loc, label, value
@@ -2412,8 +2415,8 @@ and param_pattern cursor (value : Cst.param_pattern)
           cursor
           ( fun (pattern, default) ->
               let pattern = let_pattern cursor pattern in
-              Asttypes.Optional (label_name optlabel),
-              default_value cursor default, pattern
+                Asttypes.Optional (label_name optlabel)
+              , default_value cursor default, pattern
           )
           value
     | Param_optlabel (optlabel, value) ->
@@ -2531,8 +2534,8 @@ and let_binding_body cursor (body : Cst.let_binding_body) =
       skip cursor colon;
       let names = newtype_names cursor newtypes in
       let typ = preceded cursor (core_type cursor) (dot, typ) in
-      pattern, preceded cursor (expr cursor) (equal, value),
-      constraint_ ~univars:names typ
+        pattern, preceded cursor (expr cursor) (equal, value)
+      , constraint_ ~univars:names typ
   | Lb_pattern (value, equal, body) ->
       let value = pattern cursor value in
       value, preceded cursor (expr cursor) (equal, body), None
@@ -2736,8 +2739,8 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
       let record = expr cursor record in
       simple
         ( Pexp_field
-            ( record,
-              preceded
+            ( record
+            , preceded
                 cursor
                 (fun label -> longident cursor label (lident cursor))
                 (dot, label)
@@ -2781,8 +2784,8 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
           match operator, index with
           | None, [index] ->
               let dimension, index = builtin_index ~loc paren index in
-              index,
-              builtin_index_name ~loc ~assign:(assign <> None) paren dimension
+                index
+              , builtin_index_name ~loc ~assign:(assign <> None) paren dimension
           | None, _ -> assert false
           | Some operator, index ->
               let dimension, index =
@@ -2791,9 +2794,9 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
                 | index ->
                     Many, [Asttypes.Nolabel, Exp.mk ~loc (Pexp_array index)]
               in
-              index,
-              user_index_name
-                ~loc prefix operator ~assign:(assign <> None) paren dimension
+                index
+              , user_index_name
+                  ~loc prefix operator ~assign:(assign <> None) paren dimension
         in
         let assign =
           match assign with
@@ -2803,8 +2806,8 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
         Exp.mk
           ~loc
           ( Pexp_apply
-              ( Exp.mk ~loc:(ghost loc) (Pexp_ident name),
-                ((Asttypes.Nolabel, array) :: index) @ assign
+              ( Exp.mk ~loc:(ghost loc) (Pexp_ident name)
+              , ((Asttypes.Nolabel, array) :: index) @ assign
               )
           )
   | Exp_setinstvar (name, arrow, value) ->
@@ -2936,11 +2939,11 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
             ->
               let ext = keyword module_ ext in
               let value = module_expr cursor value in
-              ext,
-              Pexp_pack
-                ( value,
-                  Option.map (preceded cursor (package_type cursor)) package
-                )
+                ext
+              , Pexp_pack
+                  ( value
+                  , Option.map (preceded cursor (package_type cursor)) package
+                  )
           )
           value
       in
@@ -2962,12 +2965,12 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
         match value with
         | None ->
             (* A punned field is a variable. *)
-            {name with loc = ghost name.loc},
-            Exp.mk
-              ~loc:name.loc
-              ( Pexp_ident
-                  (Location.map (fun name -> Longident.Lident name) name)
-              )
+              {name with loc = ghost name.loc}
+            , Exp.mk
+                ~loc:name.loc
+                ( Pexp_ident
+                    (Location.map (fun name -> Longident.Lident name) name)
+                )
         | Some value -> name, preceded cursor (expr cursor) value
       in
       simple
@@ -3225,8 +3228,8 @@ and class_field cursor (field : Cst.class_field) : Location.t -> class_field =
                 (Ptyp_poly (names, Typ.varify_constructors names typ))
             in
             Cfk_concrete
-              ( override,
-                Exp.mk ~loc:(ghost poly_loc) (Pexp_poly (value, Some poly))
+              ( override
+              , Exp.mk ~loc:(ghost poly_loc) (Pexp_poly (value, Some poly))
               )
       in
       with_docs

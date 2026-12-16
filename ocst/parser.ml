@@ -580,9 +580,9 @@ let closing state ~opening kind error =
       ( failure
           state error
           ~notes:
-            [ opening,
-              Printf.sprintf
-                "This '%s' is not closed." (Token.text state.tokens.(opening))
+            [   opening
+              , Printf.sprintf
+                  "This '%s' is not closed." (Token.text state.tokens.(opening))
             ]
       )
 
@@ -999,8 +999,8 @@ let operator state =
               if is state `SEMI then
                 let semi = token state `SEMI in
                 Some
-                  ( semi,
-                    expect
+                  ( semi
+                  , expect
                       state `DOTDOT
                       (syntax_error "index-operator-dotdot" "'..' expected")
                   )
@@ -1055,8 +1055,8 @@ let module_path state ~apply error =
     | `LPAREN, `UIDENT _ when apply ->
         loop
           ( Path_apply
-              ( path,
-                paren
+              ( path
+              , paren
                   state
                   ~unclosed:
                     (syntax_error "unclosed-functor-application" "')' expected")
@@ -1151,16 +1151,16 @@ let is_constr_ident_at state offset =
 
 let name_tag state =
   let backquote = token state `BACKQUOTE in
-  ( backquote,
-    ident
+  ( backquote
+  , ident
       state
       (syntax_error "variant-tag-name" "'`' expects an identifier, as in '`A'")
   )
 
 let type_variable state =
   let quote = token state `QUOTE in
-  ( quote,
-    ident
+  ( quote
+  , ident
       state
       ( syntax_error
           "type-variable-name" "a quote expects an identifier, as in ''a'"
@@ -1498,8 +1498,8 @@ and payload state =
         Payload_signature (colon, signature state)
       else
         Payload_type
-          ( colon,
-            core_type
+          ( colon
+          , core_type
               state
               ( syntax_error
                   "payload-type"
@@ -1675,8 +1675,11 @@ and functor_type state label =
           let ext_attributes = ext_attributes state in
           let name = uident state internal in
           let colon = token state `COLON in
-          ( module_, ext_attributes, name, colon,
-            package_module_type
+          ( module_
+          , ext_attributes
+          , name
+          , colon
+          , package_module_type
               state
               ( syntax_error
                   "functor-type-package"
@@ -1729,10 +1732,12 @@ and tuple_type_from state first =
           Some (name, token state `COLON)
         else None
       in
-      label,
-      atomic_type
-        state
-        (syntax_error "tuple-type-element" "'*' in a type expects another type")
+        label
+      , atomic_type
+          state
+          ( syntax_error
+              "tuple-type-element" "'*' in a type expects another type"
+          )
     in
     mk (Typ_tuple (non_empty_separated state `STAR element (None, first)))
   else first
@@ -1840,8 +1845,8 @@ and type_application state arguments error =
         state
         ( mk
             ( Typ_constr
-                ( arguments,
-                  type_longident
+                ( arguments
+                , type_longident
                     state
                     ( syntax_error
                         "type-constructor-name"
@@ -1867,8 +1872,9 @@ and package_type state =
             ( fun state ->
                 let module_ = token state `MODULE in
                 let ext_attributes = ext_attributes state in
-                ( module_, ext_attributes,
-                  package_module_type
+                ( module_
+                , ext_attributes
+                , package_module_type
                     state
                     ( syntax_error
                         "package-type"
@@ -2371,8 +2377,8 @@ and signature_item state =
               (module_, ext_attributes, name, colonequal, path, post_attributes)
           else
             Sig_module
-              ( module_, ext_attributes,
-                module_declaration state ~recursive:false
+              ( module_, ext_attributes
+              , module_declaration state ~recursive:false
               )
       end
   | `OPEN ->
@@ -2408,13 +2414,13 @@ and signature_item state =
                     state `COLON
                     (syntax_error "class-description-colon" "':' expected")
                 in
-                colon,
-                class_type
-                  state
-                  ( syntax_error
-                      "class-description-type"
-                      "':' in a class description expects a class type"
-                  )
+                  colon
+                , class_type
+                    state
+                    ( syntax_error
+                        "class-description-type"
+                        "':' in a class description expects a class type"
+                    )
             )
         in
         Sig_class (class_, ext_attributes, descriptions)
@@ -2503,8 +2509,8 @@ and module_declaration_body state ~alias =
   | `EQUAL when alias ->
       let equal = token state `EQUAL in
       Mdecl_alias
-        ( equal,
-          module_path
+        ( equal
+        , module_path
             state ~apply:false (syntax_error "module-alias-path" "'=' in a module alias expects a capitalized identifier or a path, as in 'M' or 'M.N'")
         )
   | `LPAREN ->
@@ -2552,8 +2558,8 @@ and module_type_declaration ?(substitution = true) state
       | (`EQUAL | `COLONEQUAL) as kind ->
           let equal = shift state kind in
           Some
-            ( equal,
-              module_type
+            ( equal
+            , module_type
                 state
                 ( syntax_error
                     "module-type-definition"
@@ -2621,8 +2627,8 @@ and type_item state ~rebind ~substitution =
     let constructors = extension_constructors state ~rebind in
     let post_attributes = post_item_attributes state in
     `Typext
-      ( type_, ext_attributes, parameters, path,
-        pluseq, private_, constructors, post_attributes
+      ( type_, ext_attributes, parameters, path, pluseq
+      , private_, constructors, post_attributes
       )
   end
   else begin
@@ -2717,8 +2723,9 @@ and type_definition state =
     | `DOTDOT -> Def_open (synonym, private_, token state `DOTDOT)
     | `LBRACE ->
         Def_record
-          ( synonym, private_,
-            delimited
+          ( synonym
+          , private_
+          , delimited
               state `LBRACE `RBRACE
               ~unclosed:E.unclosed_record_type label_declarations
           )
@@ -2736,8 +2743,8 @@ and type_definition state =
             )
         ;
         Def_manifest
-          ( private_,
-            core_type
+          ( private_
+          , core_type
               state
               ( syntax_error
                   "private-type"
@@ -2749,8 +2756,8 @@ and type_definition state =
   | `EXTERNAL ->
       let external_ = token state `EXTERNAL in
       Def_external
-        ( external_,
-          string_literal
+        ( external_
+        , string_literal
             state
             ( syntax_error
                 "external-type"
@@ -2808,8 +2815,8 @@ and constructor_signature state =
         let arguments = constructor_arguments state in
         let arrow = expect state `MINUSGREATER E.gadt_arrow in
         Args_gadt
-          ( colon, variables, Some (arguments, arrow),
-            atomic_type state E.gadt_result
+          ( colon, variables, Some (arguments, arrow)
+          , atomic_type state E.gadt_result
           )
       end
       else begin
@@ -2828,8 +2835,8 @@ and constructor_signature state =
           in
           let arrow = expect state `MINUSGREATER E.gadt_arrow in
           Args_gadt
-            ( colon, variables, Some (arguments, arrow),
-              atomic_type state E.gadt_result
+            ( colon, variables, Some (arguments, arrow)
+            , atomic_type state E.gadt_result
             )
         end
         else Args_gadt (colon, variables, None, first)
@@ -2982,13 +2989,13 @@ and class_type_declarations state =
           let equal =
             expect state `EQUAL (syntax_error "class-type-equal" "'=' expected")
           in
-          equal,
-          class_signature
-            state
-            ( syntax_error
-                "class-type-definition"
-                "'=' in a class type declaration expects a class type"
-            )
+            equal
+          , class_signature
+              state
+              ( syntax_error
+                  "class-type-definition"
+                  "'=' in a class type declaration expects a class type"
+              )
       )
   in
   class_, type_, ext_attributes, declarations
@@ -3507,8 +3514,9 @@ and class_field state =
               (syntax_error "instance-variable-equal" "'=' expected")
           in
           Value_concrete
-            ( constraint_, equal,
-              seq_expr
+            ( constraint_
+            , equal
+            , seq_expr
                 state
                 ( syntax_error
                     "instance-variable-value"
@@ -3561,8 +3569,8 @@ and class_field state =
             let typ = core_type state E.method_type in
             let equal = expect state `EQUAL E.method_equal in
             Method_newtypes
-              ( colon, (type_, names), dot, typ,
-                equal, seq_expr state E.method_body
+              ( colon, (type_, names), dot, typ
+              , equal, seq_expr state E.method_body
               )
         | `COLON ->
             let colon = token state `COLON in
@@ -3735,8 +3743,8 @@ and paren_module_expr state =
           if is state `COLONGREATER then
             let coerce = token state `COLONGREATER in
             Package_coerce
-              ( Some (colon, typ), coerce,
-                package_module_type state E.unpack_type
+              ( Some (colon, typ), coerce
+              , package_module_type state E.unpack_type
               )
           else Package_constraint (colon, typ)
       | `COLONGREATER ->
@@ -3789,8 +3797,8 @@ and structure state =
   let item claim parse =
     Some
       ( Claim_first
-          ( claim,
-            fun state ->
+          ( claim
+          , fun state ->
               let item = parse state in
               expression := false; item
           )
@@ -3809,8 +3817,8 @@ and structure state =
         | `SEMISEMI ->
             Some
               ( Claim_first
-                  ( Undocumented,
-                    fun state ->
+                  ( Undocumented
+                  , fun state ->
                       expression := true; Str_semisemi (token state `SEMISEMI)
                   )
               )
@@ -4034,8 +4042,8 @@ and let_binding_body state ~pun =
         let typ = core_type state E.let_type in
         let equal = expect state `EQUAL E.let_typed_equal in
         Lb_newtypes
-          ( name,
-            (colon, (type_, names), dot, typ, equal, seq_expr state E.let_value)
+          ( name
+          , (colon, (type_, names), dot, typ, equal, seq_expr state E.let_value)
           )
     | `COLON when typevars_then_dot state 1 ->
         let colon = token state `COLON in
@@ -4059,8 +4067,8 @@ and let_binding_body state ~pun =
             let constraint_ = optional_type_constraint state in
             let equal = expect state `EQUAL E.let_function_equal in
             Lb_function
-              ( name,
-                (params, constraint_, equal, fun_body state E.function_body)
+              ( name
+              , (params, constraint_, equal, fun_body state E.function_body)
               )
         | None ->
             if pun then Lb_pun name
@@ -4184,8 +4192,8 @@ and optional_type_constraint state =
       | Some coerce ->
           Some
             ( Coerce
-                ( Some (colon, typ), coerce,
-                  core_type state E.type_constraint_type
+                ( Some (colon, typ), coerce
+                , core_type state E.type_constraint_type
                 )
             )
       | None -> Some (Constraint (colon, typ))
@@ -4230,8 +4238,8 @@ and optional_type state =
   if is state `COLON then
     let colon = token state `COLON in
     Some
-      ( colon,
-        possibly_poly
+      ( colon
+      , possibly_poly
           state
           (syntax_error "parameter-type" "':' in a parameter expects a type")
           core_type
@@ -4244,8 +4252,8 @@ and param_pattern state error =
   | `QUESTION when peek state 1 = `LPAREN ->
       let question = token state `QUESTION in
       Param_optional_default
-        ( question,
-          paren
+        ( question
+        , paren
             state ~unclosed:E.unclosed_optional_parameter
             ( fun state ->
                 let pattern = label_pattern state E.optional_parameter_name in
@@ -4258,8 +4266,8 @@ and param_pattern state error =
   | `OPTLABEL _ as kind when peek state 1 = `LPAREN ->
       let optlabel = shift state kind in
       Param_optlabel_default
-        ( optlabel,
-          paren
+        ( optlabel
+        , paren
             state ~unclosed:E.unclosed_optional_parameter
             ( fun state ->
                 let pattern =
@@ -4294,8 +4302,8 @@ and param_pattern state error =
   | `TILDE when peek state 1 = `LPAREN ->
       let tilde = token state `TILDE in
       Param_labelled_paren
-        ( tilde,
-          paren
+        ( tilde
+        , paren
             state
             ~unclosed:
               (syntax_error "unclosed-labelled-parameter" "')' expected")
@@ -4383,8 +4391,9 @@ and label_pattern state error =
 (* [x : t] or [x :> t], in punned labels. *)
 and name_constraint state =
   let name = lident state E.punned_label_name in
-  name,
-  type_constraint state (syntax_error "punned-label-constraint" "':' expected")
+    name
+  , type_constraint
+      state (syntax_error "punned-label-constraint" "':' expected")
 
 (* [do e done], after the condition or the bounds of a loop. *)
 and do_done state error =
@@ -4553,8 +4562,11 @@ and seq_expr_rest state expr =
       in
       mk
         ( Exp_sequence_ext
-            ( expr, semi, percent, id,
-              seq_expr
+            ( expr
+            , semi
+            , percent
+            , id
+            , seq_expr
                 state
                 ( syntax_error
                     "sequence-extension-expr" "'; %ext' expects an expression"
@@ -4748,8 +4760,8 @@ and expr_unary state error =
       let operator = shift state kind in
       mk
         ( Exp_unary
-            ( operator,
-              unary_operand state (E.sign_operand (Token.text operator))
+            ( operator
+            , unary_operand state (E.sign_operand (Token.text operator))
             )
         )
   | _ -> expr_application state error
@@ -4815,8 +4827,8 @@ and expr_application state error =
             let arrow = token state `LESSMINUS in
             mk
               ( Exp_index
-                  ( array, dot, index,
-                    Some (arrow, expr state E.assignment_value)
+                  ( array, dot, index
+                  , Some (arrow, expr state E.assignment_value)
                   )
               )
         | {node = Exp_ident (None, Val_lident name); attributes = []} ->
@@ -4841,8 +4853,8 @@ and argument state =
   | `QUESTION ->
       let question = token state `QUESTION in
       Arg_optional_pun
-        ( question,
-          lident
+        ( question
+        , lident
             state
             ( syntax_error
                 "question-label-name" "'?' expects a lowercase identifier"
@@ -4851,8 +4863,8 @@ and argument state =
   | `OPTLABEL _ as kind ->
       let optlabel = shift state kind in
       Arg_optlabel
-        ( optlabel,
-          simple_expr
+        ( optlabel
+        , simple_expr
             state
             ( syntax_error
                 "optional-label-value"
@@ -4978,8 +4990,12 @@ and expr_keyword state =
       in
       mk
         ( Exp_fun
-            ( fun_, ext_attributes, params, constraint_, arrow,
-              fun_body
+            ( fun_
+            , ext_attributes
+            , params
+            , constraint_
+            , arrow
+            , fun_body
                 state
                 ( syntax_error
                     "fun-body" "'->' in a function expects an expression"
@@ -5015,8 +5031,8 @@ and expr_keyword state =
       in
       mk
         ( Exp_while
-            ( while_, ext_attributes, condition,
-              do_done state (syntax_error "while-do" "'do' expected")
+            ( while_, ext_attributes, condition
+            , do_done state (syntax_error "while-do" "'do' expected")
             )
         )
   | `FOR ->
@@ -5052,8 +5068,8 @@ and expr_keyword state =
       in
       mk
         ( Exp_for
-            ( for_, ext_attributes, pattern, equal, start, direction,
-              stop, do_done state (syntax_error "for-do" "'do' expected")
+            ( for_, ext_attributes, pattern, equal, start, direction
+            , stop, do_done state (syntax_error "for-do" "'do' expected")
             )
         )
   | `ASSERT ->
@@ -5061,8 +5077,9 @@ and expr_keyword state =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_assert
-            ( assert_, ext_attributes,
-              simple_expr
+            ( assert_
+            , ext_attributes
+            , simple_expr
                 state
                 ( syntax_error
                     "assert-expr"
@@ -5076,8 +5093,9 @@ and expr_keyword state =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_lazy
-            ( lazy_, ext_attributes,
-              simple_expr
+            ( lazy_
+            , ext_attributes
+            , simple_expr
                 state
                 ( syntax_error
                     "lazy-expr"
@@ -5135,17 +5153,17 @@ and atom state error =
                 ~unclosed:(syntax_error "unclosed-begin" "'end' expected")
                 ( fun state ->
                     let ext_attributes = ext_attributes state in
-                    ext_attributes,
-                    if is state `END then None
-                    else
-                      Some
-                        ( seq_expr
-                            state
-                            ( syntax_error
-                                "begin-body"
-                                "'begin' expects an expression or 'end'"
-                            )
-                        )
+                      ext_attributes
+                    , if is state `END then None
+                      else
+                        Some
+                          ( seq_expr
+                              state
+                              ( syntax_error
+                                  "begin-body"
+                                  "'begin' expects an expression or 'end'"
+                              )
+                          )
                 )
             )
         )
@@ -5154,8 +5172,9 @@ and atom state error =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_new
-            ( new_, ext_attributes,
-              class_longident
+            ( new_
+            , ext_attributes
+            , class_longident
                 state
                 ( syntax_error
                     "new-class"
@@ -5466,8 +5485,9 @@ and record_field state =
 
 and record_field_after_label state label =
   let constraint_ = optional_type_constraint state in
-  ( label, constraint_,
-    preceded_option
+  ( label
+  , constraint_
+  , preceded_option
       state `EQUAL
       ( fun state ->
           expr
@@ -5487,8 +5507,8 @@ and override_expr state =
             "override-field-name" "'{<' expects a lowercase identifier"
         )
     in
-    ( name,
-      preceded_option
+    ( name
+    , preceded_option
         state `EQUAL
         ( fun state ->
             expr
@@ -5617,8 +5637,8 @@ and tuple_pattern_element state ~exn error =
   | `LABEL _ as kind ->
       let label = shift state kind in
       Tuple_pattern_label
-        ( label,
-          simple_pattern
+        ( label
+        , simple_pattern
             state
             ( syntax_error
                 "label-pattern-value"
@@ -5629,8 +5649,8 @@ and tuple_pattern_element state ~exn error =
   | `TILDE when peek state 1 = `LPAREN ->
       let tilde = token state `TILDE in
       Tuple_pattern_pun_constraint
-        ( tilde,
-          paren
+        ( tilde
+        , paren
             state ~unclosed:E.unclosed_punned_label
             ( fun state ->
                 let name = lident state E.punned_label_name in
@@ -5666,8 +5686,9 @@ and pattern_gen state ~exn error =
       let ext_attributes = ext_attributes state in
       mk
         ( Pat_exception
-            ( exception_, ext_attributes,
-              pattern_argument
+            ( exception_
+            , ext_attributes
+            , pattern_argument
                 state
                 ( syntax_error
                     "exception-pattern"
@@ -5697,8 +5718,10 @@ and pattern_gen state ~exn error =
       in
       mk
         ( Pat_effect
-            ( effect_, first, comma,
-              simple_pattern
+            ( effect_
+            , first
+            , comma
+            , simple_pattern
                 state
                 ( syntax_error
                     "effect-continuation"
@@ -5711,8 +5734,9 @@ and pattern_gen state ~exn error =
       let ext_attributes = ext_attributes state in
       mk
         ( Pat_lazy
-            ( lazy_, ext_attributes,
-              simple_pattern
+            ( lazy_
+            , ext_attributes
+            , simple_pattern
                 state
                 ( syntax_error
                     "lazy-pattern"
@@ -5734,8 +5758,9 @@ and pattern_gen state ~exn error =
             let newtypes = paren state ~unclosed:E.unclosed_newtypes newtypes in
             mk
               ( Pat_construct_newtypes
-                  ( constructor, newtypes,
-                    simple_pattern
+                  ( constructor
+                  , newtypes
+                  , simple_pattern
                       state
                       ( syntax_error
                           "constructor-newtypes-pattern"
@@ -5781,8 +5806,9 @@ and simple_pattern state error =
         let dotdot = token state `DOTDOT in
         mk
           ( Pat_interval
-              ( first, dotdot,
-                signed_constant
+              ( first
+              , dotdot
+              , signed_constant
                   state
                   ( syntax_error
                       "interval-bound"
@@ -5847,8 +5873,8 @@ and simple_pattern state error =
       let hash = token state `HASH in
       mk
         ( Pat_type
-            ( hash,
-              type_longident state (syntax_error "pattern-type-name" "'#' in a pattern expects a lowercase identifier or a path, as in '#t' or '#M.t'")
+            ( hash
+            , type_longident state (syntax_error "pattern-type-name" "'#' in a pattern expects a lowercase identifier or a path, as in '#t' or '#M.t'")
             )
         )
   | `LPAREN ->
@@ -5958,8 +5984,9 @@ and record_pattern state =
       preceded_option
         state `COLON (fun state -> core_type state E.pattern_constraint_type)
     in
-    ( label, typ,
-      preceded_option
+    ( label
+    , typ
+    , preceded_option
         state `EQUAL
         ( fun state ->
             pattern
@@ -6006,15 +6033,14 @@ let split_eof tokens =
 let make_state ~filename raw =
   let tokens, docs = Doc_comments.split raw in
   let tokens, eof = split_eof tokens in
-  { tokens = Array.of_list tokens;
-    eof = (eof :> Token.any_token);
-    docs; raw; filename;
-    index = 0;
-    spans = None;
-    stopped = None
-  }
-  ,
-  eof
+    { tokens = Array.of_list tokens;
+      eof = (eof :> Token.any_token);
+      docs; raw; filename;
+      index = 0;
+      spans = None;
+      stopped = None
+    }
+  , eof
 
 (* [EOF], with the doc comments before it which document nothing. *)
 let eof_token state (eof : [`EOF] tok) : [`EOF] tok =

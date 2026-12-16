@@ -23,8 +23,8 @@ let f =
   fun
     xxx xxxxxxxxx yyyy zzzzzzzz vvvvvvvvv gggggg
     gggggg gggggg gggggg gggggg gggggg hhhhhhhhh
-    ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-      aaaaaaaaa, aaaaaaaaa, bbbbbbb, bbbbbbb
+    ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+    , aaaaaaaaa, aaaaaaaaa, bbbbbbb, bbbbbbb
     )
     gggggg gggggg gggggg gggggg gggggg hhhhhhhhh
   ->
@@ -49,8 +49,8 @@ let f
       fun
         xxx xxxxxxxxx yyyy zzzzzzzz vvvvvvvvv gggggg
         gggggg gggggg gggggg gggggg gggggg hhhhhhhhh
-        ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-          aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
+        ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+        , aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
         )
       ->
         f
@@ -66,8 +66,8 @@ let f
         ( fun
             xxx xxxxxxxxx yyyy zzzzzzzz vvvvvvvvv gggggg
             gggggg gggggg gggggg gggggg gggggg hhhhhhhhh
-            ( ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-                aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
+            ( ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+              , aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
               )
             )
           ->
@@ -82,8 +82,8 @@ let f
         begin fun
             xxx xxxxxxxxx yyyy zzzzzzzz vvvvvvvvv gggggg
             gggggg gggggg gggggg gggggg gggggg hhhhhhhhh
-            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-              aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
+            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+            , aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
             )
           ->
             f
@@ -96,15 +96,15 @@ let f
       List.map
         begin fun
             xxx
-            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-              aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
+            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+            , aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
             )
           -> f xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
         end
         ( fun
             xxx
-            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa,
-              aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
+            ( aaaaaaaaa, aaaaaaaaa, aaaaaaaaa
+            , aaaaaaaaa, aaaaaaaaa, aaaaaaaaa, bbbbbbb
             )
           -> f xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
         )
@@ -316,19 +316,25 @@ let a =
 let a =
   xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   ;
-  xxxxxxxx xxxxxxxxxxxx, f xxxxxxxxxxxxx,
-  xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx,
-  xxxxxxxx
-    xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx
-    xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
-    xxxxx xxxxxxxxxxxx xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx
-    xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  ,
-  f y, xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx,
-  xxxxx xxxxxxxxxxxx xxxxxxxxxxx, f, g, h, fffff ffffffff,
-  xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  ,
-  xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
+    xxxxxxxx xxxxxxxxxxxx
+  , f xxxxxxxxxxxxx
+  , xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
+  , xxxxxxxx
+      xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx
+      xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
+      xxxxx xxxxxxxxxxxx xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx
+      xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
+  , f y
+  , xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
+  , xxxxx xxxxxxxxxxxx xxxxxxxxxxx
+  , f
+  , g
+  , h
+  , fffff ffffffff
+  , xxxxxxxx
+      xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
+  , xxxxxxxx
+      xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
 
 let a =
   [ xxxxxxxx

@@ -71,6 +71,16 @@ module Make (D : Doc.S) =
         let complex =
             force_complex
           :: List.map (fun (_, _, ~force_complex) -> force_complex) rest
+        (* [,] is glued to the operand before it on its line: [a, b], then
+           [, c]. *)
+        and glued =
+          List.exists
+            ( fun (operator, _, ~force_complex:_) ->
+                match (operator.Token.kind :> [operator_kind | `COMMA]) with
+                | `COMMA -> true
+                | #operator_kind -> false
+            )
+            rest
         and widths =
           List.map
             ( fun (operator, _, ~force_complex:_) ->
@@ -101,7 +111,7 @@ module Make (D : Doc.S) =
              operand, as in [lines]: [( a + b], then [+ c]. *)
             let packed first =
               pack_list_isolating_complex
-                ~indent:(if in_bracket then -first_indent else 0)
+                ~glued ~indent:(if in_bracket then -first_indent else 0)
                 ( List.map2
                     (fun value force_complex -> value, ~force_complex)
                     (flat first :: List.map one_line rest) complex

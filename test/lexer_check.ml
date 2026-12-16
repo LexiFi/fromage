@@ -134,8 +134,8 @@ let parser_token (span : Token_position.span) (token : Token.any_token)
         in
         let stop = Token_position.advance start q.contents in
         let payload =
-          ( id, location id_start id_stop, q.value,
-            location start stop, Some (normalize q.delimiter)
+          ( id, location id_start id_stop, q.value
+          , location start stop, Some (normalize q.delimiter)
           )
         in
         begin match token.kind with

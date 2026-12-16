@@ -252,8 +252,8 @@ let sentence_files =
     []
     ( List.mapi
         ( fun index configuration ->
-            ( configuration, Printf.sprintf "fuzz_%d.sentences" index,
-              Printf.sprintf "--configuration %d" index
+            ( configuration, Printf.sprintf "fuzz_%d.sentences" index
+            , Printf.sprintf "--configuration %d" index
             )
         )
         configurations
@@ -287,8 +287,7 @@ let configuration_parts
               "%s %s--configuration %d --part %d/%d%s"
               (sentences_option ~directory configuration) selection index
               part count (if mutants_only then " --mutants-only" else "")
-            ,
-            Printf.sprintf "%s_%d_%d" name index part
+          , Printf.sprintf "%s_%d_%d" name index part
           )
       )
 
@@ -412,8 +411,7 @@ let dune_rules directory =
                         "%s --deep %s --part %d/%d"
                         (sentences_option ~directory configuration)
                         name part parts
-                      ,
-                      Printf.sprintf "%s_%d" name part
+                    , Printf.sprintf "%s_%d" name part
                     )
                 )
             in

@@ -332,8 +332,8 @@ module Make (Config : Doc.CONFIG) =
         List.fold_left
           ( fun
               doc
-              ( ~docstring:((post, values, pre) : and_docs),
-                and_, attributes_, value
+              ( ~docstring:((post, values, pre) : and_docs)
+              , and_, attributes_, value
               )
             ->
               let doc =
@@ -359,15 +359,15 @@ module Make (Config : Doc.CONFIG) =
             attributes = []
           }
         ->
-            ( with_info (arrow_label label ++ core_type domain) doc,
-              Some (arrow, codomain)
+            ( with_info (arrow_label label ++ core_type domain) doc
+            , Some (arrow, codomain)
             )
         | { node = Typ_functor (label, parameter, arrow, codomain);
             attributes = []
           }
         ->
-            ( arrow_label label ++ paren functor_type_parameter parameter,
-              Some (arrow, codomain)
+            ( arrow_label label ++ paren functor_type_parameter parameter
+            , Some (arrow, codomain)
             )
         | _ -> core_type typ, None
       in
@@ -466,10 +466,9 @@ module Make (Config : Doc.CONFIG) =
       complex; in a bracket when [in_bracket] (see [operator_chain]). *)
     and tuple_type ~in_bracket {first; rest} =
       let element (label, typ) =
-        ( opt (fun (name, colon) -> tok name ++ tok colon) label
-        ++ core_type typ
-          ,
-          ~force_complex:(Option.is_some label)
+        (   opt (fun (name, colon) -> tok name ++ tok colon) label
+          ++ core_type typ
+        , ~force_complex:(Option.is_some label)
         )
       in
       operator_chain_complex
@@ -594,34 +593,34 @@ module Make (Config : Doc.CONFIG) =
       | Pat_constant value -> signed_constant value
       | Pat_interval (low, dotdot, high) ->
           words [signed_constant low; tok dotdot; signed_constant high]
-      | Pat_tuple (elements, open_) ->
-          (* The labelled elements are complex, not the punned ones nor
-             [..]. *)
-          let elements =
-            forcing_complex
-              ( function
-                  Tuple_pattern _ -> false
-                | Tuple_pattern_pun _ | Tuple_pattern_pun_constraint _ -> false
-                | Tuple_pattern_label _ -> true
+      | Pat_tuple ({first; rest}, open_) ->
+          (* As a tuple expression, [..] as a last element. The labelled
+             elements are complex, not the punned ones nor [..]. *)
+          let element value =
+            ( tuple_pattern_element value
+            , ~force_complex:
+                ( match value with
+                  | Tuple_pattern _ -> false
+                  | Tuple_pattern_pun _ | Tuple_pattern_pun_constraint _ ->
+                      false
+                  | Tuple_pattern_label _ -> true
+                )
+            )
+          in
+          let rest =
+            List.map
+              ( fun (comma, value) ->
+                  let doc, ~force_complex = element value in
+                  comma, doc, ~force_complex
               )
-              elements
-              (separated_after (tuple_pattern_element ~in_bracket) elements)
-          in
-          let elements =
+              rest
+          and open_ =
             match open_ with
-            | None -> elements
-            | Some (comma, dotdot) ->
-                begin match List.rev elements with
-                | (last, ~force_complex) :: others ->
-                    List.rev
-                      ( (tok dotdot, ~force_complex:false)
-                      :: (separator_after last (tok comma), ~force_complex)
-                      :: others
-                      )
-                | [] -> []
-                end
+            | None -> []
+            | Some (comma, dotdot) -> [comma, tok dotdot, ~force_complex:false]
           in
-          pack_list_isolating_complex ~indent:0 elements
+          operator_chain_complex
+            ~in_bracket Symmetric (element first) (rest @ open_)
       | Pat_construct (constructor, argument) ->
           after (longident constr_ident constructor) (opt pattern argument)
       | Pat_construct_newtypes (constructor, types, argument) ->
@@ -631,8 +630,8 @@ module Make (Config : Doc.CONFIG) =
       | Pat_variant (tag, argument) ->
           after (name_tag tag) (opt pattern argument)
       | Pat_record value -> record_pattern value
-      | Pat_array value -> array_literal bracket_pattern value
-      | Pat_list value -> list_literal bracket_pattern value
+      | Pat_array value -> array_literal pattern value
+      | Pat_list value -> list_literal pattern value
       | Pat_or _ -> or_pattern_lines ~shift:0 {node; attributes = []}
       | Pat_cons (left, cons, right) ->
           let first, rest = cons_patterns left cons right in
@@ -671,16 +670,15 @@ module Make (Config : Doc.CONFIG) =
       | {node = Pat_paren value; attributes = []} ->
           paren ~inline:false shifted_pattern value
       | {node = Pat_list value; attributes = []} ->
-          list_literal ~inline:false bracket_pattern value
+          list_literal ~inline:false pattern value
       | {node = Pat_record value; attributes = []} ->
           record_pattern ~inline:false value
       | value -> pattern value
 
-    (** An element of a tuple pattern, in a bracket when [in_bracket]. *)
-    and tuple_pattern_element ~in_bracket =
+    (** An element of a tuple pattern. *)
+    and tuple_pattern_element =
       function
-      | Tuple_pattern value ->
-          if in_bracket then bracket_pattern value else pattern value
+      | Tuple_pattern value -> pattern value
       | Tuple_pattern_label (label, value) ->
           labelled (tok label) (pattern value)
       | Tuple_pattern_pun (tilde, name) -> tok tilde ++ tok name
@@ -723,8 +721,9 @@ module Make (Config : Doc.CONFIG) =
 
     and expr value = with_attributes (expr_node ~in_bracket:false) value
 
-    (** An expression which starts where the content of a bracket starts, as
-      in [( e )] or [\[ e; ... \]] (see [operator_chain]). *)
+    (** An expression which is the whole content of a bracket, as in [( e )]
+      (see [operator_chain]); not an element of a list, [\[ e; ... \]],
+      which does not own the bracket. *)
     and bracket_expr (value : expr) =
       match value with
       | {node; attributes = []} -> expr_node ~in_bracket:true node
@@ -827,8 +826,8 @@ module Make (Config : Doc.CONFIG) =
         match if_false with
         | None -> then_part, []
         | Some
-            ( else_,
-              { node = Exp_if (if_, ext, condition, then_, if_true, if_false);
+            ( else_
+            , { node = Exp_if (if_, ext, condition, then_, if_true, if_false);
                 attributes = []
               }
             )
@@ -925,16 +924,27 @@ module Make (Config : Doc.CONFIG) =
           operator_chain ~in_bracket (operator_kind operator) first rest
       | Exp_prefix (operator, value) -> tok operator ++ expr value
       | Exp_unary (operator, value) -> tok operator ++ expr value
-      | Exp_tuple elements ->
-          (* In a bracket, the elements are where its content starts. *)
-          pack_list_isolating_complex
-            ~indent:0
-            ( forcing_complex
-                ( function
-                    Tuple_expr (~label, _) -> Option.is_some label
+      | Exp_tuple {first; rest} ->
+          (* The elements as the operands of [,], a symmetric operator: [, b]
+             starts its line. The labelled elements are complex, not the
+             punned ones. *)
+          let element value =
+            ( tuple_element value
+            , ~force_complex:
+                ( match value with
+                  | Tuple_expr (~label, _) -> Option.is_some label
                   | Tuple_pun _ | Tuple_pun_constraint _ -> false
                 )
-                elements (separated_after (tuple_element ~in_bracket) elements)
+            )
+          in
+          operator_chain_complex
+            ~in_bracket Symmetric (element first)
+            ( List.map
+                ( fun (comma, value) ->
+                    let doc, ~force_complex = element value in
+                    comma, doc, ~force_complex
+                )
+                rest
             )
       | Exp_cons (left, cons, right) ->
           let first, rest = cons_operands left cons right in
@@ -960,7 +970,7 @@ module Make (Config : Doc.CONFIG) =
                   ~inline:false
                   ( fun values ->
                       pack_list_isolating_multiline
-                        ~indent:0 (semis bracket_expr values)
+                        ~indent:0 (semis expr values)
                   )
                   value
             | Brackets value ->
@@ -968,7 +978,7 @@ module Make (Config : Doc.CONFIG) =
                   ~inline:false
                   ( fun values ->
                       pack_list_isolating_multiline
-                        ~indent:0 (semis bracket_expr values)
+                        ~indent:0 (semis expr values)
                   )
                   value
             | Braces value ->
@@ -976,7 +986,7 @@ module Make (Config : Doc.CONFIG) =
                   ~inline:false
                   ( fun values ->
                       pack_list_isolating_multiline
-                        ~indent:0 (semis bracket_expr values)
+                        ~indent:0 (semis expr values)
                   )
                   value
           in
@@ -1040,8 +1050,8 @@ module Make (Config : Doc.CONFIG) =
           in
           closed (flat (head +- body +- done_) <|> (head +/ body +| done_))
       | Exp_for
-          ( for_, ext, index, equal, start, direction, stop,
-            {left = do_; content = body; right = done_}
+          ( for_, ext, index, equal, start, direction, stop
+          , {left = do_; content = body; right = done_}
           )
       ->
           let head =
@@ -1077,8 +1087,8 @@ module Make (Config : Doc.CONFIG) =
       | Exp_local_open (path, dot, value) ->
           module_path path ++ tok dot ++ glued_expr value
       | Exp_record value -> record_expr value
-      | Exp_array value -> array_literal bracket_expr value
-      | Exp_list value -> list_literal bracket_expr value
+      | Exp_array value -> array_literal expr value
+      | Exp_list value -> list_literal expr value
       | Exp_extension value -> extension value
       | Exp_unreachable dot -> tok dot
 
@@ -1096,18 +1106,17 @@ module Make (Config : Doc.CONFIG) =
       | {node = Exp_paren value; attributes = []} ->
           paren ~inline:false bracket_expr value
       | {node = Exp_list value; attributes = []} ->
-          list_literal ~inline:false bracket_expr value
+          list_literal ~inline:false expr value
       | {node = Exp_record value; attributes = []} ->
           record_expr ~inline:false value
       | value -> expr value
 
-    (** An element of a tuple, in a bracket when [in_bracket] (see
-      [bracket_expr]). *)
-    and tuple_element ~in_bracket =
+    (** An element of a tuple. *)
+    and tuple_element =
       function
       | Tuple_expr (~label, value) ->
           ( match label with
-              None -> if in_bracket then bracket_expr value else expr value
+              None -> expr value
             | Some label -> labelled (tok label) (expr value)
           )
       | Tuple_pun (tilde, name) -> tok tilde ++ tok name
@@ -1594,8 +1603,7 @@ module Make (Config : Doc.CONFIG) =
                 Some (colon, module_type typ), None
             | Package_coerce (ground, coerce, typ) ->
                 ( Option.map (fun (colon, typ) -> colon, module_type typ) ground
-                  ,
-                  Some (coerce, module_type typ)
+                , Some (coerce, module_type typ)
                 )
           in
           constrained_paren
@@ -1859,8 +1867,9 @@ module Make (Config : Doc.CONFIG) =
           begin match constructors with
           | Constructors_empty bar -> equation, words, tok bar
           | Constructors values ->
-              ( equation, words,
-                pack_list_isolating_multiline
+              ( equation
+              , words
+              , pack_list_isolating_multiline
                   ~indent:0
                   ( cases
                       ~doc:snd
@@ -1905,9 +1914,9 @@ module Make (Config : Doc.CONFIG) =
       function
       | Args_none -> ~head:name, ~arrow:None, ~body:empty
       | Args_of (of_, arguments) ->
-          ( ~head:(after (name +- tok of_) (constructor_arguments arguments)),
-            ~arrow:None,
-            ~body:empty
+          ( ~head:(after (name +- tok of_) (constructor_arguments arguments))
+          , ~arrow:None
+          , ~body:empty
           )
       | Args_gadt (colon, variables, arguments, result) ->
           let variables =
@@ -1923,9 +1932,9 @@ module Make (Config : Doc.CONFIG) =
           begin match arguments with
           | None -> ~head:(head [core_type result]), ~arrow:None, ~body:empty
           | Some (arguments, arrow) ->
-              ( ~head:(head [constructor_arguments arguments]),
-                ~arrow:(Some arrow),
-                ~body:(core_type result)
+              ( ~head:(head [constructor_arguments arguments])
+              , ~arrow:(Some arrow)
+              , ~body:(core_type result)
               )
           end
 
@@ -1955,8 +1964,8 @@ module Make (Config : Doc.CONFIG) =
           doc semi
 
     and type_extension
-        ( ( type_, ext, parameters, path, pluseq,
-            private_, constructors, post_attributes
+        ( ( type_, ext, parameters, path, pluseq
+          , private_, constructors, post_attributes
           )
         : type_extension
         )
@@ -1991,9 +2000,8 @@ module Make (Config : Doc.CONFIG) =
                   )
                   values
               )
-            ,
-            ~arrow:None,
-            ~body:empty
+          , ~arrow:None
+          , ~body:empty
           )
 
     and exception_declaration

@@ -341,7 +341,7 @@ whenever a layout can.
   two columns at the start of a line (`| `, `( `, `[ `) is a collapsed line:
   the increase is measured from where the content of the line starts, as if
   each such item was on its own line (in `| ( f`, from the column of `f`);
-- a separator (`;`, `,`) after an element on several lines is alone on its
+- a separator (`;`, `,` but in tuples) after an element on several lines is alone on its
   line, in the column of the element, except after the `)`, `end` or `done`
   which close the whole element and start its last line: `);`, `end;`,
   `done;`.
@@ -394,15 +394,17 @@ they are shown (in `test/formatting/`).
   whose right operand flows into the left one (`f @@ x`, and the
   assignments `r := v`, `r.x <- v`), only the right one, and the operator
   may also end the line of a left operand on one line (`r :=`, then `v`
-  indented). In a bracket
-  (`( a + b )`, `[ a + b; c ]`), where the first operand cannot be indented,
+  indented). In parentheses
+  (`( a + b )`), where the first operand cannot be indented,
   the operators are in the column of the bracket instead, also when the
   operands are packed (`( a + b`, then `+ c`). An operand on several
   lines is on the line of an operator of one character (`+ ( a`, then
   `  + b`, then `  )`; `& info`, then `    arguments`): it is in the column
   it would have on the next line, so its layout does not change. Not after
   a longer operator (`&&`, `::`, `<>`), where it would be 1 column further,
-  nor after `|>`, whose operand is not indented. The kind of an
+  nor after `|>`, whose operand is not indented. An element of a list or an array
+  (`[ a + b; c ]`) does not own the bracket: it is laid out as outside
+  a bracket, `[   a`, then `  + b` (`tuples.ml`). The kind of an
   operator comes from its text: a table of the usual ones, else the
   direction in which its characters point (`expressions_operators.ml`,
   `separators_after_long_parts.ml`).
@@ -447,6 +449,12 @@ they are shown (in `test/formatting/`).
   `  * c` in parentheses, and an element on several lines after `* `
   (below). The arguments of a constructor (`C of a * b`, `C : a * b -> t`)
   too (`tuple_types.mli`).
+- So is a tuple, expression or pattern, with `,` as the operator: glued to
+  the element before it on its line (`a, b`), and starting the next lines,
+  `    a, b` then `  , c`, or `( a, b` then `, c` in a bracket. A labelled
+  element is complex, and `..` is a last element. The other lists separated
+  by commas (parameters of types, `(a, b) t`) keep their commas at the end
+  of the lines (`tuples.ml`).
 
 ### To look at again
 

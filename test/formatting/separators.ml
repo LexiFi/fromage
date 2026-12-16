@@ -15,8 +15,8 @@ let tuple =
   ( f
       aaaaaaaaaaaa bbbbbbbbbbbb cccccccccccc dddddddddddd eeeeeeeeeeee
       ffffffffffff gggggggggggg hhhhhhhhhhhh iiiiiiiiiiii
-    ,
-    g x, h y
+  , g x
+  , h y
   )
 
 let constructor =
@@ -24,8 +24,7 @@ let constructor =
     ( f
         aaaaaaaaaaaa bbbbbbbbbbbb cccccccccccc dddddddddddd eeeeeeeeeeee
         ffffffffffff gggggggggggg hhhhhhhhhhhh iiiiiiiiiiii
-      ,
-      g x
+    , g x
     )
 
 let list =
@@ -59,25 +58,24 @@ let record =
 let patterns =
   function
   | ( Aaaaaaaaaaaa
-        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-          ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+        , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
         )
-      ,
-      x
+    , x
     )
   -> 1
-  | ~first:
-      ( Aaaaaaaaaaaa
-          ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd,
-            eeeeeeeeeeee, ffffffffffff, gggggggggggg, hhhhhhhhhhhh
-          )
-      )
-    ,
-    ~second, ..
+  |   ~first:
+        ( Aaaaaaaaaaaa
+            ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+            , ffffffffffff, gggggggggggg, hhhhhhhhhhhh
+            )
+        )
+    , ~second
+    , ..
   -> 2
   | [ Aaaaaaaaaaaa
-        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-          ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+        , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
         )
     ;
       x
@@ -85,8 +83,8 @@ let patterns =
   -> 3
   | [|
       Aaaaaaaaaaaa
-        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-          ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+        ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+        , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
         )
     ;
       x
@@ -94,8 +92,8 @@ let patterns =
   -> 4
   | { first =
         Aaaaaaaaaaaa
-          ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-            ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+          ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+          , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
           )
     ;
       _
@@ -103,8 +101,8 @@ let patterns =
   -> 5
   | { first =
         Aaaaaaaaaaaa
-          ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-            ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+          ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+          , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
           )
     ;
       _
@@ -112,8 +110,8 @@ let patterns =
   ->
       { first =
           Aaaaaaaaaaaa
-            ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee,
-              ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
+            ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee
+            , ffffffffffff, gggggggggggg, hhhhhhhhhhhh, iiiiiiiiiiii
             )
       ;
         y = x

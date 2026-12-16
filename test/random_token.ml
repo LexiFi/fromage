@@ -82,15 +82,17 @@ let literals =
       "~label:", `LABEL (lident "label");
       "?label:", `OPTLABEL (lident "label"); "42", integer "42" None;
       "42L", integer "42" (Some 'L'); "1.5", float "1.5" None;
-      "\"hello\\n\"",
-      `STRING {Token.value = "hello\n"; delimiter = None; contents = "hello\\n"}
+        "\"hello\\n\""
+      , `STRING
+          {Token.value = "hello\n"; delimiter = None; contents = "hello\\n"}
     ;
-      "{tag|hello|tag}",
-      `STRING
-        { Token.value = "hello";
-          delimiter = Some (Token.Quoted_string_delimiter.of_string_exn "tag");
-          contents = "hello";
-        }
+        "{tag|hello|tag}"
+      , `STRING
+          { Token.value = "hello";
+            delimiter = Some (Token.Quoted_string_delimiter.of_string_exn "tag")
+          ;
+            contents = "hello";
+          }
     ;
       "'x'", `CHAR {Token.value = 'x'; contents = "x"};
       "{%ext|s|}", `QUOTED_STRING_EXPR (quoted "ext" "s");

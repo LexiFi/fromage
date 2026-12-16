@@ -124,9 +124,9 @@ let x7_bracket =
     x
 
 let x7_list =
-  [ function_with_a_long_name
-      argument_number_one argument_number_two argument_number_three
-  @ other_function_with_a_long_name argument_number_four
+  [   function_with_a_long_name
+        argument_number_one argument_number_two argument_number_three
+    @ other_function_with_a_long_name argument_number_four
   ;
     []
   ]
@@ -186,9 +186,9 @@ let x7_first_operand =
   )
 
 let x7_first_operand_list =
-  [   is_operator_kind (peek state (offset + 1))
-    && peek state (offset + 2) = `RPAREN
-  || other_condition_with_a_long_name argument_number_one
+  [     is_operator_kind (peek state (offset + 1))
+      && peek state (offset + 2) = `RPAREN
+    || other_condition_with_a_long_name argument_number_one
   ;
     last
   ]

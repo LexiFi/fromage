@@ -29,8 +29,8 @@ let strings =
   ]
 
 let numbers =
-  ( 1, 1_000, 0x1F, 0o17, 0b101, 1l, 2L, 3n,
-    1.5, 1e10, 1.5e-3, 0x1p3, 0x1.8p-2, 1.
+  ( 1, 1_000, 0x1F, 0o17, 0b101, 1l, 2L, 3n
+  , 1.5, 1e10, 1.5e-3, 0x1p3, 0x1.8p-2, 1.
   )
 
 let _ = [%ext.name "payload"] [@attr] [@@item_attr]

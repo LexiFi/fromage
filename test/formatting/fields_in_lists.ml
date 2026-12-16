@@ -94,17 +94,17 @@ type x3_inline =
 (* 4. Labelled elements of tuples: on lines of their own, the others
    packed, punned ones included. *)
 let x4 =
-  ( ~aaaaaaaaaaa:1,
-    ~bbbbbbbbbbbbbb:2,
-    cccccccccccccc, ddddddddddd,
-    ~eeeeeeeeeeeeeeeeeee:3
+  ( ~aaaaaaaaaaa:1
+  , ~bbbbbbbbbbbbbb:2
+  , cccccccccccccc, ddddddddddd
+  , ~eeeeeeeeeeeeeeeeeee:3
   )
 
 let x4_line = ~x:1, ~y:2
 let x4_pattern
-    ( ~aaaaaaaaaaaaaa:a,
-      ~bbbbbbbbbbbbbbbb:b,
-      cccccccccccccccc, ~ddddddddddddddd, ~eeeeeee
+    ( ~aaaaaaaaaaaaaa:a
+    , ~bbbbbbbbbbbbbbbb:b
+    , cccccccccccccccc, ~ddddddddddddddd, ~eeeeeee
     )
   = a
 
@@ -120,14 +120,14 @@ let x4_argument =
     bbbbbbbbbbbbbbbbbbbbbbbbbbbb cccccccccccc
 
 let x4_punned =
-  ( ~aaaaaaaaaaa, ~bbbbbbbbbbbbbb, cccccccccccccc, ddddddddddd,
-    ~eeeeeeeee:3,
-    ~(fffff : int)
+  ( ~aaaaaaaaaaa, ~bbbbbbbbbbbbbb, cccccccccccccc, ddddddddddd
+  , ~eeeeeeeee:3
+  , ~(fffff : int)
   )
 
 let x4_pattern_punned
-    ( ~aaaaaaaaaaaaaa,
-      ~bbbbbbbbbbbbbbbb:b,
-      cccccccccccccccc, ~ddddddddddddddd, ~eeeeeee, ..
+    ( ~aaaaaaaaaaaaaa
+    , ~bbbbbbbbbbbbbbbb:b
+    , cccccccccccccccc, ~ddddddddddddddd, ~eeeeeee, ..
     )
   = b

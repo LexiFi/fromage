@@ -10,9 +10,8 @@ land c
 land b
 
 ;;
-let x = 1
-and y = 2
-in
-a;
-,
-b
+  let x = 1
+  and y = 2
+  in
+  a;
+, b

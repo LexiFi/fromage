@@ -89,9 +89,9 @@ let x4_array =
   |]
 
 let x4_tuple =
-  ( aaaaaaaaaaa, bbbbbbbbbbbbbb,
-    (fun x -> x + 1),
-    cccccccccccccc, dddddddddddd, eeeeeeeee
+  ( aaaaaaaaaaa, bbbbbbbbbbbbbb
+  , (fun x -> x + 1)
+  , cccccccccccccc, dddddddddddd, eeeeeeeee
   )
 
 (* 5. Operands. *)

@@ -14,8 +14,8 @@ let f2 (lazy x) = x
 let f2_long
     ( lazy
         ( Constructor
-            ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-              ccccccccccccccccccccccc, dddddddddddddddddd
+            ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+            , ccccccccccccccccccccccc, dddddddddddddddddd
             )
         )
     )
@@ -44,8 +44,8 @@ let f4 =
 
 (* 5. Aliases. *)
 let f5
-    ( (Aaaaaaaaaaaaaaaa x as first),
-      (Bbbbbbbbbbbbbbbbbbbbbbbbb y as second), (Ccccccccccccc z as third)
+    ( (Aaaaaaaaaaaaaaaa x as first)
+    , (Bbbbbbbbbbbbbbbbbbbbbbbbb y as second), (Ccccccccccccc z as third)
     )
   = x
 

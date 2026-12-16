@@ -29,8 +29,8 @@ type t2b_private_record =
 let f2c =
   function
   | Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, e
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
       )
     when
       function_with_a_long_name
@@ -38,8 +38,8 @@ let f2c =
         argument_number_three argument_number_four
   -> 1
   | Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, e
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
       )
   -> 4
   | _ -> 2
@@ -131,8 +131,8 @@ class c2f =
 let x2g =
   [%ext
     ? Constructor
-        ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-          ccccccccccccccccccccccc, dddddddddddddddddd, e
+        ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+        , ccccccccccccccccccccccc, dddddddddddddddddd, e
         )
     when
       function_with_a_long_name
@@ -181,8 +181,8 @@ module F2h3
 
 let f3a
     ( Constructor
-        ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-          ccccccccccccccccccccccc, dddddddddddddddddd, e
+        ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+        , ccccccccccccccccccccccc, dddddddddddddddddd, e
         )
     : aaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbb
       -> cccccccccccccccccccc -> dddddddddddddddddddd

@@ -6,11 +6,10 @@ let _ = function x -> ., y
 let _ = function x -> ., ~y
 let _ = function x -> ., ~y:z, ~(w : t)
 let _ =
-  function
-    x -> .
-  | y -> .
-  ,
-  z
+    function
+      x -> .
+    | y -> .
+  , z
 
 let _ = function | x -> ., y
 let _ = function%ext x -> ., y

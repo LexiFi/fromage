@@ -1232,8 +1232,8 @@ and label_declaration
 
 and type_extension
     emit
-    ( ( type_, ext, parameters, path, pluseq,
-        private_, constructors, post_attributes
+    ( ( type_, ext, parameters, path, pluseq
+      , private_, constructors, post_attributes
       )
     : type_extension
     )

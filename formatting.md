@@ -542,3 +542,57 @@ let begins =
   end
 
 ```
+
+## Leading commas and semicolumns
+
+I chose leading commas, but not semicolumns. The reasoning is the following:
+
+Comma behaves like an infix operator, it takes two or more values, and construct
+a tuple. It is a type of separator. Also a tuple has nothing to introduce it:
+Lists, records, and arrays respectively have `[`, `{` and `[|` so you never have
+to look at `;` to know at what kind of structure you are looking at.
+Thats not the case of tuples:
+
+```ocaml
+let f x =
+  let y = g ddddddd ddddddddddd ddddddd in
+  aaaaaaaaaaa aaaaaaaa aaaaaaaaaa aaaaaaaa aaaaaaaaaaaaa aaaaaaaa,
+  bbbbbb bbbbbbbbbb bbbbbbbbbbbb bbbbbbbbbb bbbbbbbbbbb bbbbbb,
+  cccccccccc cccccccccccc cccccccccccc ccccccccc ccccccccccccccc
+```
+
+Here you dont see right away that you are looking at a tuple. My chosen layout
+is:
+
+```ocaml
+let f x =
+  let y = g ddddddd ddddddddddd ddddddd in
+    aaaaaaaaaaa aaaaaaaa aaaaaaaaaa aaaaaaaa aaaaaaaaaaaaa aaaaaaaa
+  , bbbbbb bbbbbbbbbb bbbbbbbbbbbb bbbbbbbbbb bbbbbbbbbbb bbbbbb
+  , cccccccccc cccccccccccc cccccccccccc ccccccccc ccccccccccccccc
+```
+which shows very clearly that its tuple. The indentation give information about
+the ast in the right order: Firstly we are in a tuple, and only then the content
+of the tuple.
+
+Another reason is that semicolumns are terminators, where commas are separators:
+```ocaml
+{ x;
+  y;
+}
+(* is valid *)
+
+( x,
+  y,
+)
+(*syntax error *)
+```
+
+The last semicolumn would make very little sense if it was leading:
+
+```ocaml
+{ x
+; y
+; 
+}
+```

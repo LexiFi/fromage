@@ -59,8 +59,8 @@ let check filename =
   let expected_file = filename ^ ".expected" in
   let name, expected =
     if Sys.file_exists expected_file then
-      ( Filename.basename expected_file,
-        In_channel.with_open_bin expected_file In_channel.input_all
+      ( Filename.basename expected_file
+      , In_channel.with_open_bin expected_file In_channel.input_all
       )
     else name, source
   in

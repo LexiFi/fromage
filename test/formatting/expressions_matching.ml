@@ -107,12 +107,12 @@ let x3_long =
 let x3_long_patterns =
   match x with
     Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, e
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
       )
     | Constructor
-      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
-        ccccccccccccccccccccccc, dddddddddddddddddd, e
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
       )
   -> 1
   | _ -> 2

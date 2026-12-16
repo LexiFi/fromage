@@ -193,12 +193,11 @@ let record_with_one =
   }
 
 let tuple_one =
-  ( a,
-    function_with_a_long_name
+  ( a
+  , function_with_a_long_name
       argument_number_one argument_number_two
       argument_number_three argument_number_four
-    ,
-    b
+  , b
   )
 
 let paren_one =
@@ -334,8 +333,8 @@ let () =
     )
 
 let f
-    ( a,
-      ~(aaaaaaaaaaaaaaaaaaaa
+    ( a
+    , ~(aaaaaaaaaaaaaaaaaaaa
         :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           * cccccccccccccccccccccccccccc * dddddddddddddddddddd
       )
