@@ -114,25 +114,15 @@ module Make (D : Doc.S) =
                  also after [( ]: [(   a], then [+ b]. *)
                 flat (packed first) <|> packed (shifted ~mid_line:true first)
             in
-            (* An operator starting its line: alone before an operand on several
-             lines, except before a bracket which would be in the same column
-             after the operator and a space: [* ( a], then [  * b], then
-             [  ) option]. *)
+            (* An operator starting its line, before an operand on several
+             lines: on the line of an operator of one character, where the
+             operand would be on the next line ([* ( a], then [  * b], then
+             [  ) option]; [& info], then [    arguments]); after a longer
+             operator, alone on its line, the operand on the next lines. *)
             let part width ((operator, operand) as value) =
-              let on_operator_line =
-                  width + 1 = operand_indent
-                &&
-                  match first_kind operand with
-                  | Some
-                      ( `LPAREN | `LBRACKET | `LBRACE | `LBRACKETBAR
-                      | `LBRACKETLESS | `LBRACKETGREATER | `LBRACELESS | `LESS
-                      )
-                  -> true
-                  | _ -> false
-              in
                 one_line value
               <|>
-                if on_operator_line then operator +- shifted operand
+                if width + 1 = operand_indent then operator +- shifted operand
                 else below ~indent:operand_indent operator operand
             in
             let parts = List.map2 part widths rest in

@@ -57,8 +57,7 @@ let diff ?(context = 3) before after =
       ( List.map
           (fun line -> ' ', line) (Array.to_list (Array.sub before 0 start))
       @ middle 0 0
-      @
-        List.map
+      @ List.map
           (fun line -> ' ', line)
           (Array.to_list (Array.sub before (Array.length before - stop) stop))
       )

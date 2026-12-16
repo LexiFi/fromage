@@ -123,8 +123,7 @@ let () =
       Arg.(
         value
       & opt (some string) None
-      &
-        info
+      & info
           ["name"] ~docv:"NAME"
           ~doc:
             "The name of the input, in the errors, and to find its \
@@ -135,8 +134,7 @@ let () =
       Arg.(
         value
       & opt (some string) None
-      &
-        info
+      & info
           ["o"; "output"] ~docv:"FILE"
           ~doc:"Write the formatted source to FILE."
       )
@@ -149,8 +147,7 @@ let () =
       Arg.(
         value
       & opt (some int) None
-      &
-        info
+      & info
           ["m"; "margin"] ~docv:"N"
           ~doc:
             "The width of the lines, instead of the margin of the \
@@ -160,8 +157,7 @@ let () =
       Arg.(
         value
       & opt (some dir) None
-      &
-        info
+      & info
           ["root"] ~docv:"DIR"
           ~doc:
             "The root of the project, instead of the nearest directory with a \
@@ -175,8 +171,7 @@ let () =
       Arg.(
         value
       & pos_all string []
-      &
-        info
+      & info
           [] ~docv:"FILE"
           ~doc:"The files to format, $(b,-) for the standard input."
       )

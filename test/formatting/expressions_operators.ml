@@ -53,8 +53,7 @@ let x5 =
     function_with_a_long_name
       argument_number_one argument_number_two
       argument_number_three argument_number_four
-  =
-    other_function_with_a_long_name
+  = other_function_with_a_long_name
       argument_number_five argument_number_six argument_number_seven
 
 let x5_different =
@@ -146,16 +145,25 @@ let x7_packed_pipe =
   |> cccccccccccccccccccccc |> ddddddddddddddddddddddddd
   )
 
-(* 7c'''. An operand on several lines which starts with a bracket: after an
-   operator of one character on its line, where the bracket would be on the
-   next line. Not after a longer operator, nor after [|>], whose operand is
-   not indented. *)
+(* 7c'''. An operand on several lines, a bracket as an application: after
+   an operator of one character on its line, where the operand would be on
+   the next line. Not after a longer operator, nor after [|>], whose operand
+   is not indented. *)
 let x7_bracket_operand =
     first_operand_with_a_long_name
   + ( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
     + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb * cccccccccccccccccc
     )
   + last_operand
+
+let x7_application_operand =
+  Arg.(
+    value
+  & opt_all file []
+  & info
+      ["file"] ~docv:"FILE"
+      ~doc:"Check FILE (repeatable) instead of sentences, for debugging."
+  )
 
 let x7_bracket_operand_long_operator =
     first_operand_with_a_long_name

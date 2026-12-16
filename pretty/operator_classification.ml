@@ -13,11 +13,9 @@ let table =
           "asr"; "&&"; "||"; "&"; "or"; "^"; "@"; "::"
         ]
       )
-  @
-    List.map
+  @ List.map
       (fun text -> text, Left_into_right) ["|>"; ">>="; ">>|"; ">|="; ">>"]
-  @
-    List.map
+  @ List.map
       (fun text -> text, Right_into_left) ["@@"; ":="; "<-"; "<<"; "<|"; "=<<"]
 
 (** A comparison, with [.] after it: [<.], [>=.]. *)

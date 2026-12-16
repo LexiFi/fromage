@@ -51,8 +51,7 @@ let () =
       Arg.(
         value
       & flag
-      &
-        info
+      & info
           ["debug"]
           ~doc:
             "When formatting would change more than the whitespace of a \

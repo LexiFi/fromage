@@ -1,8 +1,8 @@
 (* Tuple types are laid out as the operands of [*], a symmetric operator
    (expressions_operators.ml): packed, and on several lines, each [*]
    starting its line, the first element indented by 2 from it; an element on
-   several lines after a [*] alone on its line, except an element which
-   starts with a bracket, after [* ]. The labelled elements are
+   several lines after [* ], where it would be on the next line. The
+   labelled elements are
    complex (fields_in_lists.ml). The arguments of a constructor, separated by
    [*], are laid out as a tuple type. *)
 
@@ -20,8 +20,8 @@ type t2 =
     )
   * f
 
-(* 2b. An element on several lines which starts with a bracket: after [*]
-   on its line, the bracket in the column it would have on the next line. *)
+(* 2b. An element on several lines: after [*] on its line, in the column it
+   would have on the next line. *)
 type t2_bracket =
   | Row_tag of
         name_tag

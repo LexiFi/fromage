@@ -75,8 +75,7 @@ let check filename =
   in
     not_formatted
   @ layout_problems ~name ~filename ~width:Ocst_pretty.default_width formatted
-  @
-    layout_problems
+  @ layout_problems
       ~name ~filename ~width:120 (format ~width:120 ~filename source)
 
 let main ~files =

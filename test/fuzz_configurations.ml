@@ -257,8 +257,7 @@ let sentence_files =
             )
         )
         configurations
-    @
-      List.map
+    @ List.map
         ( fun {name; configuration; _} ->
             configuration, name ^ ".sentences", "--deep " ^ name
         )

@@ -150,8 +150,7 @@ let x6 =
     method m = 1
     method n =
         self#m
-      +
-        function_with_a_long_name
+      + function_with_a_long_name
           argument_number_one argument_number_two
           argument_number_three argument_number_four
   end

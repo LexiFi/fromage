@@ -62,8 +62,7 @@ let sentences =
       Arg.(
         required
       & opt (some file) None
-      &
-        info
+      & info
           ["grammar"] ~docv:"GRAMMAR"
           ~doc:"The grammar of the compiler (parser.mly)."
       )
@@ -71,24 +70,21 @@ let sentences =
       Arg.(
         value
       & opt (some int) None
-      &
-        info
+      & info
           ["configuration"] ~docv:"I"
           ~doc:"The Ith configuration (from 0) of the tests."
       )
     and+ deep =
       Arg.(
         value
-      &
-        opt
+      & opt
           ( some
               ( enum
                   (List.map (fun {name; _} -> name, name) deep_configurations)
               )
           )
           None
-      &
-        info
+      & info
           ["deep"] ~docv:"NAME"
           ~doc:"The configuration of the deep fuzzing NAME."
       )
