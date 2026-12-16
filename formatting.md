@@ -365,7 +365,7 @@ or `|>` are not.
 Because of this we classify operators into three categories: symmetrical,
 left-to-right and right-to-left. They have different indentation.
 
-## Symmetrical operators
+### Symmetrical operators
 
 With symmetrical operators, the operator is less indented than the operands:
 
@@ -375,7 +375,7 @@ With symmetrical operators, the operator is less indented than the operands:
   other long computation
 ```
 
-## Directionnal operators
+### Directionnal operators
 
 For directionnal operators, the operand that is moved is indented more the the
 one thats not:
