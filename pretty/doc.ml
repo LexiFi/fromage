@@ -107,15 +107,20 @@ module type S =
     (** [left right], with a space: no layout when [right] has leading
       comments on their own lines or a blank line before it. *)
 
-    val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
+    val pack_list_isolating_complex :
+      ?glued:bool -> indent:int -> (t * force_complex:bool) list -> t
     (** A list of values, as many per line as fit, the lines after the first
-      one at a level indented by [indent]; a value on several lines, or which
-      binds names over a body ([fun], [function], [match], [try], [let],
-      [let*], [for], [functor]) when the values are not all on one line, has a
-      line break before it and after it: no value follows it on its last line.
-      Of the layouts otherwise equal, the one whose first lines are the longest
-      is chosen. The values on a line are separated by spaces, or [glued] to
-      each other ([a#m#n]). *)
+      one at a level indented by [indent]. A value on several lines has a line
+      break before it and after it: no value follows it on its last line; so
+      has a complex value, when the values are not all on one line: a value
+      which binds names over a body ([fun], [function], [match], [try],
+      [let], [let*], [for], [functor]), or with [force_complex] (a field of a
+      record, a labelled element of a tuple). Of the layouts otherwise equal,
+      the one whose first lines are the longest is chosen. The values on a
+      line are separated by spaces, or [glued] to each other ([a#m#n]). *)
+
+    val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
+    (** [pack_list_isolating_complex], without [force_complex]. *)
 
     val pack_after_head : indent:int -> t -> t list -> t
     (** [head] and its [values] (arguments, parameters...): all on one line,
@@ -265,8 +270,12 @@ module Make (Config : CONFIG) : S =
       }
 
     let no_cost =
-      { overflow = 0; penalty = 0; height = 0;
-        ties = 0; squares = 0; early_breaks = 0;
+      { overflow = 0;
+        penalty = 0;
+        height = 0;
+        ties = 0;
+        squares = 0;
+        early_breaks = 0;
       }
 
     (** The cost factory of the default one of pretty_expressive, with the
@@ -303,7 +312,8 @@ module Make (Config : CONFIG) : S =
         let combine left right =
           { overflow = left.overflow + right.overflow;
             penalty = left.penalty + right.penalty;
-            height = left.height + right.height; ties = left.ties + right.ties;
+            height = left.height + right.height;
+            ties = left.ties + right.ties;
             squares = left.squares + right.squares;
             early_breaks = left.early_breaks + right.early_breaks;
           }
@@ -436,7 +446,8 @@ module Make (Config : CONFIG) : S =
             before it, so that they stay on their line. *)
         leading : versions;
         breaks : bool; (** Whether [leading] ends a line: the document then starts a line. *)
-        body : versions; first : Token.any_token option;
+        body : versions;
+        first : Token.any_token option;
         last : Token.any_token option;
         closed : bool;
         (** Whether the document is a whole closed by its last token, which
@@ -449,8 +460,14 @@ module Make (Config : CONFIG) : S =
       }
 
     let empty =
-      { line_end = none; leading = none; breaks = false; body = none;
-        first = None; last = None; closed = false; binds = false;
+      { line_end = none;
+        leading = none;
+        breaks = false;
+        body = none;
+        first = None;
+        last = None;
+        closed = false;
+        binds = false;
       }
 
     let is_empty value = Option.is_none value.first
@@ -489,7 +506,9 @@ module Make (Config : CONFIG) : S =
         { line_end; leading;
           breaks = info.before <> [] || info.newlines >= 2 || starts_line;
           body = verbatim ?measured ?measured_on_one_line (Token.text token);
-          first = Some token; last = Some token; closed = false;
+          first = Some token;
+          last = Some token;
+          closed = false;
           binds =
             begin match token.kind with
             | `FUN | `FUNCTION | `MATCH | `TRY
@@ -513,15 +532,18 @@ module Make (Config : CONFIG) : S =
       else if is_empty right then left
       else
         { line_end = left.line_end;
-          leading = left.leading; breaks = left.breaks;
+          leading = left.leading;
+          breaks = left.breaks;
           (* The comments on the line of [left] stay on it, before the
              separator. *)
           body =
             separator
               (left.body ^^ right.line_end) (right.leading ^^ right.body)
         ;
-          first = left.first; last = right.last;
-          closed = false; binds = left.binds || right.binds;
+          first = left.first;
+          last = right.last;
+          closed = false;
+          binds = left.binds || right.binds;
         }
 
     let ( +| ) = join (fun left right -> left ^^ line_break ^^ right)
@@ -651,9 +673,9 @@ module Make (Config : CONFIG) : S =
 
     (* The values so far end either with a value on one line ([single]), which
      the next one may follow on its line, or with a value on several lines
-     or which binds names ([multiple]), after which the next one starts a
-     line: there is no [single] after a value which binds names. *)
-    let pack_lines_isolating_multiline ?(glued = false) ~indent first values =
+     or complex ([multiple]), after which the next one starts a line: there
+     is no [single] after a complex value. *)
+    let pack_lines_isolating_complex ?(glued = false) ~indent first values =
       (* [value] after [previous] on its line: after a space, or [glued]. *)
       let inline previous value =
         if glued then
@@ -661,7 +683,12 @@ module Make (Config : CONFIG) : S =
           if value.breaks then impossible value else value
         else inline previous value
       in
-      let count = List.length values in
+      let count = List.length values
+      and first_value, ~force_complex:_ = first
+      in
+      (* A value on lines of its own whenever the values are not all on one
+         line. *)
+      let complex (value, ~force_complex) = force_complex || value.binds in
       (* The layouts after [single], if any, and [multiple]. *)
       let or_multiple single multiple =
         match single with
@@ -670,13 +697,14 @@ module Make (Config : CONFIG) : S =
       in
       let single, multiple, _ =
         List.fold_left
-          ( fun (single, multiple, index) value ->
+          ( fun (single, multiple, index) ((value, ~force_complex:_) as element)
+            ->
               let any = or_multiple single multiple
               (* The values after the line break before [value]. *)
               and early = with_cost {no_cost with early_breaks = count - index}
               in
               let multiple = early (below ~indent any value) in
-              if value.binds then None, multiple, index + 1
+              if complex element then None, multiple, index + 1
               else
                 let after_break = early (below ~indent any (flat value)) in
                 let single =
@@ -686,12 +714,19 @@ module Make (Config : CONFIG) : S =
                 in
                 Some single, multiple, index + 1
           )
-          ((if first.binds then None else Some (flat first)), first, 0) values
+          ( (if complex first then None else Some (flat first_value)),
+            first_value, 0
+          )
+          values
       in
       (* All the values on one line, which [single] has only when none of them
-         binds names. *)
-      if List.exists (fun value -> value.binds) (first :: values) then
-          flat (List.fold_left inline first values)
+         is complex. *)
+      if List.exists complex (first :: values) then
+          flat
+            ( List.fold_left
+                inline first_value
+                (List.map (fun (value, ~force_complex:_) -> value) values)
+            )
         <|> or_multiple single multiple
       else or_multiple single multiple
 
@@ -705,11 +740,15 @@ module Make (Config : CONFIG) : S =
 
     let hanging left right = inline left right <|> (left +/ right)
 
-    let pack_list_isolating_multiline ?glued ~indent =
+    let pack_list_isolating_complex ?glued ~indent =
       function
-      | first :: rest ->
-          pack_lines_isolating_multiline ?glued ~indent first rest
+      | first :: rest -> pack_lines_isolating_complex ?glued ~indent first rest
       | [] -> empty
+
+    let pack_list_isolating_multiline ?glued ~indent values =
+      pack_list_isolating_complex
+        ?glued ~indent
+        (List.map (fun value -> value, ~force_complex:false) values)
 
     let pack_after_head ~indent head values =
       match values with

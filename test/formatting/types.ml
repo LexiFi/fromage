@@ -14,7 +14,8 @@ type _ t1_long =
 
 type _ t1_record =
     Record :
-      { field_number_one : int; field_number_two : string;
+      { field_number_one : int;
+        field_number_two : string;
         field_number_three : bool
       }
   -> int t1_record

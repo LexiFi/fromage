@@ -160,7 +160,8 @@ let f x =
     | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc) | Pattern | Pattern
     | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
     | Record
-      { aaaaaaaaaa; bbbbbbbbb; xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
+      { aaaaaaaaaa; bbbbbbbbb;
+        xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;

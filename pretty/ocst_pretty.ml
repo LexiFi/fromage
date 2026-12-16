@@ -191,15 +191,33 @@ module Make (Config : Doc.CONFIG) =
         )
         (tok right)
 
+    (** The printed elements of a separated list, in the order of its
+      [elements], for [pack_list_isolating_complex]: each complex when
+      [complex] holds for its element. *)
+    let forcing_complex
+        complex ({first; rest} : _ non_empty_separated_list) printed
+      =
+        List.map2
+          (fun value printed -> printed, ~force_complex:(complex value))
+          (first :: List.map snd rest) printed
+
     (** [{ x = v; y = w; ... }], with the fields printed by [field]: in a pattern
       with [suffix] [_] after them, and in an expression with [base] ([e]
       and [with]) before them; see [bracket] for [inline]. *)
     let record_literal
-        ?base ?(suffix = empty) ?inline field {left; content = fields; right}
+        ?base ?(suffix = empty) ?inline ~punned
+        field {left; content = fields; right}
       =
+        (* The fields which introduce their names, not the punned ones, are
+           complex. *)
         let fields =
-          pack_list_isolating_multiline
-            ~indent:0 (semis field fields @ [suffix])
+          pack_list_isolating_complex
+            ~indent:0
+            ( forcing_complex
+                (fun value -> not (punned value))
+                (fst fields) (semis field fields)
+            @ [suffix, ~force_complex:false]
+            )
         in
         let left = tok left
         and right = tok right
@@ -375,8 +393,12 @@ module Make (Config : Doc.CONFIG) =
               opt (fun (name, colon) -> tok name ++ tok colon) label
             ++ core_type typ
           in
-          pack_list_isolating_multiline
-            ~indent:0 (separated_before element elements)
+          pack_list_isolating_complex
+            ~indent:0
+            ( forcing_complex
+                (fun (label, _) -> Option.is_some label)
+                elements (separated_before element elements)
+            )
       | Typ_constr (arguments, path) ->
           type_arguments arguments +- longident tok path
       | Typ_class (arguments, hash, path) ->
@@ -555,21 +577,33 @@ module Make (Config : Doc.CONFIG) =
       | Pat_interval (low, dotdot, high) ->
           words [signed_constant low; tok dotdot; signed_constant high]
       | Pat_tuple (elements, open_) ->
+          (* The labelled elements are complex, not the punned ones nor
+             [..]. *)
           let elements =
-            separated_after (tuple_pattern_element ~in_bracket) elements
+            forcing_complex
+              ( function
+                  Tuple_pattern _ -> false
+                | Tuple_pattern_pun _ | Tuple_pattern_pun_constraint _ -> false
+                | Tuple_pattern_label _ -> true
+              )
+              elements
+              (separated_after (tuple_pattern_element ~in_bracket) elements)
           in
           let elements =
             match open_ with
             | None -> elements
             | Some (comma, dotdot) ->
                 begin match List.rev elements with
-                | last :: others ->
+                | (last, ~force_complex) :: others ->
                     List.rev
-                      (tok dotdot :: separator_after last (tok comma) :: others)
+                      ( (tok dotdot, ~force_complex:false)
+                        :: (separator_after last (tok comma), ~force_complex)
+                        :: others
+                      )
                 | [] -> []
                 end
           in
-          pack_list_isolating_multiline ~indent:0 elements
+          pack_list_isolating_complex ~indent:0 elements
       | Pat_construct (constructor, argument) ->
           after (longident constr_ident constructor) (opt pattern argument)
       | Pat_construct_newtypes (constructor, types, argument) ->
@@ -608,7 +642,9 @@ module Make (Config : Doc.CONFIG) =
         opt (fun (underscore, semi) -> tok underscore ++ opt tok semi) wildcard
       in
       record_literal
-        ~suffix ?inline record_pattern_field {left; content = fields; right}
+        ~suffix ?inline
+        ~punned:(fun (_, _, value) -> value = None)
+        record_pattern_field {left; content = fields; right}
 
     (** A pattern glued after [M.]: its bracket does not start its line, so its
       content is on the next lines, as after [\[|]. *)
@@ -873,8 +909,15 @@ module Make (Config : Doc.CONFIG) =
       | Exp_unary (operator, value) -> tok operator ++ expr value
       | Exp_tuple elements ->
           (* In a bracket, the elements are where its content starts. *)
-          pack_list_isolating_multiline
-            ~indent:0 (separated_after (tuple_element ~in_bracket) elements)
+          pack_list_isolating_complex
+            ~indent:0
+            ( forcing_complex
+                ( function
+                    Tuple_expr (~label, _) -> Option.is_some label
+                  | Tuple_pun _ | Tuple_pun_constraint _ -> false
+                )
+                elements (separated_after (tuple_element ~in_bracket) elements)
+            )
       | Exp_cons (left, cons, right) ->
           let first, rest = cons_operands left cons right in
           operator_chain ~in_bracket (operator_kind cons) first rest
@@ -1025,7 +1068,9 @@ module Make (Config : Doc.CONFIG) =
     and record_expr ?inline {left; content = base, fields; right} =
       record_literal
         ?base:(Option.map (fun (base, with_) -> bracket_expr base, with_) base)
-        ?inline record_field {left; content = fields; right}
+        ?inline
+        ~punned:(fun (_, _, value) -> value = None)
+        record_field {left; content = fields; right}
 
     (** An expression glued after [M.]: its bracket does not start its line, so
       its content is on the next lines, as after [\[|]. *)
@@ -1816,8 +1861,12 @@ module Make (Config : Doc.CONFIG) =
     and record_declaration {left; content; right} =
       bracket
         (tok left)
-        ( pack_list_isolating_multiline
-            ~indent:0 (List.map label_declaration content)
+        ( pack_list_isolating_complex
+            ~indent:0
+            ( List.map
+                (fun value -> label_declaration value, ~force_complex:true)
+                content
+            )
         )
         (tok right)
 
@@ -1840,7 +1889,8 @@ module Make (Config : Doc.CONFIG) =
       | Args_none -> ~head:name, ~arrow:None, ~body:empty
       | Args_of (of_, arguments) ->
           ( ~head:(after (name +- tok of_) (constructor_arguments arguments)),
-            ~arrow:None, ~body:empty
+            ~arrow:None,
+            ~body:empty
           )
       | Args_gadt (colon, variables, arguments, result) ->
           let variables =
@@ -1857,7 +1907,8 @@ module Make (Config : Doc.CONFIG) =
           | None -> ~head:(head [core_type result]), ~arrow:None, ~body:empty
           | Some (arguments, arrow) ->
               ( ~head:(head [constructor_arguments arguments]),
-                ~arrow:(Some arrow), ~body:(core_type result)
+                ~arrow:(Some arrow),
+                ~body:(core_type result)
               )
           end
 
@@ -1922,7 +1973,8 @@ module Make (Config : Doc.CONFIG) =
                   values
               )
             ,
-            ~arrow:None, ~body:empty
+            ~arrow:None,
+            ~body:empty
           )
 
     and exception_declaration

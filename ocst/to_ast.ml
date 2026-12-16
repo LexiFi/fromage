@@ -1137,8 +1137,11 @@ and package_type cursor (typ : Cst.module_type) =
     function
     | Pwith_type
         ( lid,
-          { ptype_params = []; ptype_constraints = [];
-            ptype_private = Public; ptype_manifest = Some typ; _
+          { ptype_params = [];
+            ptype_constraints = [];
+            ptype_private = Public;
+            ptype_manifest = Some typ;
+            _
           }
         )
     -> lid, typ
@@ -2831,8 +2834,10 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
               let pattern, value = letop_binding cursor binding in
               (* The location of an [and*] binding starts with the first
                  binding. *)
-              { pbop_op = mkloc name and_loc; pbop_pat = pattern;
-                pbop_exp = value; pbop_loc = span binding_loc (here cursor)
+              { pbop_op = mkloc name and_loc;
+                pbop_pat = pattern;
+                pbop_exp = value;
+                pbop_loc = span binding_loc (here cursor)
               }
           )
           ands
@@ -2840,8 +2845,10 @@ and expr_node cursor (node : Cst.expr_node) : Location.t -> expression =
       let body = preceded cursor (expr cursor) (in_, body) in
       fun loc ->
         let let_ =
-          { pbop_op = mkloc op op_loc; pbop_pat = pattern;
-            pbop_exp = value; pbop_loc = loc
+          { pbop_op = mkloc op op_loc;
+            pbop_pat = pattern;
+            pbop_exp = value;
+            pbop_loc = loc
           }
         in
         Exp.mk ~loc (Pexp_letop {let_; ands; body})
@@ -3683,8 +3690,13 @@ and structure cursor items =
 let cursor filename tokens =
   let position = Token_position.initial ~filename in
   let locations, warnings = scan_docstrings ~filename tokens in
-  { position; last_end = position; count = 0; starts = [||];
-    locations; docs = Docstrings.empty_docs; warnings
+  { position;
+    last_end = position;
+    count = 0;
+    starts = [||];
+    locations;
+    docs = Docstrings.empty_docs;
+    warnings
   }
 
 (* The warnings about doc comments, in source order, as the compiler at the

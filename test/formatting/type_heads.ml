@@ -32,7 +32,8 @@ type
     'ccccccccccccccc, 'ddddddddddddddd, 'eeeeeeeeeee
   ) long_record
   =
-  { aaaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbbbbbbb : string;
+  { aaaaaaaaaaaaaaa : int;
+    bbbbbbbbbbbbbbbbbbbbbbb : string;
     cccccccccccccccccc : float
   }
 

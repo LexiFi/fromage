@@ -15,7 +15,8 @@ let advance position text =
   let line, bol = newlines position.Lexing.pos_lnum position.Lexing.pos_bol 0 in
   { position with
     Lexing.pos_cnum = position.Lexing.pos_cnum + String.length text;
-    pos_lnum = line; pos_bol = bol
+    pos_lnum = line;
+    pos_bol = bol
   }
 
 (* A line directive [# num "name" ...] sets the file name and the line number of
@@ -42,7 +43,8 @@ let line_directive position text =
   in
   { position with
     Lexing.pos_fname = String.sub text name_start (name_stop - name_start);
-    pos_lnum = line - 1; pos_bol = position.Lexing.pos_cnum
+    pos_lnum = line - 1;
+    pos_bol = position.Lexing.pos_cnum
   }
 
 let skip_trivia position =

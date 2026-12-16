@@ -52,7 +52,8 @@ let record =
         aaaaaaaaaaaa bbbbbbbbbbbb cccccccccccc dddddddddddd eeeeeeeeeeee
         ffffffffffff gggggggggggg hhhhhhhhhhhh iiiiiiiiiiii
   ;
-    second = g x; third = g x;
+    second = g x;
+    third = g x;
   }
 
 let patterns =

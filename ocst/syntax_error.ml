@@ -1,5 +1,7 @@
 type t =
-  { id : string; location : Location.t; message : string;
+  { id : string;
+    location : Location.t;
+    message : string;
     notes : (Location.t * string) list;
   }
 

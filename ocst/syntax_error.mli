@@ -4,7 +4,8 @@ type t =
   { id : string;
     (** A stable identifier of the kind of error, used by the tests to check
         that every error is tested. *)
-    location : Location.t; message : string;
+    location : Location.t;
+    message : string;
     notes : (Location.t * string) list;
     (** Related locations, such as an opening parenthesis which is not
         closed. *)

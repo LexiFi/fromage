@@ -140,15 +140,20 @@ module type S =
     (** [left right], with a space: no layout when [right] has leading
       comments on their own lines or a blank line before it. *)
 
-    val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
+    val pack_list_isolating_complex :
+      ?glued:bool -> indent:int -> (t * force_complex:bool) list -> t
     (** A list of values, as many per line as fit, the lines after the first
-      one at a level indented by [indent]; a value on several lines, or which
-      binds names over a body ([fun], [function], [match], [try], [let],
-      [let*], [for], [functor]) when the values are not all on one line, has a
-      line break before it and after it: no value follows it on its last line.
-      Of the layouts otherwise equal, the one whose first lines are the longest
-      is chosen. The values on a line are separated by spaces, or [glued] to
-      each other ([a#m#n]). *)
+      one at a level indented by [indent]. A value on several lines has a line
+      break before it and after it: no value follows it on its last line; so
+      has a complex value, when the values are not all on one line: a value
+      which binds names over a body ([fun], [function], [match], [try],
+      [let], [let*], [for], [functor]), or with [force_complex] (a field of a
+      record, a labelled element of a tuple). Of the layouts otherwise equal,
+      the one whose first lines are the longest is chosen. The values on a
+      line are separated by spaces, or [glued] to each other ([a#m#n]). *)
+
+    val pack_list_isolating_multiline : ?glued:bool -> indent:int -> t list -> t
+    (** [pack_list_isolating_complex], without [force_complex]. *)
 
     val pack_after_head : indent:int -> t -> t list -> t
     (** [head] and its [values] (arguments, parameters...): all on one line,

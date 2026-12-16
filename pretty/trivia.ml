@@ -124,7 +124,8 @@ let info (token : Token.any_token) =
     )
     trivia
   ;
-  { previous_line = List.rev !previous_line; before = List.rev !before;
+  { previous_line = List.rev !previous_line;
+    before = List.rev !before;
     newlines = (if at_start && !before = [] then 0 else !newlines);
     file_start = is_first;
   }

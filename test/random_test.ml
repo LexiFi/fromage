@@ -95,7 +95,9 @@ let checked_string_rules () =
     [ `EOF, "end of input"; `DOCSTRING "(** d *)", "doc comment";
       `ERROR
         { Token.reason = `Illegal_character;
-          text = "t"; offset_start = 0; offset_stop = 1
+          text = "t";
+          offset_start = 0;
+          offset_stop = 1
         }
       ,
       "lexical error"

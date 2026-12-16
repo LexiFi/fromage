@@ -549,26 +549,28 @@ and class_self =
   | Self_constraint of constrained_pattern (** [(p : t)] *)
 and class_field =
   | Cf_inherit of
-      ( [`INHERIT] tok * [`BANG] tok option * attribute list * class_expr
-        * ([`AS] tok * lident) option * post_attributes:attribute list
+      ( [`INHERIT] tok * [`BANG] tok option * attribute list
+        * class_expr * ([`AS] tok * lident) option
+        * post_attributes:attribute list
       ) (** [inherit c] or [inherit! c as x] *)
   | Cf_val of
       ( [`VAL] tok * [`BANG] tok option * attribute list
-        * [`MUTABLE | `VIRTUAL] tok list * lident
-        * class_value_body * post_attributes:attribute list
+        * [`MUTABLE | `VIRTUAL] tok list * lident * class_value_body
+        * post_attributes:attribute list
       ) (** [val x = e] or [val! x = e] *)
   | Cf_method of
       ( [`METHOD] tok * [`BANG] tok option * attribute list
-        * [`PRIVATE | `VIRTUAL] tok list * lident
-        * method_body * post_attributes:attribute list
+        * [`PRIVATE | `VIRTUAL] tok list * lident * method_body
+        * post_attributes:attribute list
       ) (** [method m = e] or [method! m = e] *)
   | Cf_constraint of
-      ( [`CONSTRAINT] tok * attribute list * core_type
-        * [`EQUAL] tok * core_type * post_attributes:attribute list
+      ( [`CONSTRAINT] tok * attribute list
+        * core_type * [`EQUAL] tok * core_type
+        * post_attributes:attribute list
       ) (** [constraint t = u] *)
   | Cf_initializer of
-      ( [`INITIALIZER] tok * attribute list
-        * expr * post_attributes:attribute list
+      ( [`INITIALIZER] tok * attribute list * expr
+        * post_attributes:attribute list
       ) (** [initializer e] *)
   | Cf_extension of extension * attribute list (** [[%%ext]] *)
   | Cf_attribute of attribute (** [[@@@attr]] *)
@@ -600,15 +602,18 @@ and class_sig_field =
       ) (** [inherit ct] *)
   | Ctf_val of
       ( [`VAL] tok * attribute list * [`MUTABLE | `VIRTUAL] tok list
-        * lident * [`COLON] tok * core_type * post_attributes:attribute list
+        * lident * [`COLON] tok * core_type
+        * post_attributes:attribute list
       ) (** [val x : t] *)
   | Ctf_method of
       ( [`METHOD] tok * attribute list * [`PRIVATE | `VIRTUAL] tok list
-        * lident * [`COLON] tok * core_type * post_attributes:attribute list
+        * lident * [`COLON] tok * core_type
+        * post_attributes:attribute list
       ) (** [method m : t] *)
   | Ctf_constraint of
-      ( [`CONSTRAINT] tok * attribute list * core_type
-        * [`EQUAL] tok * core_type * post_attributes:attribute list
+      ( [`CONSTRAINT] tok * attribute list
+        * core_type * [`EQUAL] tok * core_type
+        * post_attributes:attribute list
       ) (** [constraint t = u] *)
   | Ctf_extension of extension * attribute list (** [[%%ext]] *)
   | Ctf_attribute of attribute (** [[@@@attr]] *)

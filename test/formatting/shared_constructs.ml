@@ -566,7 +566,8 @@ type t13_equation_long_record
       cccccccccccccccccccccccccc, ddddddddddd
     ) t
   =
-  { aaaaaaaaaaaaaaaaaaaa : int; bbbbbbbbbbbbbbbbbbbbbbbbb : string;
+  { aaaaaaaaaaaaaaaaaaaa : int;
+    bbbbbbbbbbbbbbbbbbbbbbbbb : string;
     cccccccccccccccccccc : float
   }
 

@@ -428,6 +428,13 @@ they are shown (in `test/formatting/`).
   renaming does not change it. It is the field `binds` of the documents of
   `pretty/doc.ml`, set from the tokens, so patterns and types count only
   through the expressions in them (`binders_in_lists.ml`).
+- So is an element which introduces a field name: a field of a record with
+  a value (expression or pattern) or a type, a labelled element of a tuple
+  (`~x:e`, `x:t`). A punned field (`{x}`, `{x : t}`, `~x`, `~(x : t)`)
+  introduces no name: it is packed. Unlike a binder, a field counts only in its own list: a
+  record in a list or in arguments is packed with the others. The printer
+  passes it to `Doc.pack_list_isolating_complex` with `~force_complex`; it
+  is not a property of the document (`fields_in_lists.ml`).
 
 ### To look at again
 

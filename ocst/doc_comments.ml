@@ -7,16 +7,22 @@ type attached = Unattached | Info | Docs
 type associated = Zero | One | Many
 
 type doc =
-  { token : docstring; body : string;
-    boundary : int; mutable attached : attached;
-    mutable associated : associated; mutable placed : bool;
+  { token : docstring;
+    body : string;
+    boundary : int;
+    mutable attached : attached;
+    mutable associated : associated;
+    mutable placed : bool;
   }
 
 (* The doc comments of a boundary, filed as by [Lexer.token]. *)
 type tables =
-  { docs : doc array; (** In source order. *) mutable post : doc list;
-    mutable pre : doc list; mutable floating : doc list;
-    mutable pre_extra : doc list; mutable post_extra : doc list;
+  { docs : doc array; (** In source order. *)
+    mutable post : doc list;
+    mutable pre : doc list;
+    mutable floating : doc list;
+    mutable pre_extra : doc list;
+    mutable post_extra : doc list;
   }
 
 type t = {boundaries : tables array}
@@ -100,8 +106,11 @@ let split tokens =
         | `DOCSTRING text ->
             let doc =
               { token = {leading = token.leading; kind = `DOCSTRING text};
-                body = Token.docstring_body text; boundary = !count;
-                attached = Unattached; associated = Zero; placed = false;
+                body = Token.docstring_body text;
+                boundary = !count;
+                attached = Unattached;
+                associated = Zero;
+                placed = false;
               }
             in
             loop No_line (add_doc docs lines doc) (doc :: pending) rest

@@ -284,18 +284,31 @@ The criterion for this is that an AST fragment with a "binding" token is
 considered complex. Bindings tokens are tokens that introduce something in scope,
 like `let` or `fun`. This means that for instance, `if then else` is considered
 simple which is debatable. This idea is to be conservative towards complex-ness:
-by default everything is simpe, we add things in the "complex" category case by 
+by default everything is simpe, we add things in the "complex" category case by
 case.
+
+In records, `a = b` is already considered complex. Puns are simple.
 
 The formatting we produce is therefore like that:
 ```ocaml
-{ u = (if c then x else y); v = 123;
+(* record *)
+{ u = (if c then x else y); 
+  v = 123;
   a = (fun x -> reasonably_short body );
   b = (fun x -> reasonably_short body );
   c = (fun x -> reasonably_short body );
   d = (fun x -> reasonably_short body );
   x; y; z
 }
+(* tuple *)
+( (if c then x else y), 123, f x,
+  (fun x -> reasonably_short body ),
+  (fun x -> reasonably_short body ),
+  (fun x -> reasonably_short body ),
+  (fun x -> reasonably_short body ),
+  ~x:v,
+  x, y, z
+)
 ```
 
 ## Balancing the lines

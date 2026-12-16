@@ -75,8 +75,10 @@ let lexemes ~filename source =
         )
     | exception Lexer.Error (_, loc) ->
         List.rev
-          ( { kind = Lexing_failed; text = "";
-              blank = false; line = loc.loc_start.pos_lnum
+          ( { kind = Lexing_failed;
+              text = "";
+              blank = false;
+              line = loc.loc_start.pos_lnum
             }
           :: lexemes
           )

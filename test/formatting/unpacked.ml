@@ -64,8 +64,11 @@ type t6 =
 (* 7. The fields of a record type: on one line, or one per line. *)
 (* Decision: this one should be packed *)
 type t7 =
-  { aaaaaaaaaa : int; bbbbbbbbbbb : int;
-    cccccccccc : int; ddddddddddd : int; e : int
+  { aaaaaaaaaa : int;
+    bbbbbbbbbbb : int;
+    cccccccccc : int;
+    ddddddddddd : int;
+    e : int
   }
 
 (* 8. The tags of a polymorphic variant type: on one line, or one per line. *)
@@ -190,13 +193,18 @@ let a18 =
    line. *)
 (* Decision: this one should be packed *)
 let r19 =
-  { aaaaaaaaaaaa = 1; bbbbbbbbbbbbbbb = 2;
-    cccccccccccccccc = 3; ddddddddddddddd = 4
+  { aaaaaaaaaaaa = 1;
+    bbbbbbbbbbbbbbb = 2;
+    cccccccccccccccc = 3;
+    ddddddddddddddd = 4
   }
 
 let r19 =
-  { aaaaaaaaaaaa = 1; bbbbbbbbbbbbbbb = 2; cccccccccccccccc = 3;
-    ddddddddddddddd = 4; eeeeeeeeeeeeeee = 5;
+  { aaaaaaaaaaaa = 1;
+    bbbbbbbbbbbbbbb = 2;
+    cccccccccccccccc = 3;
+    ddddddddddddddd = 4;
+    eeeeeeeeeeeeeee = 5;
   }
 
 let f19 =

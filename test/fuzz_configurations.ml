@@ -107,7 +107,8 @@ let configurations =
   List.concat_map
     ( fun entrypoint ->
         [ {entrypoint; arguments = ["--exhaust"]; extra = No_extra};
-          { entrypoint; arguments = ["--exhaust"; "--comments"];
+          { entrypoint;
+            arguments = ["--exhaust"; "--comments"];
             extra = No_extra
           }
         ;
@@ -135,7 +136,8 @@ let configurations =
             extra = No_extra
           }
         ;
-          { entrypoint; arguments = ["--exhaust"];
+          { entrypoint;
+            arguments = ["--exhaust"];
             extra = Doc_comments {all = false}
           }
         ]
@@ -188,7 +190,8 @@ let deep_configurations =
     ["--seed"; seed; "--count"; count; "--length"; length] @ valid
   in
   let deep name parts entrypoint arguments extra =
-    { name = name ^ "_" ^ entrypoint; parts;
+    { name = name ^ "_" ^ entrypoint;
+      parts;
       configuration = {entrypoint; arguments; extra}
     }
   in

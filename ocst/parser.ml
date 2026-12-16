@@ -15,7 +15,8 @@ type state =
     (** The doc comments, between the tokens. *)
     raw : Token.any_token list;
     (** All the tokens, with the doc comments and [EOF], for locations. *)
-    filename : string; mutable index : int;
+    filename : string;
+    mutable index : int;
     mutable spans : Token_position.span array option;
     (** The locations of the tokens, computed for the first error. *)
     mutable stopped : (int * error) option;
@@ -3126,7 +3127,8 @@ and class_signature state error =
         mk
           ( Csig_object
               { left = object_;
-                content = (attributes, self, fields); right = end_
+                content = (attributes, self, fields);
+                right = end_
               }
           )
     | `LET ->
@@ -6004,8 +6006,12 @@ let split_eof tokens =
 let make_state ~filename raw =
   let tokens, docs = Doc_comments.split raw in
   let tokens, eof = split_eof tokens in
-  { tokens = Array.of_list tokens; eof = (eof :> Token.any_token);
-    docs; raw; filename; index = 0; spans = None; stopped = None
+  { tokens = Array.of_list tokens;
+    eof = (eof :> Token.any_token);
+    docs; raw; filename;
+    index = 0;
+    spans = None;
+    stopped = None
   }
   ,
   eof

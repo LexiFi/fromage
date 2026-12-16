@@ -222,7 +222,8 @@ let significant source =
                       Some
                         ( Trivia
                             { text = Ocst.Token.trivia_text trivia;
-                              own_line; blank = blank ()
+                              own_line;
+                              blank = blank ()
                             }
                           ,
                           line
@@ -406,8 +407,10 @@ let attempt_ocst ~name parse =
 type ('cst, 'item) kind =
   { parse : filename:string -> Ocst.Token.any_token list -> 'cst;
     compiler_parse : string -> string -> 'item list;
-    print : 'cst -> string; to_ast : filename:string -> 'cst -> 'item list;
-    format : formatter -> 'cst -> string; dump : 'item list -> string;
+    print : 'cst -> string;
+    to_ast : filename:string -> 'cst -> 'item list;
+    format : formatter -> 'cst -> string;
+    dump : 'item list -> string;
   }
 
 let implementation =
@@ -428,7 +431,8 @@ let interface =
       (fun ~filename tokens -> Ocst.Parser.interface_tokens ~filename tokens)
   ;
     compiler_parse = compiler_interface;
-    print = Ocst.Printer.string_of_interface; to_ast = Ocst.To_ast.interface;
+    print = Ocst.Printer.string_of_interface;
+    to_ast = Ocst.To_ast.interface;
     format = (fun formatter -> formatter.format_interface);
     dump = signature_dump;
   }

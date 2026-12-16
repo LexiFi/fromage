@@ -462,15 +462,19 @@ type integer_literal = {digits : Integer_digits.t; suffix : char option}
 type float_literal = {digits : Float_digits.t; suffix : char option}
 
 type string_literal =
-  { value : string; delimiter : Quoted_string_delimiter.t option;
+  { value : string;
+    delimiter : Quoted_string_delimiter.t option;
     contents : string;
   }
 
 type char_literal = {value : char; contents : string}
 
 type quoted_extension =
-  { id : string; blanks : string; delimiter : string;
-    contents : string; value : string;
+  { id : string;
+    blanks : string;
+    delimiter : string;
+    contents : string;
+    value : string;
   }
 
 type any_kind =

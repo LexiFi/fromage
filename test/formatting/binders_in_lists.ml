@@ -12,11 +12,16 @@ let x1 =
     d = (fun x -> reasonably_short body)
   }
 
-(* 1b. Among other fields, which are packed. *)
+(* 1b. Among other fields, which are one per line as the fields of any
+   record (fields_in_lists.ml). *)
 let x1_mixed =
-  { aaaa = 1; bbbbb = 2; ccccc = 3;
+  { aaaa = 1;
+    bbbbb = 2;
+    ccccc = 3;
     on_change = (fun value -> print_endline value);
-    ddddd = 4; eeeee = 5; fffff = 6
+    ddddd = 4;
+    eeeee = 5;
+    fffff = 6
   }
 
 (* 1c. All the fields on one line: the binders too. *)
@@ -117,6 +122,6 @@ let x8 =
   | _ -> 1
 
 type x8 =
-  { id : 'a. 'a -> 'a; size : int; name : string;
+  < id : 'a. 'a -> 'a; size : int; name : string;
     on_change : string -> unit; parent : x8 option
-  }
+  >

@@ -51,7 +51,8 @@ let f5
 
 let f5_record
     { field_number_one = (Some x as first);
-      field_number_two = (None | Some _) as second; _
+      field_number_two = (None | Some _) as second;
+      _
     }
   = x
 
