@@ -46,8 +46,7 @@ let symbols =
         "-", `MINUS; "-.", `MINUSDOT; "%", `PERCENT; "#", `HASH;
         "!", `BANG; "~", `TILDE; "?", `QUESTION; "*", `STAR
       ]
-  @
-    [ token "!!" (`PREFIXOP (Token.Prefixop.of_string_exn "!!"));
+  @ [ token "!!" (`PREFIXOP (Token.Prefixop.of_string_exn "!!"));
       token "##" (`HASHOP (Token.Hashop.of_string_exn "##"));
       token "<=" (`INFIXOP0 (Token.Infixop0.of_string_exn "<="));
       token "^" (`INFIXOP1 (Token.Infixop1.of_string_exn "^"));

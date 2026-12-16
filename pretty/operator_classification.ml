@@ -8,9 +8,8 @@ let table =
     List.map
       (fun text -> text, Symmetric)
       ( comparisons
-      @
-        [ "+"; "-"; "*"; "/"; "**"; "+."; "-."; "*."; "/.";
-          "mod"; "land"; "lor"; "lxor"; "lsl"; "lsr";
+      @ [ "+"; "-"; "*"; "/"; "**"; "+."; "-."; "*.";
+          "/."; "mod"; "land"; "lor"; "lxor"; "lsl"; "lsr";
           "asr"; "&&"; "||"; "&"; "or"; "^"; "@"; "::"
         ]
       )

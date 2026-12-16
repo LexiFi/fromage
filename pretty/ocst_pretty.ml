@@ -92,7 +92,7 @@ module Make (Config : Doc.CONFIG) =
     let attr_id {first; rest} =
       glued_list
         ( D.tok first
-          :: List.concat_map (fun (dot, id) -> [tok dot; D.tok id]) rest
+        :: List.concat_map (fun (dot, id) -> [tok dot; D.tok id]) rest
         )
 
     let type_variable ((quote, name) : type_variable) = tok quote ++ tok name
@@ -243,7 +243,7 @@ module Make (Config : Doc.CONFIG) =
                 <|>
                   losing_ties
                     ( below ~indent:2 (left +- nest 2 base +| with_) fields
-                      +| right
+                    +| right
                     )
             end
 
@@ -339,7 +339,7 @@ module Make (Config : Doc.CONFIG) =
               let doc =
                 vertical
                   ( (with_info doc post :: List.map floating values)
-                    @ [opt tok pre]
+                  @ [opt tok pre]
                   )
               in
               doc +| print (tok and_ ++ attributes attributes_) value
@@ -388,17 +388,7 @@ module Make (Config : Doc.CONFIG) =
       | Typ_arrow _ | Typ_functor _ ->
           let first, rest = arrow_parts {node; attributes = []} in
           arrow_type first rest
-      | Typ_tuple elements ->
-          let element (label, typ) =
-              opt (fun (name, colon) -> tok name ++ tok colon) label
-            ++ core_type typ
-          in
-          pack_list_isolating_complex
-            ~indent:0
-            ( forcing_complex
-                (fun (label, _) -> Option.is_some label)
-                elements (separated_before element elements)
-            )
+      | Typ_tuple elements -> tuple_type ~in_bracket:false elements
       | Typ_constr (arguments, path) ->
           type_arguments arguments +- longident tok path
       | Typ_class (arguments, hash, path) ->
@@ -470,7 +460,35 @@ module Make (Config : Doc.CONFIG) =
       | Typ_open (path, dot, typ) ->
           module_path path ++ tok dot ++ core_type typ
       | Typ_extension value -> extension value
-      | Typ_paren value -> paren core_type value
+      | Typ_paren value -> paren bracket_type value
+
+    (** The elements of a tuple type, as the operands of [*], the labelled ones
+      complex; in a bracket when [in_bracket] (see [operator_chain]). *)
+    and tuple_type ~in_bracket {first; rest} =
+      let element (label, typ) =
+        ( opt (fun (name, colon) -> tok name ++ tok colon) label
+        ++ core_type typ
+          ,
+          ~force_complex:(Option.is_some label)
+        )
+      in
+      operator_chain_complex
+        ~in_bracket Symmetric (element first)
+        ( List.map
+            ( fun (star, value) ->
+                let doc, ~force_complex = element value in
+                star, doc, ~force_complex
+            )
+            rest
+        )
+
+    (** A type in a bracket: a tuple type where the content of the bracket
+      starts, as [bracket_expr]. *)
+    and bracket_type (value : core_type) =
+      match value with
+      | {node = Typ_tuple elements; attributes = []} ->
+          tuple_type ~in_bracket:true elements
+      | value -> core_type value
 
     and type_arguments =
       function
@@ -597,8 +615,8 @@ module Make (Config : Doc.CONFIG) =
                 | (last, ~force_complex) :: others ->
                     List.rev
                       ( (tok dotdot, ~force_complex:false)
-                        :: (separator_after last (tok comma), ~force_complex)
-                        :: others
+                      :: (separator_after last (tok comma), ~force_complex)
+                      :: others
                       )
                 | [] -> []
                 end
@@ -994,8 +1012,7 @@ module Make (Config : Doc.CONFIG) =
       | Exp_fun (fun_, ext, params, constraint_, arrow, body) ->
           let params =
               List.map function_param params
-            @
-              [ opt
+            @ [ opt
                   (fun (colon, typ) -> tok colon +- nest 2 (core_type typ))
                   constraint_
               ]
@@ -1458,7 +1475,7 @@ module Make (Config : Doc.CONFIG) =
           let head =
             words
               ( (tok val_ ++ attributes values) :: List.map tok flags
-                @ [tok name; tok colon]
+              @ [tok name; tok colon]
               )
           in
           item_attributes (after head (core_type typ)) post_attributes
@@ -1467,7 +1484,7 @@ module Make (Config : Doc.CONFIG) =
           let head =
             words
               ( (tok method_ ++ attributes values) :: List.map tok flags
-                @ [tok name; tok colon]
+              @ [tok name; tok colon]
               )
           in
           item_attributes (after head (core_type typ)) post_attributes
@@ -1915,12 +1932,14 @@ module Make (Config : Doc.CONFIG) =
     and constructor_arguments =
       function
       | Constructor_tuple types ->
-          pack_list_isolating_multiline
-            ~indent:0
-            ( match types with
-                Zero -> []
-              | Many types -> separated_before core_type types
-            )
+          (* As a tuple type. *)
+          begin match types with
+          | Zero -> empty
+          | Many {first; rest} ->
+              operator_chain
+                Symmetric (core_type first)
+                (List.map (fun (star, typ) -> star, core_type typ) rest)
+          end
       | Constructor_record labels -> record_declaration labels
 
     and label_declaration
@@ -1956,7 +1975,7 @@ module Make (Config : Doc.CONFIG) =
         in
         item_attributes
           ( flat (head +- words values)
-            <|> (head +/ pack_list_isolating_multiline ~indent:0 values)
+          <|> (head +/ pack_list_isolating_multiline ~indent:0 values)
           )
           post_attributes
 
@@ -1984,7 +2003,7 @@ module Make (Config : Doc.CONFIG) =
       =
         item_attributes
           ( keyword exception_ ext
-            +- case_without_bar (extension_constructor constructor)
+          +- case_without_bar (extension_constructor constructor)
           )
           post_attributes
 

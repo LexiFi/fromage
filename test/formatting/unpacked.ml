@@ -45,14 +45,14 @@ type t3 =
 (* 4. Tuple types: on one line, or one element per line. *)
 (* Decision: this one should be packed *)
 type t4 =
-  aaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbb
+    aaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbb
   * cccccccccccccccccc * dddddddddddddddd * e
 
 (* 5. The arguments of a constructor: on one line, or one per line. *)
 (* Decision: this one should be packed *)
 type t5 =
     Constructor of
-      aaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbb
       * cccccccccccccccc * ddddddddddddddd * eeeeeeeee
 
 (* 6. The constructors of a variant type: on one line, or one per line. *)
@@ -161,7 +161,7 @@ type _ t16 =
 
 type _ t16_long =
   | Constructor :
-      aaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccc * ddddddddddd * eeeeeeeeeeeeeee
   -> dddddd t16_long
   | Constructor2 : aaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbb ->

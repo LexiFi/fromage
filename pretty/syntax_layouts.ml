@@ -65,71 +65,117 @@ module Make (D : Doc.S) =
           <|> (pack_list_isolating_multiline ~indent:0 domains +| result)
       | [] -> first
 
-    let operator_chain ?(in_bracket = false) kind first rest =
-      let rest =
-        List.map (fun (operator, operand) -> D.tok operator, operand) rest
-      in
-      let one_line (operator, operand) = inline operator (flat operand) in
-      match rest with
-      | [] -> first
-      | _ ->
-          (* The indentation of the first operand, and of the next ones on
+    let operator_chain_complex
+        ?(in_bracket = false) kind (first, ~force_complex) rest
+      =
+        let complex =
+            force_complex
+          :: List.map (fun (_, _, ~force_complex) -> force_complex) rest
+        and widths =
+          List.map
+            ( fun (operator, _, ~force_complex:_) ->
+                String.length (Token.text operator)
+            )
+            rest
+        and rest =
+          List.map
+            ( fun (operator, operand, ~force_complex:_) ->
+                D.tok operator, operand
+            )
+            rest
+        in
+        let one_line (operator, operand) = inline operator (flat operand) in
+        match rest with
+        | [] -> first
+        | _ ->
+            (* The indentation of the first operand, and of the next ones on
              several lines, from the column of the operators. *)
-          let first_indent, operand_indent =
-            match (kind : Operator_classification.t) with
-            | Symmetric -> 2, 2
-            | Left_into_right -> 2, 0
-            | Right_into_left -> 0, 2
-          in
-          (* All the operands on one line: as many per line as fit. *)
-          let packed first =
-            pack_list_isolating_multiline
-              ~indent:0 (flat first :: List.map one_line rest)
-          in
-          let packed =
-            if in_bracket || first_indent = 0 then packed first
-            else
-              (* On several lines, the first operand indented as in [lines],
-                 also after [( ]: [(   a], then [+ b]. *)
-              flat (packed first) <|> packed (shifted ~mid_line:true first)
-          in
-          (* An operator starting its line: alone before an operand on several
-             lines. *)
-          let part ((operator, operand) as value) =
-            one_line value <|> below ~indent:operand_indent operator operand
-          in
-          let lines =
-            if in_bracket then
-              (* The first operand where the content of the bracket starts,
-                 and the operators [first_indent] columns before it. *)
-              List.fold_left
-                ( fun doc value ->
-                    below ~indent:(-first_indent) doc (part value)
+            let first_indent, operand_indent =
+              match (kind : Operator_classification.t) with
+              | Symmetric -> 2, 2
+              | Left_into_right -> 2, 0
+              | Right_into_left -> 0, 2
+            in
+            (* All the operands on one line: as many per line as fit. In a
+             bracket, the next lines [first_indent] columns before the first
+             operand, as in [lines]: [( a + b], then [+ c]. *)
+            let packed first =
+              pack_list_isolating_complex
+                ~indent:(if in_bracket then -first_indent else 0)
+                ( List.map2
+                    (fun value force_complex -> value, ~force_complex)
+                    (flat first :: List.map one_line rest) complex
                 )
-                first rest
-            else
-              let first =
-                if first_indent = 0 then first else shifted ~mid_line:true first
+            in
+            let packed =
+              if in_bracket || first_indent = 0 then packed first
+              else
+                (* On several lines, the first operand indented as in [lines],
+                 also after [( ]: [(   a], then [+ b]. *)
+                flat (packed first) <|> packed (shifted ~mid_line:true first)
+            in
+            (* An operator starting its line: alone before an operand on several
+             lines, except before a bracket which would be in the same column
+             after the operator and a space: [* ( a], then [  * b], then
+             [  ) option]. *)
+            let part width ((operator, operand) as value) =
+              let on_operator_line =
+                  width + 1 = operand_indent
+                &&
+                  match first_kind operand with
+                  | Some
+                      ( `LPAREN | `LBRACKET | `LBRACE | `LBRACKETBAR
+                      | `LBRACKETLESS | `LBRACKETGREATER | `LBRACELESS | `LESS
+                      )
+                  -> true
+                  | _ -> false
               in
-              List.fold_left (fun doc value -> doc +| part value) first rest
-          in
-          (* Right into left, after an operand on one line: the operator at
+                one_line value
+              <|>
+                if on_operator_line then operator +- shifted operand
+                else below ~indent:operand_indent operator operand
+            in
+            let parts = List.map2 part widths rest in
+            let lines =
+              if in_bracket then
+                (* The first operand where the content of the bracket starts,
+                 and the operators [first_indent] columns before it. *)
+                List.fold_left
+                  (fun doc part -> below ~indent:(-first_indent) doc part)
+                  first parts
+              else
+                let first =
+                  if first_indent = 0 then first
+                  else shifted ~mid_line:true first
+                in
+                List.fold_left (fun doc part -> doc +| part) first parts
+            in
+            (* Right into left, after an operand on one line: the operator at
              the end of its line, and the next operand on the next lines,
              indented by 2: [a :=], then [b]. *)
-          let rec at_line_end first =
-            function
-            | [] -> first
-            | (operator, operand) :: rest ->
-                below
-                  ~indent:2 (flat first +- operator) (at_line_end operand rest)
-          in
-          match kind with
-          | Right_into_left ->
-              (* [a :=] at the end of its line rather than [:= b] at the
+            let rec at_line_end first =
+              function
+              | [] -> first
+              | (operator, operand) :: rest ->
+                  below
+                    ~indent:2 (flat first +- operator)
+                    (at_line_end operand rest)
+            in
+            match kind with
+            | Right_into_left ->
+                (* [a :=] at the end of its line rather than [:= b] at the
                  start of the next one, for the same number of lines. *)
-                flat packed <|> losing_ties (packed <|> lines)
-              <|> at_line_end first rest
-          | Symmetric | Left_into_right -> packed <|> losing_ties lines
+                  flat packed <|> losing_ties (packed <|> lines)
+                <|> at_line_end first rest
+            | Symmetric | Left_into_right -> packed <|> losing_ties lines
+
+    let operator_chain ?in_bracket kind first rest =
+      operator_chain_complex
+        ?in_bracket kind (first, ~force_complex:false)
+        ( List.map
+            (fun (operator, operand) -> operator, operand, ~force_complex:false)
+            rest
+        )
 
     (* {1 Type constraints} *)
 

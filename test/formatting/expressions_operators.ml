@@ -132,6 +132,39 @@ let x7_list =
     []
   ]
 
+(* 7c''. In a bracket, operands on one line packed: also the operators which
+   start a line in the column of the bracket. *)
+let x7_packed =
+  f
+    ( aaaaaaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbb
+    + cccccccccccccccccccccc + ddddddddddddddddddddddd
+    )
+    x
+
+let x7_packed_pipe =
+  ( aaaaaaaaaaaaaaaaaaaaaaaa |> bbbbbbbbbbbbbbbbbbbbbbbbbb
+  |> cccccccccccccccccccccc |> ddddddddddddddddddddddddd
+  )
+
+(* 7c'''. An operand on several lines which starts with a bracket: after an
+   operator of one character on its line, where the bracket would be on the
+   next line. Not after a longer operator, nor after [|>], whose operand is
+   not indented. *)
+let x7_bracket_operand =
+    first_operand_with_a_long_name
+  + ( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    + bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb * cccccccccccccccccc
+    )
+  + last_operand
+
+let x7_bracket_operand_long_operator =
+    first_operand_with_a_long_name
+  &&
+    ( aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+    || bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb && cccccccccccccccccc
+    )
+  && last_operand
+
 (* 7c'. In a bracket, a chain which is the first operand of the chain of
    the bracket: indented as outside a bracket, 4 columns after it. *)
 let x7_first_operand =

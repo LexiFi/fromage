@@ -16,7 +16,7 @@ type t2a_constructor =
 (* A short attribute after a record field whose type is on several lines. *)
 type t2a_field =
   { aaaaaaaaaa :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
       [@deprecated
         "this constructor is deprecated, use another one instead, see the documentation"
@@ -28,8 +28,18 @@ type t2a_field =
 (* The same after an object field. *)
 type t2a_object =
   < meth :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
+      [@deprecated
+        "this constructor is deprecated, use another one instead, see the documentation"
+      ]
+  ;
+    b : int
+  >
+
+type t2a_object =
+  < meth :
+      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb * cccccccccccccccccccc
       [@deprecated
         "this constructor is deprecated, use another one instead, see the documentation"
       ]
@@ -41,7 +51,7 @@ type t2a_object =
    it, the first tag as the others after their [| ]. *)
 type t2a_tag =
   [ `Aaaaaaaaaa of
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
       [@deprecated
         "this constructor is deprecated, use another one instead, see the documentation"
@@ -52,7 +62,7 @@ type t2a_tag =
 (* The same after an extension constructor. *)
 type t2a_extension +=
     Aaaaaaaaaaa of
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
       [@deprecated
         "this constructor is deprecated, use another one instead, see the documentation"

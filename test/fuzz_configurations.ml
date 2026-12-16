@@ -170,8 +170,7 @@ type deep = {name : string; parts : int; configuration : configuration}
 
 let huge_valid =
     valid
-  @
-    [ "--avoid"; "METAOCAML_ESCAPE"; "--avoid"; "METAOCAML_BRACKET_OPEN";
+  @ [ "--avoid"; "METAOCAML_ESCAPE"; "--avoid"; "METAOCAML_BRACKET_OPEN";
       "--avoid"; "_: _* DOT LBRACKET _* LESSMINUS _*";
       "--avoid"; "_: _* MODULE _* COLON module_type _*";
       "--avoid"; "_: LPAREN MODULE _* module_type RPAREN"
@@ -179,8 +178,7 @@ let huge_valid =
 
 let million_valid =
     huge_valid
-  @
-    [ "--avoid"; "expr_colon_package_type: _* COLON _*";
+  @ [ "--avoid"; "expr_colon_package_type: _* COLON _*";
       "--avoid"; "expr_colon_package_type: _* COLONGREATER _*";
       "--avoid"; "let_bindings(no_ext): _* PERCENT _*"
     ]

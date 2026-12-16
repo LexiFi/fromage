@@ -189,7 +189,7 @@ let errors ~filename source =
               &&
                 not
                   ( first_column = column + 2
-                    && chain_operand bracket first_column
+                  && chain_operand bracket first_column
                   )
             then
               error

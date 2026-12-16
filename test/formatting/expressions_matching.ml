@@ -175,8 +175,7 @@ let x6 =
         A -> 1
       | B -> 2
     )
-  +
-    ( match y with
+  + ( match y with
         C -> 3
       | D -> 4
     )

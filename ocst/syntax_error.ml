@@ -27,5 +27,5 @@ let to_string {location; message; notes; _} =
   String.concat
     "\n"
     ( (location_text location ^ "\nError: " ^ message)
-      :: List.map (fun (loc, note) -> location_text loc ^ "\n  " ^ note) notes
+    :: List.map (fun (loc, note) -> location_text loc ^ "\n  " ^ note) notes
     )

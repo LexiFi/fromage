@@ -108,7 +108,7 @@ type operator_token =
 type operator =
   | Operator of operator_token (** [( + )] *)
   | Index_operator of
-      [`DOTOP of Token.Dotop.t] tok
+        [`DOTOP of Token.Dotop.t] tok
       * ([`SEMI] tok * [`DOTDOT] tok) option brackets
       * [`LESSMINUS] tok option (** [( .%() )] or [( .%(;..)<- )] *)
 
@@ -146,7 +146,7 @@ type constant =
 (** [1] or [-1] *)
 type signed_constant =
   | Signed of
-      [`MINUS | `PLUS] tok
+        [`MINUS | `PLUS] tok
       * [`INT of Token.integer_literal | `FLOAT of Token.float_literal] tok
   | Unsigned of constant
 
@@ -269,16 +269,17 @@ and type_arguments =
   | Type_arguments of core_type commas paren (** [(t, u, ...) c] *)
 and row_field =
   | Row_tag of
-      name_tag
+        name_tag
       * ( [`OF] tok * [`AMPERSAND] tok option
-          * (core_type, [`AMPERSAND]) separated_list
+        * (core_type, [`AMPERSAND]) separated_list
         ) option
-      * attribute list * docstring option
+      * attribute list
+      * docstring option
   (** [`A] or [`A of & t & u & ... (** doc *)] *)
   | Row_inherit of core_type (** [t] *)
 and object_field =
   | Object_tag of
-      lident * [`COLON] tok * core_type * attribute list * docstring option
+        lident * [`COLON] tok * core_type * attribute list * docstring option
       * ([`SEMI] tok * attribute list * docstring option) option
   (** [m : t] or [m : t (** doc *); (** doc *)] (one doc comment at most) *)
   | Object_inherit of core_type * [`SEMI] tok option (** [t] or [t;] *)
@@ -292,7 +293,7 @@ and pattern_node =
   | Pat_constant of signed_constant (** [1] *)
   | Pat_interval of signed_constant * [`DOTDOT] tok * signed_constant (** ['a' .. 'z'] *)
   | Pat_tuple of
-      (tuple_pattern_element, [`COMMA]) non_empty_separated_list
+        (tuple_pattern_element, [`COMMA]) non_empty_separated_list
       * ([`COMMA] tok * [`DOTDOT] tok) option (** [p, q, ...] or [p, q, ..., ..] *)
   | Pat_construct of constr_ident longident * pattern option (** [C] or [C p] *)
   | Pat_construct_newtypes of
@@ -336,7 +337,7 @@ and newtypes = [`TYPE] tok * lident list
 
 (** [x] or [x : t = p] *)
 and record_pattern_field =
-  lident longident * ([`COLON] tok * core_type) option
+    lident longident * ([`COLON] tok * core_type) option
   * ([`EQUAL] tok * pattern) option
 
 (** {2 Expressions} *)
@@ -360,20 +361,20 @@ and expr_node =
   | Exp_setfield of
       expr * [`DOT] tok * lident longident * [`LESSMINUS] tok * expr (** [e.x <- v] *)
   | Exp_index of
-      expr * index_dot * expr semis brackets
+        expr * index_dot * expr semis brackets
       * ([`LESSMINUS] tok * expr) option (** [a.(i)] or [a.(i) <- v] *)
   | Exp_setinstvar of lident * [`LESSMINUS] tok * expr (** [x <- e] *)
   | Exp_send of expr * [`HASH] tok * lident (** [e#m] *)
   | Exp_let of let_bindings * [`IN] tok * expr (** [let x = e in e] *)
   | Exp_letop of
-      [`LETOP of Token.Letop.t] tok
+        [`LETOP of Token.Letop.t] tok
       * (letop_binding, [`ANDOP of Token.Andop.t]) non_empty_separated_list
       * [`IN] tok * expr (** [let* x = e and* y = e and* ... in e] *)
   | Exp_struct_item of
-      [`LET] tok * ext_attributes
+        [`LET] tok * ext_attributes
       * structure_item documented * [`IN] tok * expr (** [let module M = X in e] *)
   | Exp_fun of
-      [`FUN] tok * ext_attributes * function_param list
+        [`FUN] tok * ext_attributes * function_param list
       * ([`COLON] tok * core_type) option * [`MINUSGREATER] tok * expr
   (** [fun x y ... -> e] or [fun x y ... : t -> e]. When the body is an
       [Exp_function] without attributes, its cases are those of the function,
@@ -386,11 +387,11 @@ and expr_node =
   | Exp_try of [`TRY] tok * ext_attributes * expr * [`WITH] tok * case bar_list
   (** [try e with | p -> e | q -> e | ...] *)
   | Exp_if of
-      [`IF] tok * ext_attributes * expr * [`THEN] tok
+        [`IF] tok * ext_attributes * expr * [`THEN] tok
       * expr * ([`ELSE] tok * expr) option (** [if e then e] or [if e then e else e] *)
   | Exp_while of [`WHILE] tok * ext_attributes * expr * do_done (** [while e do e done] *)
   | Exp_for of
-      [`FOR] tok * ext_attributes * pattern * [`EQUAL] tok
+        [`FOR] tok * ext_attributes * pattern * [`EQUAL] tok
       * expr * [`TO | `DOWNTO] tok * expr * do_done (** [for x = e to e do e done] *)
   | Exp_assert of [`ASSERT] tok * ext_attributes * expr (** [assert e] *)
   | Exp_lazy of [`LAZY] tok * ext_attributes * expr (** [lazy e] *)
@@ -467,7 +468,7 @@ and let_binding_body =
   | Lb_function of val_ident * function_binding (** [let f x y ... = e] *)
   | Lb_constrained of val_ident * type_constraint * [`EQUAL] tok * expr (** [let x : t = e] *)
   | Lb_poly of
-      val_ident * [`COLON] tok * type_variable list
+        val_ident * [`COLON] tok * type_variable list
       * [`DOT] tok * core_type * [`EQUAL] tok * expr (** [let x : 'a 'b ... . t = e] *)
   | Lb_newtypes of val_ident * newtype_binding (** [let f : type a b ... . t = e] *)
   | Lb_pattern of pattern * [`EQUAL] tok * expr (** [let p = e] *)
@@ -490,7 +491,7 @@ and param_pattern =
   | Param_optlabel_default of
       [`OPTLABEL of Token.Lident.t] tok * (let_pattern * default) paren (** [?x:(p)] or [?x:(p : t = e)] *)
   | Param_optlabel of
-      [`OPTLABEL of Token.Lident.t] tok
+        [`OPTLABEL of Token.Lident.t] tok
       * [`LIDENT of Token.Lident.t | `UNDERSCORE] tok
   (** [?x:y] or [?x:_] *)
   | Param_labelled_paren of [`TILDE] tok * label_pattern paren (** [~(x)] or [~(x : t)] *)
@@ -525,7 +526,7 @@ and class_arguments =
 
 (** [let open M in body] or [let open! M in body] *)
 and 'body let_open =
-  [`LET] tok * [`OPEN] tok * [`BANG] tok option
+    [`LET] tok * [`OPEN] tok * [`BANG] tok option
   * attribute list * module_path * [`IN] tok * 'body
 
 and class_expr = class_expr_node with_attributes
@@ -535,7 +536,7 @@ and class_expr_node =
       ([`OBJECT], attribute list * class_structure, [`END]) delimited
   (** [object val x = e val y = e ... end] or [object (p) val x = e val y = e ... end] *)
   | Cl_fun of
-      [`FUN] tok * attribute list * param_pattern list
+        [`FUN] tok * attribute list * param_pattern list
       * [`MINUSGREATER] tok * class_expr (** [fun x y ... -> c] *)
   | Cl_apply of class_expr * argument list (** [c x y ...] *)
   | Cl_let of let_bindings * [`IN] tok * class_expr (** [let x = e in c] *)
@@ -550,27 +551,27 @@ and class_self =
 and class_field =
   | Cf_inherit of
       ( [`INHERIT] tok * [`BANG] tok option * attribute list
-        * class_expr * ([`AS] tok * lident) option
-        * post_attributes:attribute list
+      * class_expr * ([`AS] tok * lident) option
+      * post_attributes:attribute list
       ) (** [inherit c] or [inherit! c as x] *)
   | Cf_val of
       ( [`VAL] tok * [`BANG] tok option * attribute list
-        * [`MUTABLE | `VIRTUAL] tok list * lident * class_value_body
-        * post_attributes:attribute list
+      * [`MUTABLE | `VIRTUAL] tok list * lident * class_value_body
+      * post_attributes:attribute list
       ) (** [val x = e] or [val! x = e] *)
   | Cf_method of
       ( [`METHOD] tok * [`BANG] tok option * attribute list
-        * [`PRIVATE | `VIRTUAL] tok list * lident * method_body
-        * post_attributes:attribute list
+      * [`PRIVATE | `VIRTUAL] tok list * lident * method_body
+      * post_attributes:attribute list
       ) (** [method m = e] or [method! m = e] *)
   | Cf_constraint of
       ( [`CONSTRAINT] tok * attribute list
-        * core_type * [`EQUAL] tok * core_type
-        * post_attributes:attribute list
+      * core_type * [`EQUAL] tok * core_type
+      * post_attributes:attribute list
       ) (** [constraint t = u] *)
   | Cf_initializer of
       ( [`INITIALIZER] tok * attribute list * expr
-        * post_attributes:attribute list
+      * post_attributes:attribute list
       ) (** [initializer e] *)
   | Cf_extension of extension * attribute list (** [[%%ext]] *)
   | Cf_attribute of attribute (** [[@@@attr]] *)
@@ -598,22 +599,22 @@ and class_signature_body =
 and class_sig_field =
   | Ctf_inherit of
       ( [`INHERIT] tok * attribute list * class_signature
-        * post_attributes:attribute list
+      * post_attributes:attribute list
       ) (** [inherit ct] *)
   | Ctf_val of
       ( [`VAL] tok * attribute list * [`MUTABLE | `VIRTUAL] tok list
-        * lident * [`COLON] tok * core_type
-        * post_attributes:attribute list
+      * lident * [`COLON] tok * core_type
+      * post_attributes:attribute list
       ) (** [val x : t] *)
   | Ctf_method of
       ( [`METHOD] tok * attribute list * [`PRIVATE | `VIRTUAL] tok list
-        * lident * [`COLON] tok * core_type
-        * post_attributes:attribute list
+      * lident * [`COLON] tok * core_type
+      * post_attributes:attribute list
       ) (** [method m : t] *)
   | Ctf_constraint of
       ( [`CONSTRAINT] tok * attribute list
-        * core_type * [`EQUAL] tok * core_type
-        * post_attributes:attribute list
+      * core_type * [`EQUAL] tok * core_type
+      * post_attributes:attribute list
       ) (** [constraint t = u] *)
   | Ctf_extension of extension * attribute list (** [[%%ext]] *)
   | Ctf_attribute of attribute (** [[@@@attr]] *)
@@ -645,7 +646,7 @@ and module_expr_node =
   | Mod_structure of ([`STRUCT], attribute list * structure, [`END]) delimited
   (** [struct let x = e let y = e ... end] *)
   | Mod_functor of
-      [`FUNCTOR] tok * attribute list * functor_arg list
+        [`FUNCTOR] tok * attribute list * functor_arg list
       * [`MINUSGREATER] tok * module_expr
   (** [functor (X : S) (Y : T) ... -> M] *)
   | Mod_apply of module_expr * module_expr (** [F(X)] *)
@@ -661,7 +662,7 @@ and package_annotation =
   | No_package (** [] *)
   | Package_constraint of ([`COLON] tok * module_type) (** [: S] *)
   | Package_coerce of
-      ([`COLON] tok * module_type) option
+        ([`COLON] tok * module_type) option
       * [`COLONGREATER] tok * module_type (** [:> T] or [: S :> T] *)
 
 and module_type = module_type_node with_attributes
@@ -670,29 +671,29 @@ and module_type_node =
   | Mty_signature of
       ([`SIG], attribute list * signature, [`END]) delimited (** [sig val x : t val y : u ... end] *)
   | Mty_functor of
-      ([`FUNCTOR] tok * attribute list) option * functor_arg list
-      * [`MINUSGREATER] tok * module_type (** [(X : S) (Y : T) ... -> U] or [functor (X : S) (Y : T) ... -> U] *)
+        ([`FUNCTOR] tok * attribute list) option
+      * functor_arg list * [`MINUSGREATER] tok * module_type (** [(X : S) (Y : T) ... -> U] or [functor (X : S) (Y : T) ... -> U] *)
   | Mty_arrow of module_type * [`MINUSGREATER] tok * module_type (** [S -> T] *)
   | Mty_with of
       module_type * [`WITH] tok * (with_constraint, [`AND]) separated_list
   (** [S with type t = u and type v = w and ...] *)
   | Mty_typeof of
-      [`MODULE] tok * [`TYPE] tok * [`OF] tok
+        [`MODULE] tok * [`TYPE] tok * [`OF] tok
       * attribute list * module_expr (** [module type of M] *)
   | Mty_extension of extension (** [[%ext]] *)
   | Mty_paren of module_type paren (** [(S)] *)
 and with_constraint =
   | With_type of
-      [`TYPE] tok * type_parameters * lident longident * [`EQUAL] tok
+        [`TYPE] tok * type_parameters * lident longident * [`EQUAL] tok
       * [`PRIVATE] tok option * core_type * type_constraint_clause list (** [type t = u] or [type t = private u] *)
   | With_typesubst of
-      [`TYPE] tok * type_parameters * lident longident
+        [`TYPE] tok * type_parameters * lident longident
       * [`COLONEQUAL] tok * core_type (** [type t := u] *)
   | With_module of
-      [`MODULE] tok * module_path
+        [`MODULE] tok * module_path
       * [`EQUAL | `COLONEQUAL] tok * module_path (** [module M = N] *)
   | With_modtype of
-      [`MODULE] tok * [`TYPE] tok * ident_token longident
+        [`MODULE] tok * [`TYPE] tok * ident_token longident
       * [`EQUAL | `COLONEQUAL] tok * module_type (** [module type S = T] *)
 
 (** {2 Signatures and structures} *)
@@ -717,7 +718,7 @@ and signature_item =
       [`CLASS] tok * ext_attributes * class_description_body class_info and_list
   (** [class c : ct and d : dt and ...] *)
   | Sig_class_type of
-      [`CLASS] tok * [`TYPE] tok * ext_attributes
+        [`CLASS] tok * [`TYPE] tok * ext_attributes
       * class_type_declaration_body class_info and_list (** [class type c = object end and d = object end and ...] *)
   | Sig_attribute of attribute (** [[@@@attr]] *)
   | Sig_extension of extension * attribute list (** [[%%ext]] *)
@@ -741,7 +742,7 @@ and structure_item =
       [`CLASS] tok * ext_attributes * class_binding class_info and_list
   (** [class c = object end and d = object end and ...] *)
   | Str_class_type of
-      [`CLASS] tok * [`TYPE] tok * ext_attributes
+        [`CLASS] tok * [`TYPE] tok * ext_attributes
       * class_type_declaration_body class_info and_list (** [class type c = object end and d = object end and ...] *)
   | Str_include of module_expr include_infos (** [include M] *)
   | Str_attribute of attribute (** [[@@@attr]] *)
@@ -750,17 +751,17 @@ and structure_item =
 
 (** [val x : t] or [external x : t = "x" "y" ...] *)
 and value_description =
-  [`VAL | `EXTERNAL] tok * ext_attributes * val_ident * [`COLON] tok
+    [`VAL | `EXTERNAL] tok * ext_attributes * val_ident * [`COLON] tok
   * core_type * ([`EQUAL] tok * string_token list) option * attribute list
 
 (** [type t and u and ...] or [type nonrec t and u and ...] *)
 and type_declarations =
-  [`TYPE] tok * ext_attributes
+    [`TYPE] tok * ext_attributes
   * [`NONREC] tok option * type_declaration and_list
 
 (** ['a t = u constraint 'a = v constraint 'b = w ...] *)
 and type_declaration =
-  type_parameters * lident * type_kind
+    type_parameters * lident * type_kind
   * type_constraint_clause list * attribute list
 
 (** [constraint t = u] *)
@@ -775,7 +776,7 @@ and type_definition =
       type_synonym * [`PRIVATE] tok option * constructor_declarations (** [= C] or [= t = private C] *)
   | Def_open of type_synonym * [`PRIVATE] tok option * [`DOTDOT] tok (** [= ..] or [= t = private ..] *)
   | Def_record of
-      type_synonym * [`PRIVATE] tok option
+        type_synonym * [`PRIVATE] tok option
       * ([`LBRACE], label_declaration list, [`RBRACE]) delimited
   (** [= { x : t; y : u; ... }] or [= t = private { x : t; y : u; ... }] *)
   | Def_external of [`EXTERNAL] tok * string_token (** [= external "x"] *)
@@ -794,7 +795,7 @@ and constructor_signature =
   | Args_none (** [C] *)
   | Args_of of [`OF] tok * constructor_arguments (** [C of t] *)
   | Args_gadt of
-      [`COLON] tok * (type_variable list * [`DOT] tok) option
+        [`COLON] tok * (type_variable list * [`DOT] tok) option
       * (constructor_arguments * [`MINUSGREATER] tok) option * core_type (** [C : v] or [C : 'a 'b ... . t * u * ... -> v] *)
 and constructor_arguments =
   | Constructor_tuple of core_type stars (** [t * u * ...] *)
@@ -804,18 +805,18 @@ and constructor_arguments =
 (** [x : t] or [mutable x : t [@attr] (** doc *); [@attr] (** doc *)] (one doc
     comment at most) *)
 and label_declaration =
-  [`MUTABLE] tok option * lident * [`COLON] tok * core_type * attribute list
+    [`MUTABLE] tok option * lident * [`COLON] tok * core_type * attribute list
   * docstring option * ([`SEMI] tok * attribute list * docstring option) option
 
 (** [type t += C | D | ...] or [type t += private C | D | ...] *)
 and type_extension =
-  [`TYPE] tok * ext_attributes * type_parameters
+    [`TYPE] tok * ext_attributes * type_parameters
   * lident longident * [`PLUSEQ] tok * [`PRIVATE] tok option
   * (extension_constructor * docstring option) bar_list * attribute list
 and extension_constructor =
   | Ext_decl of constructor_declaration (** [C of t] *)
   | Ext_rebind of
-      constr_ident * [`EQUAL] tok
+        constr_ident * [`EQUAL] tok
       * constr_ident longident * attribute list (** [C = M.C] *)
 
 (** [exception C] *)
@@ -831,12 +832,12 @@ and module_declaration_body =
 
 (** [module M := N] *)
 and module_substitution =
-  [`MODULE] tok * ext_attributes * uident
+    [`MODULE] tok * ext_attributes * uident
   * [`COLONEQUAL] tok * module_path * attribute list
 
 (** [module type S] or [module type S = T] *)
 and module_type_declaration =
-  [`MODULE] tok * [`TYPE] tok * ext_attributes * ident_token
+    [`MODULE] tok * [`TYPE] tok * ext_attributes * ident_token
   * ([`EQUAL | `COLONEQUAL] tok * module_type) option * attribute list
 
 (** [M = N], after [module] or [and] *)

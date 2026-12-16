@@ -53,7 +53,7 @@ let () =
     not
       Stdlib.(
         To_ast.interface ~filename:"parser_test.mli" interface
-        = compiler_interface
+      = compiler_interface
       )
   then failwith "CST interface AST differs from compiler AST"
   ;

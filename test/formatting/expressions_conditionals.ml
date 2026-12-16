@@ -179,8 +179,7 @@ let x5 =
 
 let x5_operand =
     (if c then a else b)
-  +
-    ( if
+  + ( if
         condition_with_a_long_name
           argument_number_one argument_number_two argument_number_three
       then 1

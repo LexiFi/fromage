@@ -187,7 +187,7 @@ let () =
             (Cmd.info "ocamlformat" ~version:"%%VERSION%%" ~doc)
             Term.(
               const main $ impl $ intf $ name $ inplace $ output $ check
-              $ margin $ root $ enable_outside_detected_project $ inputs
+            $ margin $ root $ enable_outside_detected_project $ inputs
             )
         )
     )

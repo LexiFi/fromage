@@ -571,12 +571,12 @@ let () =
   and menhir =
     Arg.(
       value & opt string "menhir"
-      & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
+    & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
     )
   and fuzzer =
     Arg.(
       value & opt string "ocamlgrammarfuzzer"
-      & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
+    & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
     )
   and source =
     Arg.(
@@ -649,7 +649,7 @@ let () =
   and part =
     Arg.(
       value & opt (some (pair ~sep:'/' int int)) None
-      & info ["part"] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
+    & info ["part"] ~docv:"I/N" ~doc:"Only the sentences of index I modulo N."
     )
   and deep =
     Arg.(
@@ -679,9 +679,9 @@ let () =
   in
   let term =
     Term.(
-      const main $ show_rejections $ timings $ mutants_only $ sentences $ menhir
-      $ fuzzer $ source $ repository $ files $ quick $ entrypoints $ every_token
-      $ mutant_count $ doc_comments $ index $ part $ deep $ explicit
+      const main $ show_rejections $ timings $ mutants_only $ sentences
+    $ menhir $ fuzzer $ source $ repository $ files $ quick $ entrypoints
+    $ every_token $ mutant_count $ doc_comments $ index $ part $ deep $ explicit
     )
   in
   exit

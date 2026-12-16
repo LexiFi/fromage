@@ -88,20 +88,20 @@ let begin_while () =
 let packed_in_bracket =
   f
     ( aaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbb
-      + cccccccccccccccccc + ddddddddddddd + eeeeeeeeeeeeeeeeeeeeee
+    + cccccccccccccccccc + ddddddddddddd + eeeeeeeeeeeeeeeeeeeeee
     )
     x
 
 let assert_value () =
   assert
     ( function_with_a_long_name argument_number_one argument_number_two
-      = expected
+    = expected
     )
 
 let packed_pipe_in_bracket =
   f
     ( xs |> List.map function_number_one
-      |> List.filter function_number_two |> List.iter function_three
+    |> List.filter function_number_two |> List.iter function_three
     )
     x
 

@@ -90,7 +90,7 @@ let insert_group_create_trivia stream group =
                 insert_group
                   stream
                   ( {first with Token.leading = [Token.Whitespace separator]}
-                    :: rest
+                  :: rest
                   )
             )
             stream

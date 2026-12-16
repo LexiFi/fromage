@@ -396,7 +396,13 @@ they are shown (in `test/formatting/`).
   may also end the line of a left operand on one line (`r :=`, then `v`
   indented). In a bracket
   (`( a + b )`, `[ a + b; c ]`), where the first operand cannot be indented,
-  the operators are in the column of the bracket instead. The kind of an
+  the operators are in the column of the bracket instead, also when the
+  operands are packed (`( a + b`, then `+ c`). An operand on several
+  lines which starts with a bracket is on the line of an operator of one
+  character, `+ ( a`, then `  + b`, then `  )`: the bracket is in the
+  column it would have on the next line. Not after a longer operator
+  (`&&`, `::`), where it would be 1 column further, nor after `|>`, whose
+  operand is not indented. The kind of an
   operator comes from its text: a table of the usual ones, else the
   direction in which its characters point (`expressions_operators.ml`,
   `separators_after_long_parts.ml`).
@@ -435,6 +441,12 @@ they are shown (in `test/formatting/`).
   record in a list or in arguments is packed with the others. The printer
   passes it to `Doc.pack_list_isolating_complex` with `~force_complex`; it
   is not a property of the document (`fields_in_lists.ml`).
+- A tuple type is laid out as the operands of `*`, a symmetric operator,
+  with `Syntax_layouts.operator_chain_complex` (the labelled elements
+  complex): on several lines, `    a * b` then `  * c`, `( a * b` then
+  `  * c` in parentheses, and `*` alone on its line before an element on
+  several lines, unless it starts with a bracket (below). The arguments of a constructor (`C of a * b`, `C : a * b
+  -> t`) too (`tuple_types.mli`).
 
 ### To look at again
 

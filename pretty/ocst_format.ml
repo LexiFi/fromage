@@ -43,7 +43,7 @@ let () =
   and width =
     Arg.(
       value & opt int Ocst_pretty.default_width
-      & info ["w"; "width"] ~docv:"N" ~doc:"The width of the lines."
+    & info ["w"; "width"] ~docv:"N" ~doc:"The width of the lines."
     )
   and debug =
     Arg.(

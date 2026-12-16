@@ -13,8 +13,8 @@ let rules =
   let directory =
     Arg.(
       required
-      & pos 0 (some (enum ["test", "test"; "coverage", "coverage"])) None
-      & info [] ~docv:"DIRECTORY"
+    & pos 0 (some (enum ["test", "test"; "coverage", "coverage"])) None
+    & info [] ~docv:"DIRECTORY"
     )
   in
   Cmd.v
@@ -30,12 +30,12 @@ let sentences =
   let menhir =
     Arg.(
       value & opt string "menhir"
-      & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
+    & info ["menhir"] ~docv:"PROGRAM" ~doc:"Menhir, for the grammar."
     )
   and fuzzer =
     Arg.(
       value & opt string "ocamlgrammarfuzzer"
-      & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
+    & info ["fuzzer"] ~docv:"PROGRAM" ~doc:"ocamlgrammarfuzzer."
     )
   and source =
     Arg.(

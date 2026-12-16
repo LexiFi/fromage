@@ -275,7 +275,7 @@ type obj_one =
 type variant_one =
   [ `A
   | `Long of
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   | `C
   ]
@@ -283,7 +283,7 @@ type variant_one =
 type variant_bar_one =
   [ | `A
     | `Long of
-        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+          aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
         * cccccccccccccccccccc * dddddddddddddddddddd * e
     | `C
   ]
@@ -292,7 +292,7 @@ type closed_one =
   [<
     `A
   | `Long of
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   | `C
   ]
@@ -320,7 +320,7 @@ class class_args_one =
 
 let f
     ?(aaaaaaaaaaaaaaaaaaaa
-      : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+      :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
         * cccccccccccccccccccccccccccc * dddddddddddddddddddd
       = default_value
     )
@@ -336,7 +336,7 @@ let () =
 let f
     ( a,
       ~(aaaaaaaaaaaaaaaaaaaa
-        : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           * cccccccccccccccccccccccccccc * dddddddddddddddddddd
       )
     )

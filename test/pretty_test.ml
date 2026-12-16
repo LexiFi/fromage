@@ -44,8 +44,7 @@ let layout_problems ~name ~filename ~width formatted =
   | None -> errors
   | Some (line, first, second) ->
         errors
-      @
-        [ Printf.sprintf
+      @ [ Printf.sprintf
             "%s:%d: formatting again changes %S into %S" name line first second
         ]
 

@@ -259,12 +259,12 @@ module Integer_digits =
           && not (String.contains text '-')
           &&
             ( is_hex text
-              || not (String.contains text 'e' || String.contains text 'E')
+            || not (String.contains text 'e' || String.contains text 'E')
             )
           &&
             not
               ( is_hex text
-                && (String.contains text 'p' || String.contains text 'P')
+              && (String.contains text 'p' || String.contains text 'P')
               )
       end
     )
@@ -675,7 +675,7 @@ let normalize_newlines text =
         if
           not
             ( character = '\r' && index + 1 < String.length text
-              && text.[index + 1] = '\n'
+            && text.[index + 1] = '\n'
             )
         then Buffer.add_char buffer character
     )

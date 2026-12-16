@@ -110,7 +110,7 @@ let
 
 (* 4c. Long type. *)
 let (x4_type, y4_type)
-  : aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+  :   aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
     * cccccccccccccccccccc * dddddddddddddddddddd * e
   = value
 
@@ -152,7 +152,7 @@ let f6_parameters
 
 (* 6c. Long constraint. *)
 let f6_constraint x
-  : aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+  :   aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
     * cccccccccccccccccccc * dddddddddddddddddddd * e
   = x
 
@@ -216,7 +216,7 @@ let f7_body () =
 (* 7c. Long constraint. *)
 let f7_constraint () =
   let* x
-    : aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+    :   aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
     = y
   in
@@ -274,7 +274,7 @@ let f9_pattern
 let f9_label_type
     ?aaaaaaaa:(
       pattern
-        : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           * cccccccccccccccccccccccccccc * dddddddddddddddddddd
         = default
     )
@@ -298,7 +298,7 @@ let f9_label_all
       ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb,
         ccccccccccccccccccccccc, dddddddddddddddddd
       )
-        : bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+        :   bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
           * cccccccccccccccccccccccccccc * dddddddddddddddddddd
         =
         function_with_a_long_name
@@ -778,12 +778,12 @@ exception E19 : int -> exn
 (* 19b. Long arguments. *)
 type _ t19_arguments =
     Constructor :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   -> int t19_arguments
 
 exception E19_arguments :
-  aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+    aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
   * cccccccccccccccccccc * dddddddddddddddddddd * e
   -> exn
 
@@ -801,7 +801,7 @@ type _ t19_result =
 
 type _ t19_both =
     Constructor :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   ->
       ( 'aaaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbbbbb, 'cccccccccccccccc,
@@ -812,21 +812,21 @@ type _ t19_both =
 
 type _ t19_match_like =
     Constructor1 :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   ->
       ( 'aaaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbbbbb, 'cccccccccccccccc,
         'ddddddddddd, 'eeeeeeeee, 'ffffffffffffffff
       ) t19_both
   | Constructor2 :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   ->
       ( 'aaaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbbbbb, 'cccccccccccccccc,
         'ddddddddddd, 'eeeeeeeee, 'ffffffffffffffff
       ) t19_both
   | Constructor3 :
-      aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
+        aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
       * cccccccccccccccccccc * dddddddddddddddddddd * e
   ->
       ( 'aaaaaaaaaaaaaa, 'bbbbbbbbbbbbbbbbbbb, 'cccccccccccccccc,
@@ -869,7 +869,7 @@ let f20_constraint =
   fun
     x
     : ( aaaaaaaaaaaaaaaaaaaa * bbbbbbbbbbbbbbbbbbbbbbbb
-        * cccccccccccccccccccc * dddddddddddddddddddd * e
+      * cccccccccccccccccccc * dddddddddddddddddddd * e
       )
   -> x
 
