@@ -29,6 +29,7 @@ let _ = -function x -> . ** b
 let _ = -.function | x -> ., b
 
 let _ = [function x -> a;, b]
+
 let _ =
   [ function x -> a;, b;
     function x -> a;, b;
@@ -60,6 +61,7 @@ let _ =
   b
 
 let _ = fun x -> function x -> .; b
+
 let _ =
   ( let* x in
     function x -> .

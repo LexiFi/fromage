@@ -2,8 +2,9 @@
    its blank lines and the positions of its doc comments are part of the
    test. Formatting keeps the items each doc comment documents, keeps the
    blank lines, reduces several blank lines in a row to one, and adds a blank
-   line after an item on several lines, except next to an ambiguous doc
-   comment, which documents the items around it only without blank lines. *)
+   line before and after an item on several lines, except next to an
+   ambiguous doc comment, which documents the items around it only without
+   blank lines. *)
 
 (* 1. Several blank lines in a row. *)
 let a1 = 1
@@ -33,3 +34,7 @@ let b5 = 2
 let rec a6 = fun x -> b6 x (** a6. *)
 and b6 = fun x -> a6 x (** b6. *)
 let c6 = 3
+
+(* 7. An item on several lines, without a blank line before it. *)
+let a7 = 1
+let b7 = function_with_a_long_name argument_number_one argument_number_two argument_number_three argument_number_four

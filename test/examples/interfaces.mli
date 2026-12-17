@@ -3,6 +3,7 @@ val unary : int list
 val tuple : int * string
 val binary : (int, string) result
 type t = int list
+
 type color =
     Red | Blue of int | Green of string * int
   | Record of {a : int; b : int option list}
@@ -47,6 +48,7 @@ val ( mod ) : int -> int -> int
 val labelled : x:int -> ?y:string -> ?z :float -> unit -> unit
 val poly : 'a 'b. ('a -> 'b) -> 'a list -> 'b list
 val poly_argument : ('a. 'a -> 'a) -> unit
+
 external primitive : int -> int = "caml_primitive" "caml_primitive_byte"
 [@@noalloc]
 
@@ -56,6 +58,7 @@ val first_class : (module S with type t = int and type u = string) -> unit
 val dependent : (module M : S) -> M.t
 val local_open : M.(t) -> M.[`A] -> unit
 val objects : <m : int; n : 'a. 'a -> 'a; ..> -> < > -> #c -> int #d -> unit
+
 val variants :
   [`A | `B of int & string | `C of & int] -> [<`A | `B > `A] -> [ | `A] -> [>]
   -> unit
@@ -66,6 +69,7 @@ val with_attributes : (int [@attribute]) -> (int [@a] [@b]) -> unit
 
 type +'a covariant
 type -'a contravariant
+
 type !'a injective
 and +!'a both
 and _ anonymous
@@ -81,6 +85,7 @@ type private_record = private {f : int}
 type synonym = M.t = A | B of int
 type open_type = ..
 type empty = |
+
 type 'a gadt =
   | Int : int gadt | Pair : 'a gadt * 'b gadt -> ('a * 'b) gadt
   | Exists : 'a. 'a gadt -> unit gadt | Record : {value : 'a} -> 'a gadt
@@ -104,6 +109,7 @@ exception Gadt : int -> exn [@@attr]
 module Sub : sig val x : int end
 module Alias = Sub
 module Functor (X : S) (_ : T) () : S with type t = X.t
+
 module rec Rec1 : S
 and Rec2 : T
 

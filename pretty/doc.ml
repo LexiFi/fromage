@@ -58,7 +58,8 @@ module type S =
 
     val items : (t * bool) list -> t
     (** The items of a structure or a signature, as [vertical], with a blank
-      line after an item on several lines (kept when the source has one),
+      line before and after an item on several lines (kept when the source
+      has one),
       except next to the items [adjacent] to the items around them ([true]):
       an ambiguous doc comment documents the items before and after it only
       without blank lines between them. *)
@@ -350,6 +351,7 @@ module Make (Config : CONFIG) : S =
 
     let both doc = {doc; flat = doc}
     let none = both P.empty
+
     let ( ^^ ) left right =
       {doc = P.(left.doc ^^ right.doc); flat = P.(left.flat ^^ right.flat)}
 
@@ -655,21 +657,29 @@ module Make (Config : CONFIG) : S =
                 token.leading
 
     let items values =
+      (* The items from [value], and the same with [value] on one line, for
+         the item before it, which is followed by a blank line unless both
+         are on one line. *)
+      let doc, _, _ =
         List.fold_right
-          ( fun (value, adjacent) (rest, rest_adjacent) ->
-              let joined =
-                if
-                    is_empty rest || starts_after_blank_line rest || adjacent
-                  || rest_adjacent || doc_comment_between value rest
-                then value +| rest
-                else
-                  (* [value] on one line, or a blank line after it. *)
-                  (flat value +| rest) <|> (value +|| rest)
-              in
-              joined, adjacent
+          ( fun (value, adjacent) (rest, rest_on_one_line, rest_adjacent) ->
+              let on_one_line = flat value in
+              if
+                  is_empty rest || starts_after_blank_line rest || adjacent
+                || rest_adjacent || doc_comment_between value rest
+              then value +| rest, on_one_line +| rest, adjacent
+              else
+                (* Without a blank line only between two items on one line:
+                   the layouts with a blank line before an item on one line
+                   have one more line, and lose. *)
+                let on_one_line =
+                  (on_one_line +| rest_on_one_line) <|> (on_one_line +|| rest)
+                in
+                on_one_line <|> (value +|| rest), on_one_line, adjacent
           )
-          values (empty, false)
-      |> fst
+          values (empty, empty, false)
+      in
+      doc
 
     (* The values so far end either with a value on one line ([single]), which
      the next one may follow on its line, or with a value on several lines

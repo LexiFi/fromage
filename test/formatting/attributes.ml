@@ -92,6 +92,7 @@ type t_type = (int [@a]) * (string [@b] [@c])
 
 (* Attributes after items: [\[@@...\]]. *)
 let x1 = 1 [@@inline]
+
 let x1_long =
   function_with_a_long_name
     argument_number_one argument_number_two
@@ -107,6 +108,7 @@ external f1 : int -> int = "f1" [@@noalloc]
 
 (* Floating attributes. *)
 [@@@ocaml.warning "-32"]
+
 [@@@ocaml.text
   "a floating attribute with a long payload which does not fit on one line at all"
 ]

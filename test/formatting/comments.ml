@@ -21,6 +21,7 @@ let () =
 
 (* 3. After [=]. *)
 let x3 = (* after = *) 1
+
 let x3_own_line =
   (* on its own line after = *)
   function_with_a_long_name

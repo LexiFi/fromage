@@ -11,6 +11,7 @@ let f1 =
 
 (* 2. [lazy] patterns. *)
 let f2 (lazy x) = x
+
 let f2_long
     ( lazy
         ( Constructor

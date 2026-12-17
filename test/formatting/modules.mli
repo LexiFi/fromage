@@ -2,6 +2,7 @@
 
 (* 1. Functors. *)
 module F1 : functor (X : S) -> S with type t = X.t
+
 module F1_long :
   functor
     (Argument_number_one : Signature_number_one)
@@ -15,12 +16,14 @@ module M2 :
 
 (* 3. [include]. *)
 include S with type t := int
+
 include
   module type of struct include Module_with_a_long_name end
     with type aaaaaaaaaaaaaaaa = int
 
 (* 4. Module aliases and substitutions. *)
 module M4 = N
+
 module M4_substitution :=
   Module_with_a_long_name.Submodule_with_a_long_name.Third
 

@@ -9,6 +9,7 @@
 
 (* 1. Fields of a record: all on one line, or one per line. *)
 let x1 = {x = 1; y = 2}
+
 let x1_lines =
   { aaaaaaa = 1;
     bbbbbbbb = 2;
@@ -102,6 +103,7 @@ let x4 =
   )
 
 let x4_line = ~x:1, ~y:2
+
 let x4_pattern
     ( ~aaaaaaaaaaaaaa:a
     , ~bbbbbbbbbbbbbbbb:b

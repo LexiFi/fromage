@@ -6,6 +6,7 @@ let x = function false -> ., function false -> . :: X1, ~(x :> t)
 let x = 1, function false -> . :: X1, 1
 let x = function false -> ., (* c *) function false -> . :: X1, 1 [@attr]
 let f x = function false -> ., function false -> . :: X1, 1
+
 let x =
   let y = 1 in
   function false -> ., function false -> . :: X1, 1
@@ -15,6 +16,7 @@ let x =
 
 let x = [function false -> ., function false -> . :: X1, 1]
 let x = function false -> ., function false -> . :: X1, 1; 2
+
 let x =
       function false -> ., function false -> . :: X1, function false -> .
     :: X2

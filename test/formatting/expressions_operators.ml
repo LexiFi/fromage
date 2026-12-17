@@ -31,6 +31,7 @@ let x1_mixed =
 (* 2. Unary operators. *)
 let x2 = -x + (-1) - (-y) + (-.z) +. (-1.5)
 let x2_bang = !reference_with_a_long_name := !reference_with_a_long_name + 1
+
 let x2_not =
   not
     ( condition_with_a_long_name
@@ -39,6 +40,7 @@ let x2_not =
 
 (* 3. Operators of integers. *)
 let x3 = (a lsl 2) lor (b land 0xff) lxor (c lsr 1) asr d mod e
+
 let x3_long =
     (aaaaaaaaaaaaaaaa lsl 2) lor (bbbbbbbbbbbbbbbbbbbbbbbbb land 0xff)
   lor (ccccccccccccccccccccccc lsr 1)

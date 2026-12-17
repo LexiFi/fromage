@@ -172,6 +172,7 @@ let text t k = get_docstrings (tables t k).floating
 let post_text t k = get_docstrings (tables t k).post
 let pre_extra_text t k = get_docstrings (tables t k).pre_extra
 let post_extra_text t k = get_docstrings (tables t k).post_extra
+
 let has_text t k =
   List.exists (fun doc -> doc.attached <> Info) (tables t k).floating
 

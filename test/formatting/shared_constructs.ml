@@ -488,6 +488,7 @@ class type ct12 =
 type t13 = int
 type t13_equation = t13 = A | B
 type t13_private = private int
+
 type 'a t13_constraint = 'a
   constraint 'a = int
 

@@ -126,6 +126,7 @@ module Safe_string
   struct
     type t = string
     let of_string text = if Spec.valid text then Some text else None
+
     let of_string_exn text =
       match of_string text with
         Some value -> value
@@ -138,6 +139,7 @@ module Safe_string
 module Lident =
   struct
     type t = string
+
     let of_string text =
       let valid_plain name =
           String.length name > 0
@@ -181,6 +183,7 @@ module Lident =
 module Uident =
   struct
     type t = string
+
     let of_string text =
       if
           String.length text > 0
@@ -215,6 +218,7 @@ module Quoted_string_delimiter =
   Safe_string
     ( struct
         let name = "Quoted_string_delimiter"
+
         let valid =
           all
             ( function
@@ -252,6 +256,7 @@ module Integer_digits =
   Safe_string
     ( struct
         let name = "Integer_digits"
+
         let valid text =
             Numeric_text.of_string text <> None
           && not (String.contains text '.') && not (String.contains text '+')
@@ -272,6 +277,7 @@ module Float_digits =
   Safe_string
     ( struct
         let name = "Float_digits"
+
         let valid text =
             Numeric_text.of_string text <> None
           && Integer_digits.of_string text = None
@@ -319,6 +325,7 @@ module Prefixop =
   Safe_string
     ( struct
         let name = "Prefixop"
+
         let valid text =
             text <> "!="
           &&
@@ -338,6 +345,7 @@ module Hashop =
   Safe_string
     ( struct
         let name = "Hashop"
+
         let valid =
           operator_text
             ~prefix:"#" ~first:is_symbolchar_or_hash ~rest:is_symbolchar_or_hash
@@ -348,6 +356,7 @@ module Infixop0 =
   Safe_string
     ( struct
         let name = "Infixop0"
+
         let valid text =
             text = "!="
           ||
@@ -368,6 +377,7 @@ module Infixop1 =
   Safe_string
     ( struct
         let name = "Infixop1"
+
         let valid =
           operator_text
             ~prefix:""
@@ -384,6 +394,7 @@ module Infixop2 =
   Safe_string
     ( struct
         let name = "Infixop2"
+
         let valid text =
             operator_text
               ~prefix:""
@@ -401,6 +412,7 @@ module Infixop3 =
   Safe_string
     ( struct
         let name = "Infixop3"
+
         let valid text =
             List.mem text ["land"; "lor"; "lxor"; "mod"]
           ||
@@ -422,6 +434,7 @@ module Infixop4 =
   Safe_string
     ( struct
         let name = "Infixop4"
+
         let valid text =
             List.mem text ["lsl"; "lsr"; "asr"]
           ||
@@ -434,6 +447,7 @@ module Dotop =
   Safe_string
     ( struct
         let name = "Dotop"
+
         let valid =
           operator_text ~prefix:"" ~first:is_dotsymbolchar ~rest:is_symbolchar
       end
@@ -443,6 +457,7 @@ module Letop =
   Safe_string
     ( struct
         let name = "Letop"
+
         let valid =
           operator_text ~prefix:"let" ~first:is_kwdopchar ~rest:is_dotsymbolchar
       end
@@ -452,6 +467,7 @@ module Andop =
   Safe_string
     ( struct
         let name = "Andop"
+
         let valid =
           operator_text ~prefix:"and" ~first:is_kwdopchar ~rest:is_dotsymbolchar
       end

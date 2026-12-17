@@ -22,12 +22,14 @@ type _ t1_record =
 
 (* 2. [nonrec]. *)
 type nonrec t2 = t2 list
+
 type nonrec t2_long =
   aaaaaaaaaaaaaaaaaaaa -> bbbbbbbbbbbbbbbbbbbbbbbb -> cccccccccccccccccccc
   -> t2_long
 
 (* 3. Extensions of types. *)
 type t3 += A3 | B3 of int
+
 type t3 +=
     Constructor_number_one of aaaaaaaaaaaaaaaaaaaa
   | Constructor_number_two of bbbbbbbbbbbbbbbbbbbbbbbb
@@ -37,6 +39,7 @@ type 'a Module_with_a_long_name.t3 += private Constructor of 'a
 
 (* 4. Class types in type expressions. *)
 type t4 = #c4 list
+
 type 'a t4_long =
   <m : int; n : 'a -> 'a; ..> -> #class_type_with_a_long_name
   -> ('a, 'b) #other_class_type

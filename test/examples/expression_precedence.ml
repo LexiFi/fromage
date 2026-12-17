@@ -14,6 +14,7 @@ let _ = - -1
 let _ = -1 + 2
 let _ = f - 1
 let _ = a || b && c
+
 let _ =
   let x = 1 in
   x; y

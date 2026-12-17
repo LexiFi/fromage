@@ -477,8 +477,8 @@ The layouts which are not decided yet, which may change, are listed in
 layout rules above, and keeps everything else: the tokens, the comments, and
 the blank lines (several blank lines in a row become one, and the blank
 lines at the start of the file are removed, except before a doc comment). It
-adds a blank line after an item on several lines of a structure or a
-signature, except next to a doc comment (checked in the round-trip: a blank
+adds a blank line before and after an item on several lines of a structure
+or a signature, except next to a doc comment (checked in the round-trip: a blank
 line is never removed). The compiler's lexer files a doc comment according
 to the blank lines around it, so the formatter never changes the blank lines
 next to one. The attributes of an

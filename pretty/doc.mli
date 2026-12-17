@@ -89,7 +89,8 @@ module type S =
 
     val items : (t * bool) list -> t
     (** The items of a structure or a signature, as [vertical], with a blank
-      line after an item on several lines (kept when the source has one),
+      line before and after an item on several lines (kept when the source
+      has one),
       except next to the items [adjacent] to the items around them ([true]):
       an ambiguous doc comment documents the items before and after it only
       without blank lines between them; and except next to a doc comment,

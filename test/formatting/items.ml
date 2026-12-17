@@ -3,6 +3,7 @@
 
 (* 1. Extension nodes. *)
 let x3 = [%ext]
+
 let x3_payload =
   [%ext
     function_with_a_long_name

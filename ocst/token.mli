@@ -186,6 +186,7 @@ type +'kind token = {leading : trivia list; kind : 'kind}
 type any_token = any_kind token
 
 val make : 'kind -> 'kind token
+
 val text : [<any_kind] token -> string
 (** The source text of a token, without its leading trivia. *)
 

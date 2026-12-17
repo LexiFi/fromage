@@ -2,6 +2,7 @@
 
 (* 1. Quoted strings. *)
 let x1 = {|a quoted string|}
+
 let x1_id =
   {id|a quoted string with an identifier, which contains |} and "quotes"|id}
 

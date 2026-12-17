@@ -3,6 +3,7 @@
 
 (* 1. Functor applications. *)
 module M1 = F (X)
+
 module M1_long =
   Functor_with_a_long_name
     (Argument_number_one) (Argument_number_two) (Argument_number_three)
@@ -22,6 +23,7 @@ module M1_nested =
 
 (* 2. [module type of]. *)
 module type S2 = module type of M2
+
 module type S2_long =
   module type of
     struct
@@ -31,6 +33,7 @@ module type S2_long =
 
 (* 3. [with type] and [with module]. *)
 module type S3 = S with module M = N
+
 module type S3_long =
   Signature_with_a_long_name
     with module Mmmmmmmmmmmmmmmm = Nnnnnnnnnnnnnnnnnnnnnn
@@ -38,12 +41,14 @@ module type S3_long =
 
 (* 4. [include]. *)
 include F (X)
+
 include
   Functor_with_a_long_name
     (Argument_number_one) (Argument_number_two) (Argument_number_three)
 
 (* 5. First-class modules. *)
 let x5 = (module M : S)
+
 let x5_long =
   ( module Module_with_a_long_name
   : Signature_with_a_long_name with type t = int and type u = string

@@ -20,5 +20,6 @@ let _ = b + function x -> ., function y -> . ** z
 let _ = b ** function x -> ., function y -> . + z
 let _ = f (a, function y -> . ** z)
 let _ = fun x -> function x -> ., function y -> . ** z
+
 let _ =
   a, (* a *) function (* b *) y (* c *) -> (* d *) . (* e *) ** (* f *) z

@@ -84,6 +84,7 @@ class virtual c16 aaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbb =
 
 (* 1. [new] and method calls. *)
 let x1 = new c1
+
 let x1_arguments =
   new class_with_a_long_name
     argument_number_one argument_number_two

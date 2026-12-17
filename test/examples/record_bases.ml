@@ -14,6 +14,7 @@ let [x] : int list = l
 let {x; _} : t = r
 let `A : t = x
 let 'a' .. 'z' : char = c
+
 let _ =
   let* (x : int) = y in
   let* (A | B) = x in

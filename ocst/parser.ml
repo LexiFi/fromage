@@ -178,6 +178,7 @@ module E =
         "functor-result-type" "'->' expects the module type of the result"
 
     let module_type_of = syntax_error "module-type-of" "'type of' expected"
+
     let with_type_definition =
       syntax_error
         "with-type-definition"
@@ -187,11 +188,13 @@ module E =
       syntax_error "constraint-left" "'constraint' expects a type"
 
     let constraint_equal = syntax_error "constraint-equal" "'=' expected"
+
     let constraint_right =
       syntax_error "constraint-right" "'=' in a type constraint expects a type"
 
     (* Signatures. *)
     let signature_item = syntax_error "signature-item" "a signature expects a declaration, such as 'val x : int', 'type t' or 'module M : S'"
+
     let module_name =
       syntax_error
         "module-name" "'module' expects a capitalized identifier or '_'"
@@ -230,6 +233,7 @@ module E =
         "'*' in the arguments of a constructor expects a type"
 
     let gadt_arrow = syntax_error "gadt-arrow" "'->' expected"
+
     let gadt_result =
       syntax_error
         "gadt-result"
@@ -263,6 +267,7 @@ module E =
     let unclosed_object = syntax_error "unclosed-object" "this object expects 'val', 'method', 'inherit', 'initializer', 'constraint' or 'end'"
     let unclosed_self = syntax_error "unclosed-self" "')' expected"
     let method_equal = syntax_error "method-equal" "'=' expected"
+
     let method_body =
       syntax_error "method-body" "'=' in a method expects an expression"
 
@@ -292,15 +297,18 @@ module E =
     (* Let bindings. *)
     let let_type = syntax_error "let-type" "':' in a binding expects a type"
     let let_typed_equal = syntax_error "let-typed-equal" "'=' expected"
+
     let let_value =
       syntax_error "let-value" "'=' in a binding expects an expression"
 
     let let_function_equal = syntax_error "let-function-equal" "'=' expected"
+
     let function_body =
       syntax_error
         "function-body" "'=' in a function definition expects an expression"
 
     let let_pattern_equal = syntax_error "let-pattern-equal" "'=' expected"
+
     let letop_value =
       syntax_error "letop-value" "'=' in a 'let*' binding expects an expression"
 
@@ -330,6 +338,7 @@ module E =
       syntax_error "unclosed-parenthesized-pattern" "')' expected"
 
     let unclosed_newtypes = syntax_error "unclosed-newtypes" "')' expected"
+
     let punned_label_name =
       syntax_error "punned-label-name" "'~(' expects a lowercase identifier"
 
@@ -338,6 +347,7 @@ module E =
 
     (* Expressions. *)
     let cons_rhs = syntax_error "cons-rhs" "'::' expects an expression"
+
     let labelled_expr_alone =
       syntax_error
         "labelled-expr-alone"
@@ -366,6 +376,7 @@ module E =
       syntax_error "assignment-value" "'<-' expects an expression"
 
     let let_body = syntax_error "let-body" "'in' expects an expression"
+
     let hashop_rhs operator =
       syntax_error
         "hashop-rhs" (Printf.sprintf "'%s' expects %s" operator simple_argument)
@@ -384,11 +395,13 @@ module E =
       syntax_error "unclosed-index" (Printf.sprintf "'%s' expected" closing)
 
     let index_expr = syntax_error "index-expr" "an index expects an expression"
+
     let pack_type =
       syntax_error
         "pack-type" "':' in a first-class module expects a module type"
 
     let unclosed_pack = syntax_error "unclosed-pack" "')' expected"
+
     let unclosed_parenthesized_expr =
       syntax_error "unclosed-parenthesized-expr" "')' expected"
 

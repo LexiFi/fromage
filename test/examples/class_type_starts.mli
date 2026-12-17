@@ -13,6 +13,7 @@ class c10 : int list -> c
 class c11 : #c -> object end
 class c12 : (int, string) result -> c
 class c13 : 'a -> c
+
 class c14
   : let open M in
     c
