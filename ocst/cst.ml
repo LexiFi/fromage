@@ -76,8 +76,13 @@ type floating =
 type 'a documented = docstring option * 'a * docstring option
 
 type 'a element =
-  | Item of 'a documented (** [(** doc *) x (** doc *)] *)
+  | Item of 'a documented * [`SEMISEMI] tok option
+  (** [(** doc *) x (** doc *)], or [(** doc *) x (** doc *) ;;] in a
+      structure or a signature: [;;] ends the item right before it *)
   | Floating of floating (** [(** text *)] *)
+  | Semisemi of [`SEMISEMI] tok
+  (** [;;] in a structure or a signature, not right after an item: at the
+      start, after another [;;] or after a floating doc comment *)
 
 (** The doc comments before [and], in a group of items: the doc comment of
     the previous item, floating doc comments, and the doc comment of the next
@@ -721,7 +726,6 @@ and signature_item =
       * class_type_declaration_body class_info and_list (** [class type c = object end and d = object end and ...] *)
   | Sig_attribute of attribute (** [[@@@attr]] *)
   | Sig_extension of extension * attribute list (** [[%%ext]] *)
-  | Sig_semisemi of [`SEMISEMI] tok (** [;;] *)
 
 and structure = structure_item element list
 and structure_item =
@@ -746,7 +750,6 @@ and structure_item =
   | Str_include of module_expr include_infos (** [include M] *)
   | Str_attribute of attribute (** [[@@@attr]] *)
   | Str_extension of extension * attribute list (** [[%%ext]] *)
-  | Str_semisemi of [`SEMISEMI] tok (** [;;] *)
 
 (** [val x : t] or [external x : t = "x" "y" ...] *)
 and value_description =

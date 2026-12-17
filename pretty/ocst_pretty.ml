@@ -18,14 +18,26 @@ module Make (Config : Doc.CONFIG) =
 
     let floating = function Text value | Ambiguous value -> tok value
 
-    let documented print ((pre, value, post) : _ documented) =
+    (** An item with its doc comments, and with the [;;] which ends it, if
+        any, as [in] after [let]: after the item on one line, and after its
+        doc comment, or else on the next line. *)
+    let documented ?end_ print ((pre, value, post) : _ documented) =
       let value = print value in
       let value =
-        match pre with
-          None -> value
-        | Some doc -> tok doc +| value
+        match end_ with
+        | None -> with_info value post
+        | Some end_ ->
+            let end_ = tok end_ in
+            let on_one_line =
+              match post with
+              | None -> flat value ++ end_
+              | Some _ -> with_info (flat value) post +- end_
+            in
+            on_one_line <|> (with_info value post +| end_)
       in
-      with_info value post
+      match pre with
+        None -> value
+      | Some doc -> tok doc +| value
 
     (** The elements of a block, one per line; as [D.items] for the [items]
         of a structure or a signature. *)
@@ -33,9 +45,10 @@ module Make (Config : Doc.CONFIG) =
       let values =
         List.map
           ( function
-            | Item value -> documented print value, false
+            | Item (value, end_) -> documented ?end_ print value, false
             | Floating (Ambiguous _ as value) -> floating value, true
             | Floating (Text _ as value) -> floating value, false
+            | Semisemi value -> tok value, false
           )
           values
       in
@@ -1782,7 +1795,6 @@ module Make (Config : Doc.CONFIG) =
       | Sig_attribute value -> attribute value
       | Sig_extension (value, post_attributes) ->
           item_attributes (extension value) post_attributes
-      | Sig_semisemi value -> tok value
 
     and structure items = elements ~items:true structure_item items
 
@@ -1821,7 +1833,6 @@ module Make (Config : Doc.CONFIG) =
       | Str_attribute value -> attribute value
       | Str_extension (value, post_attributes) ->
           item_attributes (extension value) post_attributes
-      | Str_semisemi value -> tok value
 
     and value_description
         ( (keyword_, ext, name, colon, typ, primitives, post_attributes)

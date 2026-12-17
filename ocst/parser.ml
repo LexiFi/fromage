@@ -824,7 +824,7 @@ let items
     in
     let finish previous post elements =
       match previous with
-      | Some (_, pre, item) -> Item (pre, item, post) :: elements
+      | Some (_, pre, item) -> Item ((pre, item, post), None) :: elements
       | None -> elements
     in
     let floating values elements =
@@ -883,6 +883,26 @@ let items
           loop ~first:false (Some (claim, pre, item)) elements
     in
     loop ~first:true None []
+
+(* The items of a structure or a signature, from [items] with their [;;]
+   ([Either.Right]): a [;;] right after an item ends it. *)
+let ended state values =
+  let rec loop =
+    function
+    | [] -> []
+    |   Item ((pre, Either.Left item, post), _)
+      :: Item ((_, Either.Right end_, _), _) :: rest
+    -> Item ((pre, item, post), Some end_) :: loop rest
+    | Item ((pre, Either.Left item, post), _) :: rest ->
+        Item ((pre, item, post), None) :: loop rest
+    | Item ((_, Either.Right end_, _), _) :: rest -> Semisemi end_ :: loop rest
+    | Floating value :: rest -> Floating value :: loop rest
+    | Semisemi _ :: _ ->
+        ( raise (internal_failure state "a [;;] not parsed as an item")
+          [@coverage off]
+        )
+  in
+  loop values
 
 (* An item alone, such as [let module M = N in e], with its doc comments. *)
 let documented state claim parse =
@@ -2326,18 +2346,31 @@ and type_constraint_clause state : type_constraint_clause =
 (* {2 Signatures} *)
 
 and signature state =
-  items
-    state ~starts:starts_signature_item
-    ( fun state ->
-        if starts_signature_item (next state) then
-          let claim =
+  ended
+    state
+    ( items
+        state ~starts:starts_signature_item
+        ( fun state ->
             match next state with
-            | `LBRACKETATATAT -> Marked
-            | `SEMISEMI -> Undocumented
-            | _ -> Documented
-          in
-          Some (Claim_first (claim, signature_item))
-        else None
+            | `SEMISEMI ->
+                Some
+                  ( Claim_first
+                      ( Undocumented
+                      , fun state -> Either.Right (token state `SEMISEMI)
+                      )
+                  )
+            | kind when starts_signature_item kind ->
+                let claim =
+                  match kind with
+                  | `LBRACKETATATAT -> Marked
+                  | _ -> Documented
+                in
+                Some
+                  ( Claim_first
+                      (claim, fun state -> Either.Left (signature_item state))
+                  )
+            | _ -> None
+        )
     )
 
 and signature_item state =
@@ -2433,10 +2466,9 @@ and signature_item state =
         in
         Sig_class (class_, ext_attributes, descriptions)
   | `LBRACKETATATAT -> Sig_attribute (floating_attribute state)
-  | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _ ->
+  | _ (* [[%%ext]], checked by the caller *) ->
       let extension = item_extension state in
       Sig_extension (extension, post_item_attributes state)
-  | _ (* [;;], checked by the caller *) -> Sig_semisemi (token state `SEMISEMI)
 
 (* Whether type declarations are substitutions [type t := u]. The groups are
    checked by [type_item]. *)
@@ -3806,7 +3838,7 @@ and structure state =
           ( claim
           , fun state ->
               let item = parse state in
-              expression := false; item
+              expression := false; Either.Left item
           )
       )
   in
@@ -3816,31 +3848,36 @@ and structure state =
   in
   (* After [;;], as [items] calls it. *)
   let starts kind = starts_structure_item kind || starts_expr kind in
-  items
-    state ~starts
-    ( fun state ->
-        match next state with
-        | `SEMISEMI ->
-            Some
-              ( Claim_first
-                  ( Undocumented
-                  , fun state ->
-                      expression := true; Str_semisemi (token state `SEMISEMI)
+  ended
+    state
+    ( items
+        state ~starts
+        ( fun state ->
+            match next state with
+            | `SEMISEMI ->
+                Some
+                  ( Claim_first
+                      ( Undocumented
+                      , fun state ->
+                          expression := true;
+                          Either.Right (token state `SEMISEMI)
+                      )
                   )
-              )
-        | `LET when !expression ->
-            Some
-              ( Claim_after
-                  ( fun start state ->
-                      let item = let_item_or_expression start state in
-                      expression := false; item
+            | `LET when !expression ->
+                Some
+                  ( Claim_after
+                      ( fun start state ->
+                          let item = let_item_or_expression start state in
+                          expression := false; Either.Left item
+                      )
                   )
-              )
-        | `LBRACKETATATAT -> item Marked structure_item
-        | kind when starts_structure_item kind -> item Documented structure_item
-        | kind when !expression && starts_expr kind ->
-            item Marked structure_expression
-        | _ -> None
+            | `LBRACKETATATAT -> item Marked structure_item
+            | kind when starts_structure_item kind ->
+                item Documented structure_item
+            | kind when !expression && starts_expr kind ->
+                item Marked structure_expression
+            | _ -> None
+        )
     )
 
 (* Where an expression may start a structure item: [let] starts bindings,

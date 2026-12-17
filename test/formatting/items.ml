@@ -27,14 +27,14 @@ let x3_match =
 [%%ext let x = 1]
 
 (* 2. Top-level expressions and [;;]. *)
-let () = ()
-;;
+let () = ();;
 
 function_with_a_long_name
   argument_number_one argument_number_two
   argument_number_three argument_number_four
 
 ;;
+
 print_endline "done"
 
 (* 3. Doc comments. *)

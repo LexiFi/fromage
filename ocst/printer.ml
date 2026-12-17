@@ -44,8 +44,10 @@ let documented print emit ((pre, value, post) : _ documented) =
 let elements print emit values =
   List.iter
     ( function
-        Item value -> documented print emit value
+        Item (value, end_) ->
+          documented print emit value; option token emit end_
       | Floating value -> floating emit value
+      | Semisemi value -> token emit value
     )
     values
 
@@ -1085,7 +1087,6 @@ and signature_item emit =
   | Sig_attribute value -> attribute emit value
   | Sig_extension (value, post_attributes) ->
       extension emit value; attributes emit post_attributes
-  | Sig_semisemi value -> token emit value
 
 and structure emit items = elements structure_item emit items
 
@@ -1120,7 +1121,6 @@ and structure_item emit =
   | Str_attribute value -> attribute emit value
   | Str_extension (value, post_attributes) ->
       extension emit value; attributes emit post_attributes
-  | Str_semisemi value -> token emit value
 
 and value_description
     emit

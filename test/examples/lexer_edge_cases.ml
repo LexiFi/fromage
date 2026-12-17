@@ -49,8 +49,7 @@ let _ =
     method copy = {<x = 2>}
   end
 
-let _ = 1 :: []; ()
-;;
+let _ = 1 :: []; ();;
 # 42 "renamed.ml"
 let after_directive = 0
 let _ = x#method_call

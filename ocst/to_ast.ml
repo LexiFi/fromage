@@ -763,8 +763,8 @@ let class_parameters cursor element value =
 
    [text_str], [extra_str] and their equivalents for signatures and classes:
    the floating doc comments are text items, in source order. [item] converts
-   an item, or returns [None] for [;;]; the items which [claims] take the
-   ambiguous doc comments around them. *)
+   an item; the items which [claims] take the ambiguous doc comments around
+   them, and those before a [;;] after them, if any. *)
 
 let elements cursor ~claims text item (values : _ Cst.element list) =
   (* The floating doc comments before each item, and after it. *)
@@ -782,8 +782,12 @@ let elements cursor ~claims text item (values : _ Cst.element list) =
         let values, rest = floating values in
         List.iter (skip_floating cursor) values;
         text (texts cursor values) @ loop values rest
-    | Cst.Item ((pre, value, post) as documented) :: rest ->
-        let after, _ = floating rest in
+    | Cst.Item (((pre, value, post) as documented), end_) :: rest ->
+        let after =
+          match end_ with
+          | None -> fst (floating rest)
+          | Some _ -> []
+        in
         cursor.docs <-
           ( if claims value then item_docs cursor ~before ~after documented
             else Docstrings.empty_docs
@@ -793,7 +797,9 @@ let elements cursor ~claims text item (values : _ Cst.element list) =
         let item = item value in
         cursor.docs <- Docstrings.empty_docs;
         skip_docs cursor post;
-        Option.to_list item @ loop [] rest
+        Option.iter (skip cursor) end_;
+        item :: loop [] rest
+    | Cst.Semisemi token :: rest -> skip cursor token; loop [] rest
   in
   loop [] values
 
@@ -1762,10 +1768,7 @@ and class_signature cursor ({node; attributes = values} : Cst.class_signature) =
                         | None -> Typ.mk ~loc:(ghost (here cursor)) Ptyp_any
                       in
                       let field field =
-                        Some
-                          ( build
-                              cursor (fun () -> class_sig_field cursor field)
-                          )
+                        build cursor (fun () -> class_sig_field cursor field)
                       in
                       let claims =
                         function
@@ -3120,7 +3123,7 @@ and class_structure cursor ((self, fields) : Cst.class_structure) =
                 value
           )
   in
-  let field field = Some (build cursor (fun () -> class_field cursor field)) in
+  let field field = build cursor (fun () -> class_field cursor field) in
   let claims =
     function
       Cst.Cf_attribute _ -> false
@@ -3448,35 +3451,34 @@ and item_extension cursor value post_attributes =
   in
   value, Docstrings.add_docs_attrs docs attrs, loc
 
-(* A structure item, or [None] for [;;]. *)
+(* A structure item. *)
 and structure_item cursor (item : Cst.structure_item) =
   (* An item converted by [f], which returns the item, its extension and its
      location. *)
   let wrap f make =
     let value, ext, loc = f () in
-    Some (wrap_str ~loc (make value) ext)
+    wrap_str ~loc (make value) ext
   in
   (* An item whose location is the span of [f]. *)
   let spanned f make =
     let (ext, value), loc = located cursor f in
-    Some (wrap_str ~loc (make value) ext)
+    wrap_str ~loc (make value) ext
   in
   match item with
   | Str_eval (value, post_attributes) ->
       let value = expr cursor value in
-      Some (mkstrexp value (attributes cursor post_attributes))
+      mkstrexp value (attributes cursor post_attributes)
   | Str_value bindings ->
       let (flag, ext, bindings), loc =
         located cursor (fun () -> let_bindings cursor ~docs:true bindings)
       in
       (* [val_of_let_bindings]: the extension wrapper is ghost. *)
       let item = Str.mk ~loc (Pstr_value (flag, bindings)) in
-      Some
-        begin match ext with
-        | None -> item
-        | Some id ->
-            Str.mk ~loc:(ghost loc) (Pstr_extension ((id, PStr [item]), []))
-        end
+      begin match ext with
+      | None -> item
+      | Some id ->
+          Str.mk ~loc:(ghost loc) (Pstr_extension ((id, PStr [item]), []))
+      end
   | Str_primitive value ->
       wrap
         (fun () -> value_description cursor value)
@@ -3544,11 +3546,10 @@ and structure_item cursor (item : Cst.structure_item) =
         (fun value -> Pstr_include value)
   | Str_attribute value ->
       let value, loc = located cursor (fun () -> attribute cursor value) in
-      Some (Str.mk ~loc (Pstr_attribute value))
+      Str.mk ~loc (Pstr_attribute value)
   | Str_extension (value, post_attributes) ->
       let value, attrs, loc = item_extension cursor value post_attributes in
-      Some (Str.mk ~loc (Pstr_extension (value, attrs)))
-  | Str_semisemi token -> skip cursor token; None
+      Str.mk ~loc (Pstr_extension (value, attrs))
 
 (* A structure item alone, with its doc comments ([let module M = N in e]). *)
 and documented_item
@@ -3556,18 +3557,18 @@ and documented_item
   =
     cursor.docs <- item_docs cursor ~before:[] ~after:[] item;
     skip_docs cursor pre;
-    let value = Option.get (structure_item cursor value) in
+    let value = structure_item cursor value in
     cursor.docs <- Docstrings.empty_docs; skip_docs cursor post; value
 
-(* A signature item, or [None] for [;;]. *)
+(* A signature item. *)
 and signature_item cursor (item : Cst.signature_item) =
   let wrap f make =
     let value, ext, loc = f () in
-    Some (wrap_sig ~loc (make value) ext)
+    wrap_sig ~loc (make value) ext
   in
   let spanned f make =
     let (ext, value), loc = located cursor f in
-    Some (wrap_sig ~loc (make value) ext)
+    wrap_sig ~loc (make value) ext
   in
   match item with
   | Sig_value value ->
@@ -3670,16 +3671,15 @@ and signature_item cursor (item : Cst.signature_item) =
         (fun declarations -> Psig_class_type declarations)
   | Sig_attribute value ->
       let value, loc = located cursor (fun () -> attribute cursor value) in
-      Some (Sig.mk ~loc (Psig_attribute value))
+      Sig.mk ~loc (Psig_attribute value)
   | Sig_extension (value, post_attributes) ->
       let value, attrs, loc = item_extension cursor value post_attributes in
-      Some (Sig.mk ~loc (Psig_extension (value, attrs)))
-  | Sig_semisemi token -> skip cursor token; None
+      Sig.mk ~loc (Psig_extension (value, attrs))
 
 and signature cursor items =
   let claims =
     function
-      Cst.Sig_attribute _ | Sig_semisemi _ -> false
+      Cst.Sig_attribute _ -> false
     | _ -> true
   in
   elements cursor ~claims Sig.text (signature_item cursor) items
@@ -3687,7 +3687,7 @@ and signature cursor items =
 and structure cursor items =
   let claims =
     function
-      Cst.Str_eval _ | Str_attribute _ | Str_semisemi _ -> false
+      Cst.Str_eval _ | Str_attribute _ -> false
     | _ -> true
   in
   elements cursor ~claims Str.text (structure_item cursor) items

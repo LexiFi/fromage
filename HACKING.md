@@ -479,7 +479,11 @@ the blank lines (several blank lines in a row become one, and the blank
 lines at the start of the file are removed, except before a doc comment). It
 adds a blank line before and after an item on several lines of a structure
 or a signature, except next to a doc comment (checked in the round-trip: a blank
-line is never removed). The compiler's lexer files a doc comment according
+line is never removed). A `;;` is part of the item it ends (in the CST, the
+`;;` of an `Item`; the others, after nothing or after another `;;`, are
+`Semisemi` elements), as `in` after `let`: after the item on one line and
+after its doc comment, or else on the next line; the item is on several
+lines when it is with its `;;`. The compiler's lexer files a doc comment according
 to the blank lines around it, so the formatter never changes the blank lines
 next to one. The attributes of an
 item (`[@@...]`) or of a node (`e [@attr]`) are on its line when both fit,
