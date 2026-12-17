@@ -49,8 +49,7 @@ let () =
       )
     and+ debug =
       Arg.(
-        value
-      & flag
+        value & flag
       & info
           ["debug"]
           ~doc:

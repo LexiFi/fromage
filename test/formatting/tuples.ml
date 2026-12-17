@@ -9,13 +9,7 @@ let tuple =
 let f =
   function
   | Exp_for
-      ( for_
-      , ext
-      , index
-      , equal
-      , start
-      , direction
-      , stop
+      ( for_, ext, index, equal, start, direction, stop
       , { left = do_;
 
           content = body;
@@ -46,8 +40,7 @@ let leading_bracket =
 let leading_chain =
   (   aaaaaaaaaaaaaaaaaaaa + bbbbbbbbbbbbbbbbbbbbbbbbbb
     + cccccccccccccccccccccccccccccc
-  , dddddddddddddddd
-  , e
+  , dddddddddddddddd, e
   )
 
 (* 4. An element on several lines: after [, ] on its line. *)

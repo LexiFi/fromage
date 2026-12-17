@@ -91,19 +91,22 @@ module Make (D : Doc.S)
       val operator_chain_complex :
         ?in_bracket:bool
         -> Operator_classification.t -> t * force_complex:bool
-        -> ([<operator_kind | `COMMA] Token.token * t * force_complex:bool) list
+        ->
+        ( [<operator_kind | `COMMA | `BAR] Token.token * t * force_complex:bool
+        ) list
         -> t
       (** [operator_chain], with operands which are complex when
         [force_complex]: on lines of their own when the operands are not all
         on one line, as in [Doc.pack_list_isolating_complex]. For the
         elements of a tuple type, which are laid out as the operands of [*],
         and of a tuple, the operands of [,], which is glued to the operand
-        before it on its line: [a, b], then [, c]. *)
+        before it on its line: [a, b], then [, c]. The alternatives of an
+        or-pattern are the operands of [|]. *)
 
       val operator_chain :
         ?in_bracket:bool
         -> Operator_classification.t -> t
-        -> ([<operator_kind] Token.token * t) list
+        -> ([<operator_kind | `BAR] Token.token * t) list
         -> t
       (** [operator_chain kind first rest]: a chain of binary operators of
       [kind] and of the same precedence, nested in one another, as

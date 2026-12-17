@@ -402,7 +402,10 @@ they are shown (in `test/formatting/`).
   `  + b`, then `  )`; `& info`, then `    arguments`): it is in the column
   it would have on the next line, so its layout does not change. Not after
   a longer operator (`&&`, `::`, `<>`), where it would be 1 column further,
-  nor after `|>`, whose operand is not indented. An element of a list or an array
+  nor after `|>`, whose operand is not indented. The operands are packed,
+  an operand on several lines on lines of its own, the others as many per
+  line as fit before and after it (`a + b`, then `+ f`, then `    x`, then
+  `+ c + d`). An element of a list or an array
   (`[ a + b; c ]`) does not own the bracket: it is laid out as outside
   a bracket, `[   a`, then `  + b` (`tuples.ml`). The kind of an
   operator comes from its text: a table of the usual ones, else the
@@ -450,6 +453,12 @@ they are shown (in `test/formatting/`).
   `  * c` in parentheses, and an element on several lines after `* `
   (below). The arguments of a constructor (`C of a * b`, `C : a * b -> t`)
   too (`tuple_types.mli`).
+- The or-pattern which is the whole pattern of a case has its bars in the
+  column of the bars of the cases, its alternatives packed, and `->` in
+  that column too: `| A | B`, then `| C`, then `-> e`. Elsewhere (in
+  parentheses, under `as`), an or-pattern is a chain of `|`, a symmetric
+  operator: `( A | B` then `| C`. Nesting is shown by writing the
+  parentheses (`patterns.ml`).
 - So is a tuple, expression or pattern, with `,` as the operator: glued to
   the element before it on its line (`a, b`), and starting the next lines,
   `    a, b` then `  , c`, or `( a, b` then `, c` in a bracket. A labelled

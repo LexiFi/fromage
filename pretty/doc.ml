@@ -512,7 +512,7 @@ module Make (Config : CONFIG) : S =
           binds =
             begin match token.kind with
             | `FUN | `FUNCTION | `MATCH | `TRY
-              | `LET | `LETOP _ | `FOR | `FUNCTOR
+            | `LET | `LETOP _ | `FOR | `FUNCTOR
             -> true
             | _ -> false
             end

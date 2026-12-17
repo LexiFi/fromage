@@ -372,7 +372,7 @@ let mkuminus ~sloc ~oploc name (argument : expression) =
 let mkuplus ~sloc ~oploc name (argument : expression) =
   match name, argument.pexp_desc, argument.pexp_attributes with
   | "+", Pexp_constant {pconst_desc = Pconst_integer _ as desc; _}, []
-    | ("+" | "+."), Pexp_constant {pconst_desc = Pconst_float _ as desc; _}, []
+  | ("+" | "+."), Pexp_constant {pconst_desc = Pconst_float _ as desc; _}, []
   -> Pexp_constant (Const.mk ~loc:sloc desc)
   | _ -> Pexp_apply (mkexpvar ~loc:oploc ("~" ^ name), [Nolabel, argument])
 
@@ -673,8 +673,7 @@ let string_constant (literal : Token.string_literal) (loc : Location.t) =
   let content_start = advance loc.loc_start opening in
   let content_end = advance content_start literal.contents in
   Pconst_string
-    ( literal.value
-    , make_loc (content_start, content_end)
+    ( literal.value, make_loc (content_start, content_end)
     , Option.map
         ( fun delimiter ->
             normalize (Token.Quoted_string_delimiter.to_string delimiter)
@@ -1414,8 +1413,7 @@ and exception_declaration
           Te.mk_exception
             ~attrs ~loc
             (Te.decl name ~vars ~args ?res ~attrs:(attrs1 @ attrs2) ~loc ~docs)
-        , ext
-        , item_loc
+        , ext, item_loc
     | Ext_rebind (name, equal, path, values) ->
         let name = constr_ident cursor name in
         let path =
@@ -1430,8 +1428,7 @@ and exception_declaration
           Te.mk_exception
             ~attrs ~loc
             (Te.rebind name path ~attrs:(attrs1 @ attrs2) ~loc ~docs)
-        , ext
-        , loc
+        , ext, loc
 
 (* [value_description] and [primitive_declaration]. *)
 and value_description
@@ -2290,8 +2287,7 @@ and record_field cursor ((label, constraint_, value) : Cst.record_field) =
   let constraint_loc, label, value =
     match value, constraint_ with
     | None, _ ->
-          loc
-        , {label with loc = ghost label.loc}
+          loc, {label with loc = ghost label.loc}
         , Exp.mk
             ~loc:label.loc
             ( Pexp_ident

@@ -83,9 +83,11 @@ module Make (D : Doc.S) =
         and glued =
           List.exists
             ( fun (operator, _, ~force_complex:_) ->
-                match (operator.Token.kind :> [operator_kind | `COMMA]) with
+                match
+                  (operator.Token.kind :> [operator_kind | `COMMA | `BAR])
+                with
                 | `COMMA -> true
-                | #operator_kind -> false
+                | `BAR | #operator_kind -> false
             )
             rest
         and widths =
@@ -113,24 +115,6 @@ module Make (D : Doc.S) =
               | Left_into_right -> 2, 0
               | Right_into_left -> 0, 2
             in
-            (* All the operands on one line: as many per line as fit. In a
-             bracket, the next lines [first_indent] columns before the first
-             operand, as in [lines]: [( a + b], then [+ c]. *)
-            let packed first =
-              pack_list_isolating_complex
-                ~glued ~indent:(if in_bracket then -first_indent else 0)
-                ( List.map2
-                    (fun value force_complex -> value, ~force_complex)
-                    (flat first :: List.map one_line rest) complex
-                )
-            in
-            let packed =
-              if in_bracket || first_indent = 0 then packed first
-              else
-                (* On several lines, the first operand indented as in [lines],
-                 also after [( ]: [(   a], then [+ b]. *)
-                flat (packed first) <|> packed (shifted ~mid_line:true first)
-            in
             (* An operator starting its line, before an operand on several
              lines: on the line of an operator of one character, where the
              operand would be on the next line ([* ( a], then [  * b], then
@@ -143,6 +127,25 @@ module Make (D : Doc.S) =
                 else below ~indent:operand_indent operator operand
             in
             let parts = List.map2 part widths rest in
+            (* The operands packed: as many per line as fit, an operand on
+             several lines on lines of its own. In a bracket, the next lines
+             [first_indent] columns before the first operand, as in [lines]:
+             [( a + b], then [+ c]. *)
+            let packed first =
+              pack_list_isolating_complex
+                ~glued ~indent:(if in_bracket then -first_indent else 0)
+                ( List.map2
+                    (fun value force_complex -> value, ~force_complex)
+                    (first :: parts) complex
+                )
+            in
+            let packed =
+              if in_bracket || first_indent = 0 then packed first
+              else
+                (* On several lines, the first operand indented as in [lines],
+                 also after [( ]: [(   a], then [+ b]. *)
+                flat (packed first) <|> packed (shifted ~mid_line:true first)
+            in
             let lines =
               if in_bracket then
                 (* The first operand where the content of the bracket starts,

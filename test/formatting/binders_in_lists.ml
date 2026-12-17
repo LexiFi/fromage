@@ -117,7 +117,7 @@ let x7 =
 let x8 =
   function
     A | B | C (x, y) | D {f; g} | E (Some (_, z))
-    | F | G | H | I | J | K | L | M
+  | F | G | H | I | J | K | L | M
   -> 0
   | _ -> 1
 

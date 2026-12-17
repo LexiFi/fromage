@@ -75,3 +75,62 @@ let f7 =
   | `Constructor
       (aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb, ccccccccccccccccccccccc)
   -> 3
+
+(* 8. Or-patterns on several lines. The whole pattern of a case: its bars in
+   the column of the bars of the cases, the alternatives packed, an
+   alternative on several lines on lines of its own, and [->] in the column
+   of the bars. Elsewhere (in parentheses, under [as]), [|] is laid out as a
+   symmetric operator (expressions_operators.ml): to show that alternatives
+   are nested, write the parentheses. *)
+let f8 =
+  function
+    Aaaaaaaaaaaaaaaaaaaaa | Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  | Cccccccccccccccccccccccccc | Ddddddddddddddddd | Eeeeeeeeeeeeeeeeeeeeeeeeee
+  -> 1
+
+let f8_long =
+  match x with
+    Constructor
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
+      )
+  | Constructor
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
+      )
+  -> 1
+  | _ -> 2
+
+let f8_bar =
+  match x with
+  | Constructor
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
+      )
+  | Constructor
+      ( aaaaaaaaaaaaaaaa, bbbbbbbbbbbbbbbbbbbbbbbbb
+      , ccccccccccccccccccccccc, dddddddddddddddddd, e
+      )
+  -> 1
+  | _ -> 2
+
+let f8_guard =
+  match x with
+  | Aaaaaaaaaaaaaaaaaaaaa | Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+  | Cccccccccccccccccccccccccc | Ddddddddddddddddd | Eeeeeeeeeeeeeeeeeeeeeeeeee
+    when condition_with_a_long_name x
+  -> 1
+  | _ -> 2
+
+let f8_nested =
+  match x with
+  | ( Aaaaaaaaaaaaaaaaaaaaa | Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+    | Cccccccccccccccccccccccccc | Ddddddddddddddddd
+    )
+    as x
+  -> 1
+  | Eeeeeeeeee
+  | ( Fffffffffffffffffffffffff
+    | Gggggggggggggggggggggggggggggggggg | Hhhhhhhhhhhhhhhhhhhhhh
+    )
+  -> 2

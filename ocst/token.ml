@@ -254,8 +254,7 @@ module Integer_digits =
         let name = "Integer_digits"
         let valid text =
             Numeric_text.of_string text <> None
-          && not (String.contains text '.')
-          && not (String.contains text '+')
+          && not (String.contains text '.') && not (String.contains text '+')
           && not (String.contains text '-')
           &&
             ( is_hex text
@@ -291,7 +290,7 @@ module Symbol =
 let is_symbolchar =
   function
   | '!' | '$' | '%' | '&' | '*' | '+' | '-' | '.' | '/'
-    | ':' | '<' | '=' | '>' | '?' | '@' | '^' | '|' | '~'
+  | ':' | '<' | '=' | '>' | '?' | '@' | '^' | '|' | '~'
   -> true
   | _ -> false
 
@@ -642,7 +641,7 @@ let kind_text : any_kind -> string =
   | `QUESTION -> "?"
   | `STAR -> "*"
   | `PREFIXOP op | `HASHOP op | `INFIXOP0 op | `INFIXOP1 op
-    | `INFIXOP2 op | `INFIXOP3 op | `INFIXOP4 op | `LETOP op | `ANDOP op
+  | `INFIXOP2 op | `INFIXOP3 op | `INFIXOP4 op | `LETOP op | `ANDOP op
   -> op
   | `DOTOP op -> "." ^ op
   | `DOCSTRING text -> text
@@ -661,7 +660,7 @@ let description token =
   | `CHAR _ -> "character literal"
   | `QUOTED_STRING_EXPR _ | `QUOTED_STRING_ITEM _ -> "quoted extension"
   | `PREFIXOP _ | `HASHOP _ | `INFIXOP0 _ | `INFIXOP1 _ | `INFIXOP2 _
-    | `INFIXOP3 _ | `INFIXOP4 _ | `LETOP _ | `ANDOP _ | `DOTOP _
+  | `INFIXOP3 _ | `INFIXOP4 _ | `LETOP _ | `ANDOP _ | `DOTOP _
   -> Printf.sprintf "operator '%s'" (text token)
   | `DOCSTRING _ -> "doc comment"
   | `ERROR _ -> "lexical error"

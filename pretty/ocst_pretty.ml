@@ -278,7 +278,31 @@ module Make (Config : Doc.CONFIG) =
           guarded (tok question +- nest 2 (pattern value)) (guard_expr guard)
 
     (** [p when e]. *)
-    and guarded_pattern value guard = guarded (pattern value) (guard_expr guard)
+    and guarded_pattern value guard =
+      guarded (case_pattern value) (guard_expr guard)
+
+    (** The pattern of a case, 2 columns after its bar: an or-pattern which is
+      the whole pattern has its bars in the column of the bars of the cases,
+      as many alternatives per line as fit, an alternative on several lines
+      on lines of its own: [| A | B], then [| C], then [-> e]. Elsewhere (in
+      parentheses, under [as]), an or-pattern is a chain of operators. *)
+    and case_pattern (value : pattern) =
+      match value with
+      | {node = Pat_or _; attributes = []} ->
+          let first, rest = or_patterns value in
+          pack_list_isolating_multiline
+            ~indent:(-2)
+            ( first
+            ::
+              List.map
+                ( fun (bar, value) ->
+                    (* On several lines, where it would be on the next line:
+                        [shifted], which is wider on one line. *)
+                    inline (tok bar) (flat value) <|> (tok bar +- shifted value)
+                )
+                rest
+            )
+      | value -> pattern value
 
     and guard_expr guard =
       Option.map (fun (when_, guard) -> when_, expr guard) guard
@@ -566,24 +590,14 @@ module Make (Config : Doc.CONFIG) =
       | {node; attributes = []} -> pattern_node ~in_bracket:true node
       | value -> pattern value
 
+    (** The alternatives of an or-pattern: the first one, then each bar and
+      the alternative after it. *)
     and or_patterns (value : pattern) =
       match value with
       | {node = Pat_or (left, bar, right); attributes = []} ->
-          or_patterns left @ [tok bar +- pattern right]
-      | _ -> [pattern value]
-
-    (** The alternatives of an or-pattern, as many per line as fit, an
-      alternative on several lines on lines of its own: the lines after the
-      first one are [shift] columns to the right of it. *)
-    and or_pattern_lines ~shift (value : pattern) =
-      pack_list_isolating_multiline ~indent:shift (or_patterns value)
-
-    (** A pattern after a bar or a parenthesis, aligned with
-      the other alternatives of an or-pattern. *)
-    and shifted_pattern (value : pattern) =
-      match value with
-      | {node = Pat_or _; attributes = []} -> or_pattern_lines ~shift:(-2) value
-      | _ -> bracket_pattern value
+          let first, rest = or_patterns left in
+          first, rest @ [bar, pattern right]
+      | _ -> pattern value, []
 
     (** As [cons_operands], for a pattern. *)
     and cons_patterns left cons right =
@@ -643,7 +657,11 @@ module Make (Config : Doc.CONFIG) =
       | Pat_record value -> record_pattern value
       | Pat_array value -> array_literal pattern value
       | Pat_list value -> list_literal pattern value
-      | Pat_or _ -> or_pattern_lines ~shift:0 {node; attributes = []}
+      | Pat_or _ ->
+          (* The alternatives as the operands of [|], a symmetric operator:
+             [| b] starts its line. *)
+          let first, rest = or_patterns {node; attributes = []} in
+          operator_chain ~in_bracket Symmetric first rest
       | Pat_cons (left, cons, right) ->
           let first, rest = cons_patterns left cons right in
           operator_chain ~in_bracket (operator_kind cons) first rest
@@ -663,7 +681,7 @@ module Make (Config : Doc.CONFIG) =
       | Pat_extension value -> extension value
       | Pat_open (path, dot, value) ->
           module_path path ++ tok dot ++ glued_pattern value
-      | Pat_paren value -> paren shifted_pattern value
+      | Pat_paren value -> paren bracket_pattern value
 
     and record_pattern ?inline {left; content = fields, wildcard; right} =
       let suffix =
@@ -679,7 +697,7 @@ module Make (Config : Doc.CONFIG) =
     and glued_pattern (value : pattern) =
       match value with
       | {node = Pat_paren value; attributes = []} ->
-          paren ~inline:false shifted_pattern value
+          paren ~inline:false bracket_pattern value
       | {node = Pat_list value; attributes = []} ->
           list_literal ~inline:false pattern value
       | {node = Pat_record value; attributes = []} ->
@@ -1886,8 +1904,7 @@ module Make (Config : Doc.CONFIG) =
           begin match constructors with
           | Constructors_empty bar -> equation, words, tok bar
           | Constructors values ->
-              ( equation
-              , words
+              ( equation, words
               , pack_list_isolating_multiline
                   ~indent:0
                   ( cases

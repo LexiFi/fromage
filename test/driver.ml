@@ -198,9 +198,7 @@ let mutants ?(extra = No_extra) sentence =
                   let token = separated doc token in
                   previous := Some token; [doc; token]
               )
-            |> List.concat
-            |> Array.of_list
-            |> source
+            |> List.concat |> Array.of_list |> source
           in
             ( if all then
                 List.map
@@ -560,8 +558,7 @@ let () =
         "Check only the mutants of the sentences, which another rule checks."
     and+ sentences =
       Arg.(
-        value
-      & opt (some file) None
+        value & opt (some file) None
       & info
           ["sentences"] ~docv:"FILE"
           ~doc:
@@ -580,8 +577,7 @@ let () =
       )
     and+ source =
       Arg.(
-        value
-      & opt (some file) None
+        value & opt (some file) None
       & info
           ["grammar"] ~docv:"GRAMMAR"
           ~doc:
@@ -594,8 +590,7 @@ let () =
        ones included, instead of sentences."
     and+ files =
       Arg.(
-        value
-      & opt_all file []
+        value & opt_all file []
       & info
           ["file"] ~docv:"FILE"
           ~doc:"Check FILE (repeatable) instead of sentences, for debugging."
@@ -620,8 +615,7 @@ let () =
        a random position, and one with it replacing a random token."
     and+ mutant_count =
       Arg.(
-        value
-      & opt (some int) None
+        value & opt (some int) None
       & info
           ["mutants"] ~docv:"N"
           ~doc:
@@ -636,8 +630,7 @@ let () =
        random."
     and+ index =
       Arg.(
-        value
-      & opt (some int) None
+        value & opt (some int) None
       & info
           ["configuration"] ~docv:"I"
           ~doc:"Only the Ith configuration (from 0) of those selected."
@@ -663,8 +656,7 @@ let () =
       )
     and+ explicit =
       Arg.(
-        value
-      & pos_all string []
+        value & pos_all string []
       & info
           [] ~docv:"ENTRYPOINT [FUZZER-ARGUMENT]..."
           ~doc:

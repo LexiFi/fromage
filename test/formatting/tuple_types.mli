@@ -28,8 +28,7 @@ type t2_bracket =
       * ( [`OF] tok * [`AMPERSAND] tok option
         * (core_type, [`AMPERSAND]) separated_list
         ) option
-      * attribute list
-      * docstring option
+      * attribute list * docstring option
 
 (* 3. Labelled elements. *)
 type t3 =

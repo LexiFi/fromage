@@ -29,8 +29,8 @@ type opening =
 let opening : Ocst.Token.any_kind -> opening option =
   function
   | `LPAREN | `LBRACE | `LBRACKET | `LBRACKETBAR | `LBRACKETLESS
-    | `LBRACKETGREATER | `LBRACELESS | `LBRACKETAT | `LBRACKETATAT
-    | `LBRACKETATATAT | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
+  | `LBRACKETGREATER | `LBRACELESS | `LBRACKETAT | `LBRACKETATAT
+  | `LBRACKETATATAT | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
   -> Some Bracket
   | `LET | `LETOP _ -> Some Let
   | `FUN -> Some Fun
@@ -41,16 +41,16 @@ let opening : Ocst.Token.any_kind -> opening option =
 let is_infix_operator =
   function
   | `INFIXOP0 _ | `INFIXOP1 _ | `INFIXOP2 _ | `INFIXOP3 _ | `INFIXOP4 _
-    | `HASHOP _ | `PLUS | `PLUSDOT | `PLUSEQ | `MINUS | `MINUSDOT
-    | `STAR | `PERCENT | `EQUAL | `LESS | `GREATER | `AMPERSAND
-    | `AMPERAMPER | `OR | `BARBAR | `COLONCOLON | `COLONEQUAL | `LESSMINUS
+  | `HASHOP _ | `PLUS | `PLUSDOT | `PLUSEQ | `MINUS | `MINUSDOT
+  | `STAR | `PERCENT | `EQUAL | `LESS | `GREATER | `AMPERSAND
+  | `AMPERAMPER | `OR | `BARBAR | `COLONCOLON | `COLONEQUAL | `LESSMINUS
   -> true
   | _ -> false
 
 let is_closing_bracket =
   function
   | `RPAREN | `RBRACE | `RBRACKET | `BARRBRACKET
-    | `GREATERRBRACE | `GREATERRBRACKET
+  | `GREATERRBRACE | `GREATERRBRACKET
   -> true
   | _ -> false
 
@@ -184,8 +184,7 @@ let errors ~filename source =
             (* The element of a chain operand starts where its operators
                start. *)
             if
-                first_line < line
-              && first_column <> column
+                first_line < line && first_column <> column
               &&
                 not
                   ( first_column = column + 2
@@ -209,8 +208,7 @@ let errors ~filename source =
         else if !collapsing then begin match previous, contents.(line) with
         | Some (previous_kind, (previous_line, previous_column)), Some content
           when
-              previous_line = line
-            && previous_column = content
+              previous_line = line && previous_column = content
             && column = content + 2
             &&
                 String.length (Ocst.Token.text (Ocst.Token.make previous_kind))
@@ -258,7 +256,7 @@ let errors ~filename source =
             in
             begin match token.kind with
             | `LBRACKETAT | `LBRACKETATAT | `LBRACKETATATAT
-              | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
+            | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
             -> Hashtbl.replace attribute_brackets start ()
             | _ -> ()
             end;

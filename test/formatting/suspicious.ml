@@ -33,7 +33,7 @@ let case_guard x =
 let or_pattern x =
   match x with
     First_constructor | Second_constructor
-    | Third_constructor | Fourth_constructor | Fifth
+  | Third_constructor | Fourth_constructor | Fifth
   -> 1
   | _ -> 0
 
@@ -134,7 +134,10 @@ let pipe_in_bracket =
    values]). *)
 let attribute =
   function_with_a_long_name argument_number_one
-  [@some_attribute function_with_a_long_name argument_number_one argument_two]
+  [@some_attribute
+    function_with_a_long_name
+      argument_number_one argument_two argument_two argument_two
+  ]
 
 (* 7. Similar constructs have the same formatting: a parenthesized
    constraint.

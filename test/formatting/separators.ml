@@ -15,8 +15,7 @@ let tuple =
   ( f
       aaaaaaaaaaaa bbbbbbbbbbbb cccccccccccc dddddddddddd eeeeeeeeeeee
       ffffffffffff gggggggggggg hhhhhhhhhhhh iiiiiiiiiiii
-  , g x
-  , h y
+  , g x, h y
   )
 
 let constructor =
@@ -70,8 +69,7 @@ let patterns =
             , ffffffffffff, gggggggggggg, hhhhhhhhhhhh
             )
         )
-    , ~second
-    , ..
+    , ~second, ..
   -> 2
   | [ Aaaaaaaaaaaa
         ( bbbbbbbbbbbb, cccccccccccc, dddddddddddd, eeeeeeeeeeee

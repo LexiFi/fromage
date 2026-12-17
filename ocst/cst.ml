@@ -273,8 +273,7 @@ and row_field =
       * ( [`OF] tok * [`AMPERSAND] tok option
         * (core_type, [`AMPERSAND]) separated_list
         ) option
-      * attribute list
-      * docstring option
+      * attribute list * docstring option
   (** [`A] or [`A of & t & u & ... (** doc *)] *)
   | Row_inherit of core_type (** [t] *)
 and object_field =

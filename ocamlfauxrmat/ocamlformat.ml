@@ -121,8 +121,7 @@ let () =
     and+ intf = flag ["intf"] "Parse the inputs as interfaces."
     and+ name =
       Arg.(
-        value
-      & opt (some string) None
+        value & opt (some string) None
       & info
           ["name"] ~docv:"NAME"
           ~doc:
@@ -132,8 +131,7 @@ let () =
     and+ inplace = flag ["i"; "inplace"] "Format the files in place."
     and+ output =
       Arg.(
-        value
-      & opt (some string) None
+        value & opt (some string) None
       & info
           ["o"; "output"] ~docv:"FILE"
           ~doc:"Write the formatted source to FILE."
@@ -145,8 +143,7 @@ let () =
        one is not."
     and+ margin =
       Arg.(
-        value
-      & opt (some int) None
+        value & opt (some int) None
       & info
           ["m"; "margin"] ~docv:"N"
           ~doc:
@@ -155,8 +152,7 @@ let () =
       )
     and+ root =
       Arg.(
-        value
-      & opt (some dir) None
+        value & opt (some dir) None
       & info
           ["root"] ~docv:"DIR"
           ~doc:
@@ -169,8 +165,7 @@ let () =
         "Read the configuration files above the root of the project too."
     and+ inputs =
       Arg.(
-        value
-      & pos_all string []
+        value & pos_all string []
       & info
           [] ~docv:"FILE"
           ~doc:"The files to format, $(b,-) for the standard input."

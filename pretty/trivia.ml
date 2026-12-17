@@ -137,14 +137,12 @@ let glued = Hashtbl.create 256
 let can_glue (left : Token.any_token) (right : Token.any_token) =
   let right_info = info right in
     right_info.previous_line = []
-  && right_info.before = []
-  && right_info.newlines < 2
+  && right_info.before = [] && right_info.newlines < 2
   &&
     let left_text = Token.text left
     and right_text = Token.text right
     in
-      left_text = ""
-    || right_text = ""
+      left_text = "" || right_text = ""
     ||
       match Hashtbl.find_opt glued (left.kind, right.kind) with
       | Some result -> result

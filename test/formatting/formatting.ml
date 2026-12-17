@@ -142,33 +142,33 @@ let f x =
   | Pattern | Pattern | Pattern -> value
   (* A multiline pattern is started by its | and ended by ->, so they must be on the same indentation. The other | are internal and have to be indented. *)
   | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
-    | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
+  | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
   -> value
   | Pattern | Pattern | Pattern ->
       f
         xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
         (g fffffffffff ffffffffffff ttttttttt gggggggg ggggggg ggggggggg)
   | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
-    | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
+  | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
   ->
       f
         xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
         (g fffffffffff ffffffffffff ttttttttt gggggggg ggggggg ggggggggg)
 
   | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
-    | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
-    | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc) | Pattern | Pattern
-    | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
-    | Record
+  | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
+  | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc) | Pattern | Pattern
+  | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern | Pattern
+  | Record
       { aaaaaaaaaa; bbbbbbbbb;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
         xxxxxxxxxxxxx = Pattern | Pattern | Pattern;
       }
-    | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
-    | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
-    | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
+  | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
+  | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
+  | Pattern (aaaaaaaaaa, bbbbbbbbb, cccccccccc)
   ->
       f
         xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxxxxxxxx
@@ -269,8 +269,7 @@ let a =
 let a =
     xxxxxxxx
       xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  |> xxxxxxxx xxxxxxxxxxxx
-  |> f xxxxxxxxxxxxx
+  |> xxxxxxxx xxxxxxxxxxxx |> f xxxxxxxxxxxxx
   |> xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   |>>>>>>>>>>>>>>>>>>=
   xxxxxxxx
@@ -278,13 +277,8 @@ let a =
     xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
     xxxxx xxxxxxxxxxxx xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx
     xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  |> f y
-  |> xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
-  |> xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  |> f
-  |> g
-  |> h
-  |> fffff ffffffff
+  |> f y |> xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
+  |> xxxxx xxxxxxxxxxxx xxxxxxxxxxx |> f |> g |> h |> fffff ffffffff
   |>
   xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   |>
@@ -316,21 +310,15 @@ let a =
 let a =
   xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   ;
-    xxxxxxxx xxxxxxxxxxxx
-  , f xxxxxxxxxxxxx
+    xxxxxxxx xxxxxxxxxxxx, f xxxxxxxxxxxxx
   , xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   , xxxxxxxx
       xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx
       xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
       xxxxx xxxxxxxxxxxx xxxxxxxxxxx xxxxxxxx xxxxxxxxxxxx
       xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  , f y
-  , xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
-  , xxxxx xxxxxxxxxxxx xxxxxxxxxxx
-  , f
-  , g
-  , h
-  , fffff ffffffff
+  , f y, xxxxxxxx xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx
+  , xxxxx xxxxxxxxxxxx xxxxxxxxxxx, f, g, h, fffff ffffffff
   , xxxxxxxx
       xxxxxxxxxxxx xxxxxxxxxxxxx xxxxxxxxxxx xxxxx xxxxxxxxxxxx xxxxxxxxxxx
   , xxxxxxxx

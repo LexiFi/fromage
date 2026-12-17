@@ -83,8 +83,7 @@ let check_warnings ~name ocst compiler =
       | warning :: ocst, warning' :: compiler when warning = warning' ->
           first ocst compiler
       | warning :: _, _ ->
-            "OCST warns: "
-          ^ describe_warning warning
+            "OCST warns: " ^ describe_warning warning
           ^ ( match compiler with
                 warning :: _ -> ", the compiler: " ^ describe_warning warning
               | [] -> ""

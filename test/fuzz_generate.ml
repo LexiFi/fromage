@@ -60,16 +60,14 @@ let sentences =
       )
     and+ source =
       Arg.(
-        required
-      & opt (some file) None
+        required & opt (some file) None
       & info
           ["grammar"] ~docv:"GRAMMAR"
           ~doc:"The grammar of the compiler (parser.mly)."
       )
     and+ index =
       Arg.(
-        value
-      & opt (some int) None
+        value & opt (some int) None
       & info
           ["configuration"] ~docv:"I"
           ~doc:"The Ith configuration (from 0) of the tests."

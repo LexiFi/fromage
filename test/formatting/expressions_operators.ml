@@ -158,8 +158,7 @@ let x7_bracket_operand =
 
 let x7_application_operand =
   Arg.(
-    value
-  & opt_all file []
+    value & opt_all file []
   & info
       ["file"] ~docv:"FILE"
       ~doc:"Check FILE (repeatable) instead of sentences, for debugging."

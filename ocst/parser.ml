@@ -912,9 +912,9 @@ let attr_id state error =
 let is_operator_kind =
   function
   | `PREFIXOP _ | `LETOP _ | `ANDOP _ | `HASHOP _ | `BANG | `INFIXOP0 _
-    | `INFIXOP1 _ | `INFIXOP2 _ | `INFIXOP3 _ | `INFIXOP4 _ | `PLUS | `PLUSDOT
-    | `PLUSEQ | `MINUS | `MINUSDOT | `STAR | `PERCENT | `EQUAL | `LESS
-    | `GREATER | `OR | `BARBAR | `AMPERSAND | `AMPERAMPER | `COLONEQUAL
+  | `INFIXOP1 _ | `INFIXOP2 _ | `INFIXOP3 _ | `INFIXOP4 _ | `PLUS | `PLUSDOT
+  | `PLUSEQ | `MINUS | `MINUSDOT | `STAR | `PERCENT | `EQUAL | `LESS
+  | `GREATER | `OR | `BARBAR | `AMPERSAND | `AMPERAMPER | `COLONEQUAL
   -> true
   | _ -> false
 
@@ -1145,7 +1145,7 @@ let constr_ident state error =
 let is_constr_ident_at state offset =
   match peek state offset, peek state (offset + 1) with
   | `UIDENT _, _ | `FALSE, _ | `TRUE, _
-    | `LBRACKET, `RBRACKET | `LPAREN, `RPAREN
+  | `LBRACKET, `RBRACKET | `LPAREN, `RPAREN
   -> true
   | `LPAREN, `COLONCOLON -> peek state (offset + 2) = `RPAREN
   | _ -> false
@@ -1231,8 +1231,8 @@ let skip_brackets state offset =
     match peek state offset with
     | `EOF -> offset
     | `LBRACKET | `LBRACKETBAR | `LBRACKETLESS | `LBRACKETGREATER
-      | `LBRACKETAT | `LBRACKETATAT | `LBRACKETATATAT
-      | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
+    | `LBRACKETAT | `LBRACKETATAT | `LBRACKETATATAT
+    | `LBRACKETPERCENT | `LBRACKETPERCENTPERCENT
     -> loop (offset + 1) (depth + 1)
     | `RBRACKET | `BARRBRACKET ->
         if depth = 1 then offset + 1 else loop (offset + 1) (depth - 1)
@@ -1262,24 +1262,24 @@ let skip_ext_attributes state offset =
 let starts_signature_item =
   function
   | `VAL | `EXTERNAL | `TYPE | `EXCEPTION | `MODULE
-    | `OPEN | `INCLUDE | `CLASS | `LBRACKETATATAT
-    | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _ | `SEMISEMI
+  | `OPEN | `INCLUDE | `CLASS | `LBRACKETATATAT
+  | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _ | `SEMISEMI
   -> true
   | _ -> false
 
 let starts_structure_item =
   function
   | `LET | `VAL | `EXTERNAL | `TYPE | `EXCEPTION | `MODULE | `OPEN | `INCLUDE
-    | `CLASS | `LBRACKETATATAT | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
+  | `CLASS | `LBRACKETATATAT | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
   -> true
   | _ -> false
 
 let starts_simple_expr =
   function
-  | `LIDENT _ | `UIDENT _ | `INT _ | `FLOAT _ | `STRING _ | `CHAR _
-    | `TRUE | `FALSE | `LPAREN | `LBRACKET | `LBRACKETBAR
-    | `LBRACE | `LBRACELESS | `BEGIN | `NEW | `OBJECT | `BACKQUOTE
-    | `PREFIXOP _ | `BANG | `LBRACKETPERCENT | `QUOTED_STRING_EXPR _
+  | `LIDENT _ | `UIDENT _ | `INT _ | `FLOAT _ | `STRING _
+  | `CHAR _ | `TRUE | `FALSE | `LPAREN | `LBRACKET | `LBRACKETBAR
+  | `LBRACE | `LBRACELESS | `BEGIN | `NEW | `OBJECT | `BACKQUOTE
+  | `PREFIXOP _ | `BANG | `LBRACKETPERCENT | `QUOTED_STRING_EXPR _
   -> true
   | _ -> false
 
@@ -1290,17 +1290,16 @@ let starts_argument =
 
 let starts_expr =
   function
-  | `LET | `LETOP _ | `MATCH | `TRY | `IF | `FUN
-    | `FUNCTION | `WHILE | `FOR | `ASSERT | `LAZY | `MINUS
-    | `MINUSDOT | `PLUS | `PLUSDOT | `LABEL _ | `TILDE
+  | `LET | `LETOP _ | `MATCH | `TRY | `IF | `FUN | `FUNCTION | `WHILE | `FOR
+  | `ASSERT | `LAZY | `MINUS | `MINUSDOT | `PLUS | `PLUSDOT | `LABEL _ | `TILDE
   -> true
   | kind -> starts_simple_expr kind
 
 let starts_simple_pattern =
   function
   | `LIDENT _ | `UIDENT _ | `UNDERSCORE | `INT _ | `FLOAT _ | `STRING _
-    | `CHAR _ | `TRUE | `FALSE | `LPAREN | `LBRACKET | `LBRACKETBAR | `LBRACE
-    | `BACKQUOTE | `HASH | `LBRACKETPERCENT | `QUOTED_STRING_EXPR _
+  | `CHAR _ | `TRUE | `FALSE | `LPAREN | `LBRACKET | `LBRACKETBAR | `LBRACE
+  | `BACKQUOTE | `HASH | `LBRACKETPERCENT | `QUOTED_STRING_EXPR _
   -> true
   | _ -> false
 
@@ -1586,8 +1585,7 @@ and alias_type state error =
 
 (* [(module M : S) -> t]. *)
 and functor_type_at state offset =
-    peek state offset = `LPAREN
-  && peek state (offset + 1) = `MODULE
+    peek state offset = `LPAREN && peek state (offset + 1) = `MODULE
   &&
     begin
       let offset = skip_ext_attributes state (offset + 2) in
@@ -1676,10 +1674,7 @@ and functor_type state label =
           let ext_attributes = ext_attributes state in
           let name = uident state internal in
           let colon = token state `COLON in
-          ( module_
-          , ext_attributes
-          , name
-          , colon
+          ( module_, ext_attributes, name, colon
           , package_module_type
               state
               ( syntax_error
@@ -1873,8 +1868,7 @@ and package_type state =
             ( fun state ->
                 let module_ = token state `MODULE in
                 let ext_attributes = ext_attributes state in
-                ( module_
-                , ext_attributes
+                ( module_, ext_attributes
                 , package_module_type
                     state
                     ( syntax_error
@@ -2724,8 +2718,7 @@ and type_definition state =
     | `DOTDOT -> Def_open (synonym, private_, token state `DOTDOT)
     | `LBRACE ->
         Def_record
-          ( synonym
-          , private_
+          ( synonym, private_
           , delimited
               state `LBRACE `RBRACE
               ~unclosed:E.unclosed_record_type label_declarations
@@ -3119,7 +3112,7 @@ and class_signature state error =
                 | `LBRACKETATATAT ->
                     Some (Claim_first (Marked, class_sig_field))
                 | `INHERIT | `VAL | `METHOD | `CONSTRAINT
-                  | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
+                | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
                 -> Some (Claim_first (Documented, class_sig_field))
                 | _ -> None
             )
@@ -3429,7 +3422,7 @@ and class_structure state =
           match next state with
           | `LBRACKETATATAT -> Some (Claim_first (Marked, class_field))
           | `INHERIT | `VAL | `METHOD | `CONSTRAINT | `INITIALIZER
-            | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
+          | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
           -> Some (Claim_first (Documented, class_field))
           | _ -> None
       )
@@ -3515,8 +3508,7 @@ and class_field state =
               (syntax_error "instance-variable-equal" "'=' expected")
           in
           Value_concrete
-            ( constraint_
-            , equal
+            ( constraint_, equal
             , seq_expr
                 state
                 ( syntax_error
@@ -4336,8 +4328,7 @@ and param_pattern state error =
 (* A simple pattern, or [(pattern : 'a. t)], or [error]. *)
 and paren_pattern_or_poly state error =
   if
-      is state `LPAREN
-    && not (operator_at state 0)
+      is state `LPAREN && not (operator_at state 0)
     &&
       begin match peek state 1, peek state 2 with
       | (`MODULE | `RPAREN), _ | `COLONCOLON, `RPAREN -> false
@@ -4563,10 +4554,7 @@ and seq_expr_rest state expr =
       in
       mk
         ( Exp_sequence_ext
-            ( expr
-            , semi
-            , percent
-            , id
+            ( expr, semi, percent, id
             , seq_expr
                 state
                 ( syntax_error
@@ -4791,7 +4779,7 @@ and labelled_tuple_expr state =
 and expr_application state error =
   match next state with
   | `LET | `LETOP _ | `MATCH | `TRY | `IF | `FUN
-    | `FUNCTION | `WHILE | `FOR | `ASSERT | `LAZY
+  | `FUNCTION | `WHILE | `FOR | `ASSERT | `LAZY
   -> expr_keyword state
   | _ ->
       let head = simple_expr state error in
@@ -4880,7 +4868,7 @@ and argument state =
 and let_item_at state =
   match next state with
   | `OPEN | `MODULE | `EXCEPTION | `TYPE | `EXTERNAL | `VAL | `CLASS
-    | `LBRACKETATATAT | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
+  | `LBRACKETATATAT | `LBRACKETPERCENTPERCENT | `QUOTED_STRING_ITEM _
   -> true
   | _ -> false
 
@@ -4991,11 +4979,7 @@ and expr_keyword state =
       in
       mk
         ( Exp_fun
-            ( fun_
-            , ext_attributes
-            , params
-            , constraint_
-            , arrow
+            ( fun_, ext_attributes, params, constraint_, arrow
             , fun_body
                 state
                 ( syntax_error
@@ -5078,8 +5062,7 @@ and expr_keyword state =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_assert
-            ( assert_
-            , ext_attributes
+            ( assert_, ext_attributes
             , simple_expr
                 state
                 ( syntax_error
@@ -5094,8 +5077,7 @@ and expr_keyword state =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_lazy
-            ( lazy_
-            , ext_attributes
+            ( lazy_, ext_attributes
             , simple_expr
                 state
                 ( syntax_error
@@ -5173,8 +5155,7 @@ and atom state error =
       let ext_attributes = ext_attributes state in
       mk
         ( Exp_new
-            ( new_
-            , ext_attributes
+            ( new_, ext_attributes
             , class_longident
                 state
                 ( syntax_error
@@ -5486,8 +5467,7 @@ and record_field state =
 
 and record_field_after_label state label =
   let constraint_ = optional_type_constraint state in
-  ( label
-  , constraint_
+  ( label, constraint_
   , preceded_option
       state `EQUAL
       ( fun state ->
@@ -5687,8 +5667,7 @@ and pattern_gen state ~exn error =
       let ext_attributes = ext_attributes state in
       mk
         ( Pat_exception
-            ( exception_
-            , ext_attributes
+            ( exception_, ext_attributes
             , pattern_argument
                 state
                 ( syntax_error
@@ -5719,9 +5698,7 @@ and pattern_gen state ~exn error =
       in
       mk
         ( Pat_effect
-            ( effect_
-            , first
-            , comma
+            ( effect_, first, comma
             , simple_pattern
                 state
                 ( syntax_error
@@ -5735,8 +5712,7 @@ and pattern_gen state ~exn error =
       let ext_attributes = ext_attributes state in
       mk
         ( Pat_lazy
-            ( lazy_
-            , ext_attributes
+            ( lazy_, ext_attributes
             , simple_pattern
                 state
                 ( syntax_error
@@ -5759,8 +5735,7 @@ and pattern_gen state ~exn error =
             let newtypes = paren state ~unclosed:E.unclosed_newtypes newtypes in
             mk
               ( Pat_construct_newtypes
-                  ( constructor
-                  , newtypes
+                  ( constructor, newtypes
                   , simple_pattern
                       state
                       ( syntax_error
@@ -5807,8 +5782,7 @@ and simple_pattern state error =
         let dotdot = token state `DOTDOT in
         mk
           ( Pat_interval
-              ( first
-              , dotdot
+              ( first, dotdot
               , signed_constant
                   state
                   ( syntax_error
@@ -5985,8 +5959,7 @@ and record_pattern state =
       preceded_option
         state `COLON (fun state -> core_type state E.pattern_constraint_type)
     in
-    ( label
-    , typ
+    ( label, typ
     , preceded_option
         state `EQUAL
         ( fun state ->
