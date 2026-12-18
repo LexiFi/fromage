@@ -70,27 +70,51 @@ let () =
           argument_number_five argument_number_six argument_number_seven
       )
 
-(* 2c. A labelled function. *)
+(* 2c. A labelled function: [~f:(fun x ->] or [~f:begin fun x ->] is one
+   header, as [begin match], when it fits on one line. *)
 let () =
   List.iter
-    ~f:
-      ( fun x ->
-          function_with_a_long_name
-            argument_number_one argument_number_two
-            argument_number_three argument_number_four
-      )
+    ~f:(fun x ->
+      function_with_a_long_name
+        argument_number_one argument_number_two
+        argument_number_three argument_number_four
+    )
     values
 
 let () =
   List.fold_left
     ~init:accumulator
-    ~f:
-      ( fun accumulator value ->
-          function_with_a_long_name
-            argument_number_one argument_number_two
-            argument_number_three argument_number_four
-      )
+    ~f:(fun accumulator value ->
+      function_with_a_long_name
+        argument_number_one argument_number_two
+        argument_number_three argument_number_four
+    )
     values_with_a_long_name
+
+let () =
+  f
+    ?on_error:(fun exn ->
+      prerr_endline (Printexc.to_string exn);
+      exit_with_a_long_name 1 argument_number_one argument_number_two
+    )
+    value
+
+let () =
+  List.iter
+    values
+    ~f:begin fun x ->
+      function_with_a_long_name
+        argument_number_one argument_number_two argument_number_three
+    end
+
+(* The header does not fit on one line. *)
+let () =
+  Mymodule.my_function
+    arg1 arg2 arg3
+    ~labelled_arggggggggg:
+      ( fun first_parameter second_parameter third_parameter fourth ->
+          body first_parameter
+      )
 
 (* 2d. Punned labels, many of them. *)
 let () =

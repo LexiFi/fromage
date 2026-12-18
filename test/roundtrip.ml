@@ -24,13 +24,12 @@ let timings : (string, float ref) Hashtbl.t = Hashtbl.create 16
 let timed phase parse =
   let start = Unix.gettimeofday () in
   Fun.protect
-    ~finally:
-      ( fun () ->
-          let time = Unix.gettimeofday () -. start in
-          match Hashtbl.find_opt timings phase with
-          | Some total -> total := !total +. time
-          | None -> Hashtbl.add timings phase (ref time)
-      )
+    ~finally:(fun () ->
+      let time = Unix.gettimeofday () -. start in
+      match Hashtbl.find_opt timings phase with
+      | Some total -> total := !total +. time
+      | None -> Hashtbl.add timings phase (ref time)
+    )
     parse
 
 (** The timings of the phases, the longest first. *)

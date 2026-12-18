@@ -385,10 +385,9 @@ let check_configurations ~timings ~mutants_only ~part fuzz configurations =
           let failures, {valid; mutants; accepted} =
             check_sources
               ~budget:5000
-              ~name:
-                ( fun ~kind _ sentence ->
-                    Printf.sprintf "%s%s %S" entrypoint kind sentence
-                )
+              ~name:(fun ~kind _ sentence ->
+                Printf.sprintf "%s%s %S" entrypoint kind sentence
+              )
               ~mutants_only ~extra
               (List.map (fun sentence -> filename, sentence) sentences)
           in

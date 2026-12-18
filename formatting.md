@@ -176,10 +176,21 @@ Mymodule.my_function
           long code
     )
 ```
+
 because the eye have to reach much further to the right to understand the
 context for the body of the anonymous function which is close to the left. For
 now the more sparse formatting is used but its something I would like brainstorm
 a bit more about.
+
+As a compromise we allow:
+```ocaml
+Mymodule.my_function
+  arg1 arg2 arg3
+  ~labelled_arg:(fun farg1 farg2 ->
+    long code
+      long code
+  )
+```
 
 Something interesting to notice with this rule and `()` is that its only
 possible to not have a line break after `(` because its only one char and

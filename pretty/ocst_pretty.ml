@@ -1062,14 +1062,9 @@ module Make (Config : Doc.CONFIG) =
           let_in
             (keyword let_ ext +- documented structure_item item) in_ (expr body)
       | Exp_fun (fun_, ext, params, constraint_, arrow, body) ->
-          let params =
-              List.map function_param params
-            @ [ opt
-                  (fun (colon, typ) -> tok colon +- nest 2 (core_type typ))
-                  constraint_
-              ]
-          in
-          fun_like ~head:(keyword fun_ ext) ~params arrow ~body:(expr body)
+          fun_like
+            ~head:(keyword fun_ ext)
+            ~params:(fun_params params constraint_) arrow ~body:(expr body)
       | Exp_function (function_, ext, values) ->
           with_cases (keyword function_ ext) values
       | Exp_match (match_, ext, scrutinee, with_, values) ->
@@ -1168,12 +1163,72 @@ module Make (Config : Doc.CONFIG) =
     and argument =
       function
       | Arg_expr value -> expr value
-      | Arg_label (label, value) -> labelled (tok label) (expr value)
+      | Arg_label (label, value) -> labelled_argument (tok label) value
       | Arg_pun (tilde, name) -> tok tilde ++ tok name
       | Arg_pun_constraint (tilde, value) ->
           glued_paren (tok tilde) name_constraint value
       | Arg_optional_pun (question, name) -> tok question ++ tok name
-      | Arg_optlabel (label, value) -> labelled (tok label) (expr value)
+      | Arg_optlabel (label, value) -> labelled_argument (tok label) value
+
+    (** The parameters of [fun], and its return type. *)
+    and fun_params params constraint_ =
+        List.map function_param params
+      @ [ opt
+            (fun (colon, typ) -> tok colon +- nest 2 (core_type typ))
+            constraint_
+        ]
+
+    (** [~l:e] or [?l:e]; [~l:(fun x -> e)] with [~l:(fun x ->] as one
+        header on one line, as [begin match]: the body on the next lines,
+        indented by 2, and [)] in the column of [~l]; [~l:begin fun x -> e end]
+        as well. *)
+    and labelled_argument label (value : expr) =
+      let default = labelled label (expr value) in
+      (* [fun] after its bracket, the function and the closing bracket. *)
+      let bracketed =
+        match value with
+        | { node =
+              Exp_paren
+                { left;
+                  content = {node = Exp_fun _; attributes = []} as fun_;
+                  right
+                }
+          ;
+            attributes = []
+          }
+        -> Some ((fun fun_ -> tok left ++ fun_), fun_, tok right)
+        | { node =
+              Exp_begin
+                { left;
+                  content =
+                    ext, Some ({node = Exp_fun _; attributes = []} as fun_)
+                ;
+                  right
+                }
+          ;
+            attributes = []
+          }
+        -> Some ((fun fun_ -> keyword left ext +- fun_), fun_, tok right)
+        | _ -> None
+      in
+      match bracketed with
+      | Some
+          ( left
+          , {node = Exp_fun (fun_, ext, params, constraint_, arrow, body); _}
+          , right
+          )
+      ->
+          (* The header on one line, or else the default layout. *)
+          let head =
+            flat
+              ( fun_like
+                  ~head:(label ++ left (keyword fun_ ext))
+                  ~params:(fun_params params constraint_) arrow ~body:empty
+              )
+          in
+            flat default <|> ((head +/ expr body) +| right)
+          <|> losing_ties default
+      | _ -> default
 
     (** [x : t] in [~(x : t)]. *)
     and name_constraint (name, constraint_) =

@@ -359,6 +359,10 @@ that its contents are indented by an even amount), a multi-line `match`
 or `function` is in `begin`/`end` rather than in parentheses, a keyword
 after `begin` stays on its line (`begin match`, `begin fun`, `begin if`...),
 except `let`, which always starts the next line (`test/formatting/begin_end.ml`),
+a labelled function argument is one header when it fits on one line, as
+`begin match` (`~f:(fun x ->` or `~f:begin fun x ->`, the body indented by 2,
+and `)` or `end` in the column of `~f`; otherwise `~f:` then `( fun x ->` on the next line;
+`test/formatting/expressions_applications.ml`),
 and `begin` stays on the line of `then` or `else`, with `end` in the column
 of `if`:
 
